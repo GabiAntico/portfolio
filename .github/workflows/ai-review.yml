@@ -9,10 +9,6 @@ on:
   pull_request:
     types: [opened, reopened, ready_for_review, labeled]
 
-concurrency:
-  group: ai-review-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
-
 permissions:
   contents: read
 
@@ -27,6 +23,10 @@ jobs:
       !startsWith(github.event.pull_request.head.ref, 'release-please--') &&
       github.event.pull_request.head.ref != 'main' &&
       (github.event.action != 'labeled' || github.event.label.name == 'ai-review')
+    # Job-level, so skipped runs (e.g. unrelated labels) never cancel a running review.
+    concurrency:
+      group: ai-review-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
