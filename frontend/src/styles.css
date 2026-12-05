@@ -83,3 +83,15 @@
     }
   }
 }
+
+/* Shared page width and side padding: header, footer and every page use it (D-037). */
+@utility page-container {
+  width: 100%;
+  max-width: var(--container-6xl);
+  margin-inline: auto;
+  padding-inline: --spacing(4);
+
+  @variant sm {
+    padding-inline: --spacing(6);
+  }
+}

@@ -13,5 +13,14 @@
   "themeToggle": {
     "toLight": "Cambiar al tema claro",
     "toDark": "Cambiar al tema oscuro"
+  },
+  "shell": {
+    "skipToContent": "Saltar al contenido",
+    "nav": {
+      "label": "Principal"
+    },
+    "footer": {
+      "source": "Código fuente"
+    }
   }
 }

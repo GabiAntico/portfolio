@@ -13,5 +13,14 @@
   "themeToggle": {
     "toLight": "Switch to light theme",
     "toDark": "Switch to dark theme"
+  },
+  "shell": {
+    "skipToContent": "Skip to content",
+    "nav": {
+      "label": "Main"
+    },
+    "footer": {
+      "source": "Source code"
+    }
   }
 }
