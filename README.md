@@ -20,14 +20,14 @@ pnpm install
 pnpm start        # dev server at http://localhost:4200
 ```
 
-| Command | What it does |
-|---|---|
-| `pnpm start` | Dev server |
-| `pnpm build` | Production build with prerendering (`frontend/dist/frontend/browser`) |
-| `pnpm test` | Unit tests (Vitest) |
-| `pnpm lint` | ESLint |
-| `pnpm typecheck` | TypeScript type check |
-| `pnpm format` | Format with Prettier |
+| Command          | What it does                                                          |
+| ---------------- | --------------------------------------------------------------------- |
+| `pnpm start`     | Dev server                                                            |
+| `pnpm build`     | Production build with prerendering (`frontend/dist/frontend/browser`) |
+| `pnpm test`      | Unit tests (Vitest)                                                   |
+| `pnpm lint`      | ESLint                                                                |
+| `pnpm typecheck` | TypeScript type check                                                 |
+| `pnpm format`    | Format with Prettier                                                  |
 
 ## Documentation
 
