@@ -25,7 +25,7 @@ It is the source for writing `AGENTS.md` and defining the development workflow.
 | D-007 | Styling: Tailwind CSS v4 + CSS-variable design tokens                                                                                               | Accepted           | 2026-12-03 |
 | D-008 | Languages: English and Spanish                                                                                                                      | Accepted           | 2026-12-03 |
 | D-009 | i18n: Transloco, locale in the URL, initial locale = saved preference → browser → `en`                                                              | Accepted           | 2026-12-04 |
-| D-010 | Bilingual content in the data model (`LocalizedText`)                                                                                               | Proposed           | 2026-12-03 |
+| D-010 | Bilingual content in the data model (`LocalizedText`)                                                                                               | Accepted           | 2026-12-05 |
 | D-011 | `Project` data model from day one                                                                                                                   | Accepted           | 2026-11-29 |
 | D-012 | Frontend hosting: Cloudflare Pages                                                                                                                  | Accepted           | 2026-12-04 |
 | D-013 | Domain: `gabrielantico.pages.dev` first, `gabrielantico.dev` later                                                                                  | Accepted           | 2026-12-04 |
@@ -223,12 +223,25 @@ The owner initially objected to locale-in-URL because of page reloads. The reloa
 
 ### D-011 — `Project` model
 
-- **Status:** Accepted · 2026-11-29 (updated by D-010)
-- **Decision:** define the model from day one, designed to become the JPA entity and table in phase 3.
+- **Status:** Accepted · 2026-11-29 (updated by D-010; images and links changed on 2026-12-05)
+- **Decision:** define the model from day one, designed to become the JPA entity and table in phase 3. Source of truth: `frontend/src/app/core/projects/project.ts`.
 
 ```ts
 type Locale = 'en' | 'es';
 type LocalizedText = Record<Locale, string>;
+
+interface ProjectImage {
+  src: string; // path under public/, e.g. /projects/aulaquest/cover.webp
+  alt: LocalizedText;
+  width: number; // intrinsic size, required by NgOptimizedImage
+  height: number;
+}
+
+interface ProjectLink {
+  type: 'repository' | 'website';
+  url: string;
+  label?: LocalizedText; // tells links of the same type apart
+}
 
 interface Project {
   id: string;
@@ -238,21 +251,28 @@ interface Project {
   description: LocalizedText; // Markdown
   role: LocalizedText; // what the owner did
   stack: string[]; // ['Angular', 'Spring Boot', ...] — not translated
-  coverImage: string;
-  gallery: string[];
-  repoUrl?: string;
-  liveUrl?: string;
-  startDate: string; // ISO 8601
-  endDate?: string;
+  coverImage: ProjectImage;
+  gallery: ProjectImage[];
+  links: ProjectLink[];
+  startDate: string; // ISO 8601 (YYYY-MM-DD)
+  endDate?: string; // absent while ongoing
   featured: boolean;
   order: number;
   status: 'draft' | 'published';
 }
 ```
 
+- **Changes on 2026-12-05 (phase 1, PR 1):**
+  - Images went from plain paths to `ProjectImage`: alt text in both locales (accessibility, D-016) and the intrinsic size `NgOptimizedImage` needs to avoid layout shift.
+  - `repoUrl` and `liveUrl` became a `links` list: one project can have several repositories (Call Metrics has a web app and a browser extension), and private repositories simply have no repository link.
+- **Implementation (phase 1):**
+  - Data: `frontend/src/data/projects.json`, with drafts included. `ProjectsRepository.list()` only returns published projects, sorted by `order`.
+  - `StaticProjectsRepository` loads the JSON with a dynamic import, like the translations (D-009), so it works in the browser and while prerendering.
+  - `projects-data.spec.ts` validates the JSON against the model (unique ids and slugs, both locales filled, ISO dates, images with alt text and size, https links), because JSON imports are only loosely typed.
+
 ### D-010 — Bilingual content in the model
 
-- **Status:** Proposed · 2026-12-03
+- **Status:** Accepted · 2026-12-05 (proposed 2026-12-03; adopted when the model was implemented)
 - **Decision:** translatable text fields use `LocalizedText` (`{ en, es }`) inside the same project. There is no separate project per locale.
 - **Phase 3 consequences:** in the database they will be stored either as a translations table (`project_translation` with `project_id` + `locale`) or as JSONB columns. Decided when designing the backend; the API JSON shape stays the same.
 
