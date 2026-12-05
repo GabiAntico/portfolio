@@ -52,6 +52,7 @@ It is the source for writing `AGENTS.md` and defining the development workflow.
 | D-034 | Small PRs in verified increments, with a handoff on GitHub (`incremental-handoff` skill)                                                            | Accepted           | 2026-12-05 |
 | D-035 | SEO: per-page meta tags, canonical and `hreflang` from route data; trailing-slash URLs                                                              | Accepted           | 2026-12-05 |
 | D-036 | Design tokens ("Caramel and Rust") as Tailwind theme variables; dark/light theme without a flash                                                    | Accepted           | 2026-12-05 |
+| D-037 | Typography (self-hosted Manrope), page width and app shell (skip link, header, navigation, footer)                                                  | Accepted           | 2026-12-05 |
 
 ---
 
@@ -241,7 +242,22 @@ The owner initially objected to locale-in-URL because of page reloads. The reloa
   - Prerendered HTML is always built with the dark theme. Markup that differs per theme (the toggle icons) is rendered for both themes and switched with the `light:` CSS variant, so it is right from the first paint and hydration never changes the DOM structure. Bound text such as labels updates when the app hydrates.
 - **Contrast:** `design-tokens.spec.ts` reads `styles.css` and checks WCAG 2 AA for every real pair in both themes (text 4.5:1, control outlines and focus 3:1), so a token change that breaks contrast fails CI. Results are in the identity document.
 - **Rejected alternatives:** Tailwind's `dark:` variant on every element (doubles every color class and lets raw colors in); a theme stored in a cookie (needs a server, D-004); light as the fallback (the identity prefers dark).
-- **Pending:** typography (self-hosted typeface) and the spacing scale, in the app-shell PR of phase 1.
+- **Typography and layout:** see D-037.
+
+### D-037 — Typography, layout and app shell
+
+- **Status:** Accepted · 2026-12-05
+- **Typeface:** Manrope (variable, weights 200–800, SIL Open Font License), one family for the whole site. It is one of the two the identity document proposes. Manrope is more distinctive and editorial; Inter is the usual choice in developer portfolios. It is self-hosted with `@fontsource-variable/manrope` and imported in `styles.css`: no request to a font CDN, no third-party cookies, and the font is cached with the site. `unicode-range` makes browsers download only the subsets a page uses (Latin covers English and Spanish). `font-display: swap`. Changing the typeface means changing one import and the `--font-sans` token.
+- **Scale:** Tailwind's defaults match the identity document: a 4 px spacing scale, `rounded-lg` (8 px) and `rounded-xl` (12 px). Page content is at most 1152 px wide (`--container-6xl`), within the 1120–1200 px range.
+- **`page-container` utility** (`styles.css`): the shared width and side padding (16 px, 24 px from `sm`). The header, the footer and every page use it, so they stay aligned.
+- **App shell** (`app.ts`, `core/layout/`):
+  - Skip link, header, `<main id="main">`, footer; the footer stays at the bottom of short pages.
+  - The skip link moves focus to `main` in code: with `<base href="/">` a plain `#main` link resolves to `/#main` and leaves the page.
+  - Header: brand (the owner's name with an accent dot, linked to the locale home), primary navigation, language switcher and theme toggle.
+  - Navigation: entries come from `NAV_ITEMS`. Each page adds its entry in the PR that creates it, so the navigation never links to a missing page; while the list is empty it is not rendered. The current page is marked with `aria-current="page"` and an underline, not only with color.
+  - No menu button on small screens: with a few entries the navigation wraps to its own row, needs no JavaScript and keeps every link visible. To be revisited if the entries no longer fit.
+  - Footer: copyright with the build year, and a link to the site's public repository (`SITE_CONFIG.repositoryUrl`), since the code is part of the portfolio.
+- **Rejected alternatives:** Google Fonts (third-party requests, privacy and an extra connection); a hamburger menu (more JavaScript and focus management for three or four links).
 
 ### D-016 — Testing and quality
 

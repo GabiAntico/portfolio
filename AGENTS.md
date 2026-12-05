@@ -30,7 +30,7 @@ Personal portfolio of Gabriel Antico, shown to companies and recruiters. The cod
 │   │   ├── core/             # app-wide services: config, i18n, layout, SEO, theme, data access
 │   │   │   ├── config/       # SITE_CONFIG: the site's URL and name
 │   │   │   ├── i18n/         # locales, Transloco loader, locale guard/service/redirect
-│   │   │   ├── layout/       # shell components (header, language switcher, theme toggle…)
+│   │   │   ├── layout/       # app shell: header, footer, nav items, language switcher, theme toggle
 │   │   │   ├── projects/     # Project model, ProjectsRepository and its static implementation
 │   │   │   ├── seo/          # meta tags, SeoService and route-driven SEO
 │   │   │   └── theme/        # themes, ThemeService (light/dark), design-token contrast spec
@@ -166,6 +166,8 @@ Any work that takes more than one step or one PR follows the skill in [`.agents/
 - New or changed color tokens must keep `design-tokens.spec.ts` passing (WCAG AA in both themes). Decorative tokens (`border`, `accent-decorative`, `accent-secondary`) are never used for text or control outlines.
 - The theme lives in `core/theme/`. The inline theme script in `src/index.html` duplicates `resolveTheme()` on purpose: change both together. Only the theme toggle saves the preference (`localStorage['preferred-theme']`).
 - Design reference: `docs/design/visual-identity.md`.
+- Typography: Manrope (self-hosted, `font-sans`). Page width and side padding: the `page-container` utility, never ad-hoc `max-w-*` + `px-*` (D-037).
+- A new page adds its entry to `NAV_ITEMS` (`core/layout/nav-items.ts`) in the same PR, with a translated label; never link to a page that does not exist yet.
 - Avoid component stylesheets unless Tailwind cannot express it. Use `NgOptimizedImage` for images.
 
 ### Accessibility and quality (D-016)
