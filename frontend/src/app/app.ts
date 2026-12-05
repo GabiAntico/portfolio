@@ -12,7 +12,7 @@ import { SiteHeader } from './core/layout/site-header';
   template: `
     <a
       href="#main"
-      class="sr-only rounded-lg bg-accent px-4 py-2 font-medium text-on-accent focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50"
+      class="fixed top-4 left-4 z-50 rounded-lg bg-accent px-4 py-2 font-medium text-on-accent not-focus:sr-only"
       (click)="skipToContent($event)"
     >
       {{ 'shell.skipToContent' | transloco }}
