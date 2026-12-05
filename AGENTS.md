@@ -34,7 +34,7 @@ Personal portfolio of Gabriel Antico, shown to companies and recruiters. The cod
 │   │   │   ├── projects/     # Project model, ProjectsRepository and its static implementation
 │   │   │   ├── seo/          # meta tags, SeoService and route-driven SEO
 │   │   │   └── theme/        # themes, ThemeService (light/dark), design-token contrast spec
-│   │   ├── features/         # one folder per page/feature (home, projects, …)
+│   │   ├── features/         # one folder per page/feature (home, projects: page, card, filter, resolver)
 │   │   └── shared/           # reusable presentational components
 │   ├── src/data/             # projects.json (site content, validated by projects-data.spec.ts)
 │   ├── src/i18n/             # en.json, es.json (UI translations)
@@ -158,7 +158,8 @@ Any work that takes more than one step or one PR follows the skill in [`.agents/
 
 - Components never read data sources directly: always through `ProjectsRepository`.
 - The static JSON must keep exactly the shape the future API will return. Changes to the `Project` model update the JSON, the types, `projects-data.spec.ts` and (phase 3) the API and Flyway migration together.
-- Every image has alt text in both locales and its intrinsic `width`/`height`.
+- Every image has alt text in both locales and its intrinsic `width`/`height`. Project covers are 16:10 (D-038).
+- Pages load their data with a route resolver, so it is in the prerendered HTML, and receive it as a component input (D-038).
 
 ### Styling (D-007)
 
