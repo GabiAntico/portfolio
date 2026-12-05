@@ -95,3 +95,79 @@
     padding-inline: --spacing(6);
   }
 }
+
+/* Content rendered from Markdown (project descriptions), styled with the design tokens (D-039). */
+@utility markdown {
+  line-height: 1.75;
+
+  & > * + * {
+    margin-top: --spacing(4);
+  }
+
+  & h2 {
+    margin-top: --spacing(10);
+    font-size: var(--text-2xl);
+    line-height: var(--text-2xl--line-height);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: var(--tracking-tight);
+  }
+
+  & h3 {
+    margin-top: --spacing(8);
+    font-size: var(--text-xl);
+    line-height: var(--text-xl--line-height);
+    font-weight: var(--font-weight-bold);
+  }
+
+  & :is(h2, h3) + * {
+    margin-top: --spacing(3);
+  }
+
+  & :is(ul, ol) {
+    padding-left: --spacing(6);
+  }
+
+  & ul {
+    list-style-type: disc;
+  }
+
+  & ol {
+    list-style-type: decimal;
+  }
+
+  & li + li {
+    margin-top: --spacing(2);
+  }
+
+  & li::marker {
+    color: var(--color-fg-muted);
+  }
+
+  & a {
+    color: var(--color-accent);
+    text-decoration-line: underline;
+    text-underline-offset: 4px;
+    border-radius: var(--radius-sm);
+  }
+
+  & a:hover {
+    color: var(--color-accent-hover);
+  }
+
+  & strong {
+    font-weight: var(--font-weight-semibold);
+  }
+
+  & code {
+    padding: 0.125em 0.375em;
+    border-radius: var(--radius-sm);
+    background-color: var(--color-surface);
+    font-size: 0.875em;
+  }
+
+  & blockquote {
+    padding-left: --spacing(4);
+    border-left: 2px solid var(--color-border-strong);
+    color: var(--color-fg-muted);
+  }
+}
