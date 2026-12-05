@@ -301,6 +301,14 @@ interface Project {
 - **Status:** Accepted · 2026-12-03
 - **Decision:** the GitHub repository is public, because the code itself is part of the portfolio.
 - **Consequences:** never commit secrets. Use GitHub Secrets and git-ignored `.env` files. GitHub Actions has no cost (D-014).
+- **Repository settings (applied 2026-12-04):**
+  - Created as `GabiAntico/portfolio` (D-032). **Default branch: `develop`**, so new PRs target it by default (Git flow).
+  - Merge methods: squash and merge commit enabled, rebase disabled. Squash and merge commits use the PR title and body. Branches are deleted after merging. Wiki and Projects disabled.
+  - Actions: read-only default token; Actions are allowed to create PRs (needed by release-please and the back-merge job).
+  - **Rulesets** (no bypass actors):
+    - `Protect develop`: no deletion, no force push, PR required (0 approvals, conversations resolved), allowed merge methods squash and merge commit, required checks `Format, lint, typecheck, test and build` and `PR title follows Conventional Commits`.
+    - `Protect main`: same, but only merge commits allowed.
+  - Because checks are required on `main` and `develop`, the PRs opened by release-please and the back-merge job **need `RELEASE_TOKEN`** to get their checks run (PRs opened with `GITHUB_TOKEN` do not trigger workflows).
 
 ### D-026 — pnpm
 
@@ -456,16 +464,16 @@ interface Project {
 
 ## Pending
 
-| Topic                     | Options / notes                                                                                                                                                           | When             |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
-| Domain availability       | Check that `gabrielantico.dev` and `gabrielantico.pages.dev` are free                                                                                                     | Phase 0          |
-| Cloudflare account        | Create a free account with the owner's personal email                                                                                                                     | Phase 0          |
-| Token for release Actions | Fine-grained PAT vs GitHub App, so CI runs on release-please and back-merge PRs (see D-027). `release.yml` reads `secrets.RELEASE_TOKEN` and falls back to `GITHUB_TOKEN` | Phase 0          |
-| 404 page                  | Unknown routes currently fall back to the client-rendered app; add a localized 404 page                                                                                   | Phase 1          |
-| Commit scopes             | Final list of allowed scopes (see D-030)                                                                                                                                  | Before AGENTS.md |
-| Visual identity           | Palette, typography, tone; reference portfolios the owner likes                                                                                                           | Phase 1          |
-| Initial project list      | Which projects, screenshots, EN/ES texts                                                                                                                                  | Phase 1          |
-| DB translation storage    | Translations table vs JSONB (see D-010)                                                                                                                                   | Phase 3          |
+| Topic                     | Options / notes                                                                                                                                                            | When    |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| Domain availability       | `gabrielantico.dev` confirmed available on 2026-12-04 (not bought). `gabrielantico.pages.dev` is confirmed when the Pages project is created                               | Phase 0 |
+| Cloudflare Pages project  | Connect the repo: project `gabrielantico`, production branch `main`, build `pnpm build`, output `frontend/dist/frontend/browser`                                           | Phase 0 |
+| Token for release Actions | **Required** (see D-025 rulesets): fine-grained PAT stored as `RELEASE_TOKEN`, so CI runs on release-please and back-merge PRs. `release.yml` falls back to `GITHUB_TOKEN` | Phase 0 |
+| 404 page                  | Unknown routes currently fall back to the client-rendered app; add a localized 404 page                                                                                    | Phase 1 |
+| Commit scopes             | Common scopes are listed in `AGENTS.md` but not enforced by commitlint; decide whether to enforce a fixed list (see D-030)                                                 | Phase 1 |
+| Visual identity           | Palette, typography, tone; reference portfolios the owner likes                                                                                                            | Phase 1 |
+| Initial project list      | Which projects, screenshots, EN/ES texts                                                                                                                                   | Phase 1 |
+| DB translation storage    | Translations table vs JSONB (see D-010)                                                                                                                                    | Phase 3 |
 
 ---
 

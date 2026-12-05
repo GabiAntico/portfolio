@@ -72,6 +72,7 @@ Angular CLI: `pnpm --filter frontend ng <command>` (e.g. `ng generate component`
 | `develop` (release promotion)       | —            | `main`    | Merge commit |
 | `main` (back-merge after a release) | —            | `develop` | Merge commit |
 
+- `develop` is the repository's default branch. `main` and `develop` are protected by rulesets: PR required, CI checks must pass, allowed merge methods enforced.
 - Names: lowercase kebab-case after the prefix (`feature/contact-form`). Validated by the pre-push hook.
 - Delete work branches after merging; never reuse a squash-merged branch.
 - **Never squash** anything that goes into `main` or back into `develop`: it breaks the shared history.
