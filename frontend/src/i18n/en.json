@@ -1,7 +1,11 @@
 {
   "home": {
     "title": "Hi, I'm Gabriel Antico",
-    "subtitle": "Portfolio under construction."
+    "subtitle": "Portfolio under construction.",
+    "meta": {
+      "title": "Gabriel Antico — Software Developer",
+      "description": "Portfolio of Gabriel Antico, software developer: projects that solve real problems, built with Angular and Java."
+    }
   },
   "languageSwitcher": {
     "label": "Language"

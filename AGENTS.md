@@ -27,10 +27,12 @@ Personal portfolio of Gabriel Antico, shown to companies and recruiters. The cod
 .
 ├── frontend/                 # Angular app (pnpm workspace package "frontend")
 │   ├── src/app/
-│   │   ├── core/             # app-wide services: i18n, layout, SEO, data access
+│   │   ├── core/             # app-wide services: config, i18n, layout, SEO, data access
+│   │   │   ├── config/       # SITE_CONFIG: the site's URL and name
 │   │   │   ├── i18n/         # locales, Transloco loader, locale guard/service/redirect
 │   │   │   ├── layout/       # shell components (header, language switcher…)
-│   │   │   └── projects/     # Project model, ProjectsRepository and its static implementation
+│   │   │   ├── projects/     # Project model, ProjectsRepository and its static implementation
+│   │   │   └── seo/          # meta tags, SeoService and route-driven SEO
 │   │   ├── features/         # one folder per page/feature (home, projects, …)
 │   │   └── shared/           # reusable presentational components
 │   ├── src/data/             # projects.json (site content, validated by projects-data.spec.ts)
@@ -134,7 +136,13 @@ Any work that takes more than one step or one PR follows the skill in [`.agents/
 - Every public route lives under `/:lang/` and must be **prerenderable**. When adding a parameterized route, add it to `app.routes.server.ts` with `getPrerenderParams` (one entry per locale and per slug).
 - No server runtime: never depend on a Node server, request objects or server-only APIs at runtime (D-004).
 - Guard browser-only APIs (`localStorage`, `window`, `navigator`) with `isPlatformBrowser` or `afterNextRender`; they do not exist while prerendering.
-- The site base URL comes from configuration; never hardcode a domain (D-013).
+- The site base URL comes from `SITE_CONFIG` (`core/config/site-config.ts`); never hardcode a domain (D-013).
+
+### SEO (D-035)
+
+- Every page sets its SEO tags. Static pages add `data: { seo: { titleKey, descriptionKey } satisfies RouteSeo }` to their route, with `<feature>.meta.title` and `<feature>.meta.description` keys in both translation files. Pages with dynamic content call `SeoService.apply()`.
+- Never write `<title>`, meta or `<link rel="canonical">` tags by hand: `SeoService` owns them.
+- Canonical and `hreflang` URLs end with a slash (`/en/projects/`); `buildMetaTags()` takes care of it.
 
 ### i18n (D-008, D-009)
 
