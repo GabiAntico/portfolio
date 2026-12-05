@@ -238,6 +238,7 @@ The owner initially objected to locale-in-URL because of page reloads. The reloa
   - Dark values are the CSS default and light values override them on `:root[data-theme='light']`, so a visitor without JavaScript gets the preferred theme.
   - An inline script in `index.html` sets `data-theme` before the stylesheet loads, so there is no flash of the wrong theme. Its logic duplicates `resolveTheme()` in `core/theme/themes.ts` on purpose: change both together.
   - `ThemeService` exposes the theme as a signal, saves explicit choices and follows system changes until the visitor makes one. Only the toggle saves a preference.
+  - Prerendered HTML is always built with the dark theme. Markup that differs per theme (the toggle icons) is rendered for both themes and switched with the `light:` CSS variant, so it is right from the first paint and hydration never changes the DOM structure. Bound text such as labels updates when the app hydrates.
 - **Contrast:** `design-tokens.spec.ts` reads `styles.css` and checks WCAG 2 AA for every real pair in both themes (text 4.5:1, control outlines and focus 3:1), so a token change that breaks contrast fails CI. Results are in the identity document.
 - **Rejected alternatives:** Tailwind's `dark:` variant on every element (doubles every color class and lets raw colors in); a theme stored in a cookie (needs a server, D-004); light as the fallback (the identity prefers dark).
 - **Pending:** typography (self-hosted typeface) and the spacing scale, in the app-shell PR of phase 1.

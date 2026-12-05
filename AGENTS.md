@@ -162,7 +162,7 @@ Any work that takes more than one step or one PR follows the skill in [`.agents/
 
 ### Styling (D-007)
 
-- Tailwind CSS v4 utilities in templates. Colors only through the semantic token utilities defined in `src/styles.css` (`bg-surface`, `text-fg-muted`, `text-accent`…): the default palette is disabled and raw HEX values are not allowed (D-036). Never use `dark:` variants: tokens switch with the theme.
+- Tailwind CSS v4 utilities in templates. Colors only through the semantic token utilities defined in `src/styles.css` (`bg-surface`, `text-fg-muted`, `text-accent`…): the default palette is disabled and raw HEX values are not allowed (D-036). Never use `dark:` variants: tokens switch with the theme. The `light:` variant only shows or hides theme-specific content (icons), never colors.
 - New or changed color tokens must keep `design-tokens.spec.ts` passing (WCAG AA in both themes). Decorative tokens (`border`, `accent-decorative`, `accent-secondary`) are never used for text or control outlines.
 - The theme lives in `core/theme/`. The inline theme script in `src/index.html` duplicates `resolveTheme()` on purpose: change both together. Only the theme toggle saves the preference (`localStorage['preferred-theme']`).
 - Design reference: `docs/design/visual-identity.md`.

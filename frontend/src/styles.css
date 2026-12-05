@@ -1,6 +1,12 @@
 @import 'tailwindcss';
 
 /*
+ * Shows content for one theme only, e.g. the toggle's sun and moon icons (light:hidden).
+ * It works from the first paint, before hydration. Never use it for colors: tokens switch on their own.
+ */
+@custom-variant light (&:where([data-theme='light'], [data-theme='light'] *));
+
+/*
  * Design tokens: "Caramel and Rust" (docs/design/visual-identity.md, D-036).
  * Components use only these semantic utilities (bg-surface, text-fg-muted, border-border…);
  * Tailwind's default palette is disabled so no raw color can slip in.
