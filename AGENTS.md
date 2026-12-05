@@ -1,0 +1,151 @@
+# AGENTS.md
+
+Instructions for AI agents and contributors working on this repository.
+The reasoning behind every rule lives in [`docs/DECISIONS.md`](docs/DECISIONS.md) (referenced as `D-XXX`).
+
+## Project
+
+Personal portfolio of Gabriel Antico, shown to companies and recruiters. The code itself is part of the portfolio, so it must look like professional, modern work.
+
+- **Now (phases 0–2):** static, bilingual (EN/ES) Angular site, prerendered and hosted on Cloudflare Pages. Projects live as JSON in the repo.
+- **Later (phases 3–4):** Java 25 + Spring Boot API, PostgreSQL and an owner-only admin panel. The public site stays static: the backend triggers rebuilds (D-004).
+
+## Golden rules
+
+1. **English everywhere**: code, comments, commits, branches, PRs, docs. Spanish only as site content (`es` translations, `es` fields of `LocalizedText`) (D-031).
+2. **Never commit or push directly to `main` or `develop`**. Work on a branch and open a PR (D-027).
+3. **Never skip hooks** (`--no-verify`, `HUSKY=0`). If a hook fails, fix the cause (D-028).
+4. **Always use pnpm**, never npm or yarn (D-026).
+5. **No secrets in the repo**: it is public (D-025).
+6. **Never bump versions, edit `CHANGELOG.md` or create tags by hand**: release-please owns them (D-027).
+7. **Use the owner's personal GitHub identity** (`GabiAntico`, noreply email). Check `git config user.email` and `gh auth status` before committing, pushing or using `gh` (D-029).
+8. **Record new architecture or technology decisions** in `docs/DECISIONS.md`.
+
+## Repository layout
+
+```
+.
+├── frontend/                 # Angular app (pnpm workspace package "frontend")
+│   ├── src/app/
+│   │   ├── core/             # app-wide services: i18n, layout, SEO, data access
+│   │   │   ├── i18n/         # locales, Transloco loader, locale guard/service/redirect
+│   │   │   └── layout/       # shell components (header, language switcher…)
+│   │   ├── features/         # one folder per page/feature (home, projects, …)
+│   │   └── shared/           # reusable presentational components
+│   ├── src/i18n/             # en.json, es.json (UI translations)
+│   └── src/index.html        # includes the inline locale-redirect script for "/"
+├── backend/                  # Spring Boot API (phase 3, not created yet)
+├── docs/DECISIONS.md         # decision log
+├── .github/workflows/        # ci.yml (PR checks), release.yml (release-please)
+└── .husky/                   # git hooks
+```
+
+## Commands
+
+Run from the repository root (Node 24, pnpm 11):
+
+| Command                             | Purpose                                                         |
+| ----------------------------------- | --------------------------------------------------------------- |
+| `pnpm install`                      | Install dependencies                                            |
+| `pnpm start`                        | Dev server (http://localhost:4200)                              |
+| `pnpm build`                        | Production build + prerender → `frontend/dist/frontend/browser` |
+| `pnpm test`                         | Unit tests (Vitest, single run)                                 |
+| `pnpm lint`                         | ESLint (angular-eslint)                                         |
+| `pnpm typecheck`                    | TypeScript check of app and specs                               |
+| `pnpm format` / `pnpm format:check` | Prettier                                                        |
+
+Angular CLI: `pnpm --filter frontend ng <command>` (e.g. `ng generate component`).
+
+**Before opening a PR**, all of these must pass: `pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build`.
+
+## Git workflow (D-027, D-030)
+
+### Branches
+
+| Branch                              | Created from | PR into   | Merge method |
+| ----------------------------------- | ------------ | --------- | ------------ |
+| `feature/<kebab-name>`              | `develop`    | `develop` | Squash       |
+| `fix/<kebab-name>`                  | `develop`    | `develop` | Squash       |
+| `refactor/<kebab-name>`             | `develop`    | `develop` | Squash       |
+| `docs/<kebab-name>`                 | `develop`    | `develop` | Squash       |
+| `hotfix/<kebab-name>`               | `main`       | `main`    | Merge commit |
+| `develop` (release promotion)       | —            | `main`    | Merge commit |
+| `main` (back-merge after a release) | —            | `develop` | Merge commit |
+
+- Names: lowercase kebab-case after the prefix (`feature/contact-form`). Validated by the pre-push hook.
+- Delete work branches after merging; never reuse a squash-merged branch.
+- **Never squash** anything that goes into `main` or back into `develop`: it breaks the shared history.
+
+### Commits and PR titles
+
+[Conventional Commits](https://www.conventionalcommits.org/): `type(scope): description`, imperative mood, lowercase, no trailing period.
+
+- Types: `feat`, `fix`, `refactor`, `docs`, `test`, `style`, `perf`, `build`, `ci`, `chore`, `revert`.
+- Branch ↔ type: `feature/` → `feat`, `fix/` and `hotfix/` → `fix`, `refactor/` → `refactor`, `docs/` → `docs`.
+- Breaking changes: `feat!: …` or a `BREAKING CHANGE:` footer.
+- Common scopes: `i18n`, `ui`, `projects`, `seo`, `ci`, `deps`, `frontend`, `backend`.
+- **The PR title must also be a Conventional Commit**: it becomes the squashed commit message and feeds the CHANGELOG. CI checks it.
+
+### Releases
+
+1. PR `develop` → `main` (merge commit).
+2. release-please opens a `chore(main): release X.Y.Z` PR. Review it and merge it.
+3. That creates the `vX.Y.Z` tag and GitHub Release, and an Action opens a back-merge PR `main` → `develop`. Merge it with a merge commit.
+
+### Hooks (D-028)
+
+- `pre-commit`: Prettier + ESLint `--fix` on staged files (lint-staged).
+- `commit-msg`: commitlint.
+- `pre-push`: branch-name validation, blocks updates to `main`/`develop`, then `lint`, `typecheck` and `test`.
+
+## Frontend conventions
+
+### Angular (D-005)
+
+- Standalone components only, `ChangeDetectionStrategy.OnPush`, zoneless: state in **signals** (`signal`, `computed`, `toSignal`), no reliance on zone.js.
+- Built-in control flow (`@if`, `@for`, `@switch`), never `*ngIf`/`*ngFor`.
+- `inject()` instead of constructor injection. In async guards/resolvers, call every `inject()` **before the first `await`**.
+- File naming follows the 2025 style guide: `home.ts`, `language-switcher.ts`, class `Home` (no `.component` suffix).
+- Lazy-load feature pages with `loadComponent`.
+- Selector prefix: `app-`.
+
+### Rendering and routing (D-006, D-009)
+
+- Every public route lives under `/:lang/` and must be **prerenderable**. When adding a parameterized route, add it to `app.routes.server.ts` with `getPrerenderParams` (one entry per locale and per slug).
+- No server runtime: never depend on a Node server, request objects or server-only APIs at runtime (D-004).
+- Guard browser-only APIs (`localStorage`, `window`, `navigator`) with `isPlatformBrowser` or `afterNextRender`; they do not exist while prerendering.
+- The site base URL comes from configuration; never hardcode a domain (D-013).
+
+### i18n (D-008, D-009)
+
+- No hardcoded user-visible text in templates or components: use Transloco keys (`{{ 'home.title' | transloco }}`).
+- Every key must exist in **both** `frontend/src/i18n/en.json` and `es.json`. Group keys by feature (`home.*`, `projects.*`).
+- Locales are defined once in `core/i18n/locales.ts`. The initial-locale logic is duplicated on purpose in the inline script of `src/index.html`: change both together.
+- Only the language switcher saves the locale preference (`localStorage['preferred-locale']`).
+- Translatable data fields use `LocalizedText` (`{ en, es }`) (D-010).
+
+### Data (D-003, D-011)
+
+- Components never read data sources directly: always through `ProjectsRepository`.
+- The static JSON must keep exactly the shape the future API will return. Changes to the `Project` model update the JSON, the types and (phase 3) the API and Flyway migration together.
+
+### Styling (D-007)
+
+- Tailwind CSS v4 utilities in templates. Theme values (colors, fonts, spacing) as CSS variables; support light and dark mode.
+- Avoid component stylesheets unless Tailwind cannot express it. Use `NgOptimizedImage` for images.
+
+### Accessibility and quality (D-016)
+
+- Semantic HTML, labelled controls, keyboard support, sufficient contrast. ESLint's template accessibility rules are enabled; do not disable them.
+- Target Lighthouse ≥ 95 in every category.
+
+### Tests
+
+- Vitest via `ng test`. Spec files next to the code (`*.spec.ts`).
+- Test logic (pure functions, services, guards) and key rendering behavior. Provide `provideRouter` and `provideTransloco` in component tests as needed.
+
+## Deployment (D-012, D-014)
+
+- Cloudflare Pages builds from Git: `main` → production (`gabrielantico.pages.dev`), other branches → preview URLs.
+- Build command `pnpm build`, output directory `frontend/dist/frontend/browser`.
+- GitHub Actions only runs PR checks (`ci.yml`) and releases (`release.yml`); it does not deploy.

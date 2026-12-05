@@ -1,0 +1,494 @@
+# Decision Log — Portfolio
+
+Living record of the product, design, architecture and technology decisions for this project.
+It is the source for writing `AGENTS.md` and defining the development workflow.
+
+**How to use this file**
+
+- Each decision has an ID (`D-XXX`), a status and a date.
+- Statuses: `Accepted` · `Proposed` (recommended, awaiting confirmation) · `Under discussion` · `Under review` (previously accepted, being reconsidered) · `Pending` (not decided yet) · `Superseded by D-XXX`.
+- Decisions are never deleted: if one changes, mark it `Superseded` and add a new one, or record the change inside the entry with its date.
+- At the end there is a **Pending** section and an **Input for AGENTS.md** section.
+
+---
+
+## Summary
+
+| ID    | Decision                                                                                                                                            | Status             | Date       |
+| ----- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ | ---------- |
+| D-001 | Goal: public portfolio to showcase projects to companies                                                                                            | Accepted           | 2026-11-29 |
+| D-002 | Two-stage evolution: static site → backend + admin panel                                                                                            | Accepted           | 2026-11-29 |
+| D-003 | Decouple data access behind a `ProjectsRepository`                                                                                                  | Accepted           | 2026-11-29 |
+| D-004 | The public site is always static, even once a backend exists                                                                                        | Accepted           | 2026-11-29 |
+| D-005 | Frontend: modern Angular (standalone, signals, zoneless)                                                                                            | Accepted           | 2026-11-29 |
+| D-006 | Rendering: SSG / prerender with `@angular/ssr`                                                                                                      | Accepted           | 2026-11-29 |
+| D-007 | Styling: Tailwind CSS v4 + CSS-variable design tokens                                                                                               | Accepted           | 2026-12-03 |
+| D-008 | Languages: English and Spanish                                                                                                                      | Accepted           | 2026-12-03 |
+| D-009 | i18n: Transloco, locale in the URL, initial locale = saved preference → browser → `en`                                                              | Accepted           | 2026-12-04 |
+| D-010 | Bilingual content in the data model (`LocalizedText`)                                                                                               | Proposed           | 2026-12-03 |
+| D-011 | `Project` data model from day one                                                                                                                   | Accepted           | 2026-11-29 |
+| D-012 | Frontend hosting: Cloudflare Pages                                                                                                                  | Accepted           | 2026-12-04 |
+| D-013 | Domain: `gabrielantico.pages.dev` first, `gabrielantico.dev` later                                                                                  | Accepted           | 2026-12-04 |
+| D-014 | CI with GitHub Actions (PR checks); deploy via Cloudflare                                                                                           | Accepted           | 2026-12-03 |
+| D-015 | Monorepo: `frontend/` + `backend/`                                                                                                                  | Accepted           | 2026-11-29 |
+| D-016 | Testing and quality: Vitest, Playwright, ESLint, Prettier                                                                                           | Accepted           | 2026-11-29 |
+| D-017 | Contact form via Web3Forms/Formspree; Cloudflare Web Analytics                                                                                      | Proposed           | 2026-11-29 |
+| D-018 | Backend: Java 25 LTS + Spring Boot 4.x                                                                                                              | Accepted (phase 3) | 2026-11-29 |
+| D-019 | Database: PostgreSQL (Neon) + Flyway                                                                                                                | Proposed (phase 3) | 2026-11-29 |
+| D-020 | Backend hosting: Google Cloud Run with GraalVM native image                                                                                         | Proposed (phase 3) | 2026-11-29 |
+| D-021 | Image storage: Cloudflare R2                                                                                                                        | Proposed (phase 4) | 2026-11-29 |
+| D-022 | Admin auth: GitHub OAuth2 with a single-user allowlist                                                                                              | Proposed (phase 4) | 2026-11-29 |
+| D-023 | Admin panel as a lazy `/admin` route inside the Angular app                                                                                         | Proposed (phase 4) | 2026-11-29 |
+| D-024 | Roadmap in 5 phases (0–4)                                                                                                                           | Accepted           | 2026-12-03 |
+| D-025 | Public GitHub repository                                                                                                                            | Accepted           | 2026-12-03 |
+| D-026 | Package manager: pnpm (workspace at the monorepo root)                                                                                              | Accepted           | 2026-12-03 |
+| D-027 | Git flow: `feature/` `fix/` `refactor/` `docs/` → `develop` (squash); `develop` and `hotfix/` → `main` (merge commit); releases with release-please | Accepted           | 2026-12-04 |
+| D-028 | Local git hooks (pre-commit, commit-msg, pre-push) with Husky + lint-staged                                                                         | Accepted           | 2026-12-03 |
+| D-029 | The repo lives on the owner's personal GitHub account                                                                                               | Accepted           | 2026-12-04 |
+| D-030 | Commit messages: Conventional Commits, enforced with commitlint                                                                                     | Accepted           | 2026-12-04 |
+| D-031 | Project language: English for everything (code, comments, commits, PRs, docs)                                                                       | Accepted           | 2026-12-04 |
+| D-032 | Repository: `GabiAntico/portfolio`; Cloudflare Pages project: `gabrielantico`                                                                       | Accepted           | 2026-12-04 |
+
+---
+
+## Product
+
+### D-001 — Project goal
+
+- **Status:** Accepted · 2026-11-29
+- **Decision:** build a portfolio website to showcase the owner's projects to companies and recruiters.
+- **Consequences:** priorities are first impression, load speed, SEO, good link previews when shared (LinkedIn), and a clean repository, since the code itself is part of the portfolio.
+
+### D-024 — Roadmap
+
+- **Status:** Accepted · 2026-12-03
+
+| Phase         | Deliverable                                                                                                |
+| ------------- | ---------------------------------------------------------------------------------------------------------- |
+| 0. Setup      | Repo, `ng new`, lint, Tailwind, base i18n, CI and a "hello world" deployed on Cloudflare                   |
+| 1. Static MVP | Layout, pages, JSON data, prerender, SEO/Open Graph, responsive, dark mode, accessibility, Lighthouse ≥ 95 |
+| 2. Polish     | Full EN/ES translations, contact form, analytics, animations, e2e tests                                    |
+| 3. Backend    | Projects API with Spring Boot + Postgres, OpenAPI, Testcontainers, Docker and deployment                   |
+| 4. Admin      | Login, CRUD, image upload and a "Publish" button that rebuilds the site                                    |
+
+**Planned pages** (all under `/:lang/`): Home · Projects (filter by technology) · Project detail `/:lang/projects/:slug` · About / CV (downloadable PDF) · Contact · 404 · `/admin` (phase 4).
+
+---
+
+## Architecture
+
+### D-002 — Two-stage evolution
+
+- **Status:** Accepted · 2026-11-29
+- **Decision:** start with a 100% static Angular site with the projects stored in the repo. Later, add a Java backend with a database and an admin panel only the owner can access.
+- **Reason:** zero cost, fast to ship and no infrastructure to maintain at the start.
+
+### D-003 — Data-source abstraction
+
+- **Status:** Accepted · 2026-11-29
+- **Decision:** components depend on a `ProjectsRepository` contract (abstract class or `InjectionToken`) and never access the data source directly.
+  - Phase 1: implementation that reads `projects.json`.
+  - Phase 3+: implementation that reads the API (at build time or at runtime).
+- **Rule:** the static JSON has **exactly the same shape** as the API response. Migrating means swapping the provider or the URL, not the components.
+
+### D-004 — The public site is always static
+
+- **Status:** Accepted · 2026-11-29
+- **Decision:** even with a backend, the public site keeps being served as prerendered HTML from a CDN. Publishing from the admin makes the backend trigger a rebuild (GitHub Actions `repository_dispatch` or a deploy hook). The build reads the API and regenerates the site.
+- **Reason:** free-tier Java backends scale to zero and are slow to start. This way visitors never wait for a cold start, the site never goes down when the backend sleeps, and SEO is optimal.
+- **Consequences:** a content change takes as long as a build (~1–3 min) to go live. Acceptable for a portfolio.
+
+```
+Phase 1:
+  GitHub repo ──push──▶ CI (lint·test·build) + Cloudflare build (prerender) ──deploy──▶ Cloudflare CDN ◀── visitors
+
+Phases 3–4:
+  Owner ──▶ /admin ──▶ Spring Boot API ──┬──▶ PostgreSQL
+                          │              └──▶ Cloudflare R2 (images)
+                          └── "Publish" ──▶ rebuild ──▶ Cloudflare CDN ◀── visitors
+```
+
+### D-015 — Monorepo
+
+- **Status:** Accepted · 2026-11-29
+- **Decision:** a single repository with this structure:
+
+```
+portfolio/
+├── frontend/              # Angular
+│   └── src/app/
+│       ├── core/          # ProjectsRepository, SEO, i18n, layout
+│       ├── features/      # home, projects, project-detail, about, contact, (admin)
+│       ├── shared/        # reusable UI components
+│       └── data/          # projects.json (phase 1)
+├── backend/               # Spring Boot (phase 3)
+├── docs/                  # DECISIONS.md, etc.
+└── .github/workflows/     # CI
+```
+
+---
+
+## Frontend
+
+### D-005 — Modern Angular
+
+- **Status:** Accepted · 2026-11-29
+- **Decision:** use the latest stable Angular at `ng new` time, with standalone components, signals, the built-in control flow (`@if`, `@for`) and zoneless change detection.
+- **Phase 0 (2026-12-04):** scaffolded with Angular CLI **22.3.0** (`--ssr --zoneless --style tailwind --routing`), 2025 file-naming style guide (`home.ts`, class `Home`), Vitest as test runner, TypeScript 6.
+- **Reason:** the code is also shown to companies, so it must reflect current Angular.
+
+### D-006 — SSG / prerender
+
+- **Status:** Accepted · 2026-11-29
+- **Decision:** prerender every public route at build time with `@angular/ssr` and static output. Parameterized routes such as `/:lang/projects/:slug` are enumerated from the data.
+- **Reason:** SEO and Open Graph previews (LinkedIn and similar bots do not run JS). Hosting is static and free.
+- **Consequences:** no Node server in production. `/admin` is excluded from prerendering and rendered client-side only.
+- **Phase 0 (2026-12-04):** `outputMode: "static"` in `angular.json`; the generated Express `server.ts` was removed. `app.routes.server.ts` prerenders `/` and `/:lang` (params from `LOCALES`); unknown routes fall back to client rendering (`index.csr.html`).
+
+### D-007 — Tailwind CSS
+
+- **Status:** Accepted · 2026-12-03
+- **Decision:** Tailwind CSS v4. Theme colors, typography and spacing are defined as CSS variables, with light and dark mode support.
+- **Rejected alternatives:** custom SCSS, Angular Material.
+- **Images:** `NgOptimizedImage` and WebP/AVIF formats.
+
+### D-008 — Languages: English and Spanish
+
+- **Status:** Accepted · 2026-12-03
+- **Decision:** the site is available in English and Spanish from phase 0. Both the UI and the project content are translated.
+
+### D-009 — i18n implementation
+
+- **Status:** Accepted · 2026-12-04
+- **Decision:**
+  - **Library:** Transloco (runtime translation, one single build).
+  - **Locale in the URL:** every public route is prefixed with the locale: `/en/...` and `/es/...`. Each locale is prerendered separately. Every page sets `<html lang>`, `hreflang` alternates and a canonical URL.
+  - **Switching locale** is a router navigation to the same route under the other prefix: **no page reload**.
+- **Initial locale** when visiting `/`, by priority:
+  1. The locale the user picked on a previous visit (localStorage).
+  2. The browser language (`navigator.languages`), if it is `es-*` or `en-*`.
+  3. English (`en`) as fallback.
+- **Behavior:**
+  - Only the language switcher saves the preference. Arriving through a link to a specific locale does not change it.
+  - The redirect from `/` happens in a minimal inline script that runs before Angular boots, to avoid a flash of the wrong locale.
+- **Implementation (phase 0, 2026-12-04):**
+  - `core/i18n/locales.ts`: `LOCALES`, `DEFAULT_LOCALE`, `LOCALE_STORAGE_KEY` (`preferred-locale`) and `resolvePreferredLocale()`. The inline script in `src/index.html` duplicates that logic on purpose (it must run before any bundle loads); both must change together.
+  - Translations are bundled with dynamic `import()` of `src/i18n/{en,es}.json` instead of fetched over HTTP, so the same loader works in the browser and while prerendering.
+  - `localeGuard` (`canMatch` on `:lang`) rejects unsupported locales, loads the translations before rendering, sets the active locale and `<html lang>`.
+  - `/` renders `LocaleRedirect`: a fallback redirect if the inline script did not run, and plain links to `/en` and `/es` for crawlers and no-JS visitors.
+- **Rejected alternatives:**
+  - `@angular/localize`: one build per locale and a **full page reload** when switching locale. Its runtime performance edge is negligible on a prerendered site.
+  - Locale stored only in the browser (no URL): only the default locale gets indexed, Open Graph previews always show the default locale, links can't target a locale, and the first load flashes the wrong language.
+
+**Discussion record (2026-12-03)**
+
+The owner initially objected to locale-in-URL because of page reloads. The reload is caused by `@angular/localize`, not by the URL: with Transloco, changing the URL prefix is a client-side navigation.
+
+|                          | Transloco (runtime)                                                              | `@angular/localize` (compile time, official)                                |
+| ------------------------ | -------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| Switching locale         | Instant, no reload                                                               | Full reload (each locale is a separate app)                                 |
+| Builds                   | One                                                                              | One per locale (build time doubles)                                         |
+| Performance              | Minimal cost: loads a translations JSON (can be inlined in the prerendered HTML) | Optimal: translations compiled into templates                               |
+| Format                   | JSON with keys (`home.title`)                                                    | `i18n` markers in templates; extracted with `ng extract-i18n` to XLIFF/JSON |
+| Dependency               | Third-party (jsverse), widely used and maintained                                | Official Angular                                                            |
+| Dynamic content (API/DB) | Fits well                                                                        | Only templates; dynamic content handled separately anyway                   |
+| Development              | `ng serve` shows every locale                                                    | `ng serve` serves one locale at a time                                      |
+| Type safety              | String keys; validated with `transloco-keys-manager`                             | Missing translations caught at build time                                   |
+
+|                                | Locale in the URL                             | Locale only in the browser                                 |
+| ------------------------------ | --------------------------------------------- | ---------------------------------------------------------- |
+| Reload on switch               | No (router navigation)                        | No                                                         |
+| SEO                            | Both locales indexed; correct `hreflang`      | Only the default locale indexed                            |
+| Open Graph preview             | In the link's locale                          | Always the default locale                                  |
+| Share a link in a given locale | Yes                                           | No                                                         |
+| First load                     | Correct: HTML already in the requested locale | Flash: prerendered default locale, swapped after hydration |
+| Complexity                     | `:lang` route prefix and a redirect on `/`    | Lower                                                      |
+
+### D-016 — Testing and quality
+
+- **Status:** Accepted · 2026-11-29
+- **Decision:** unit tests with Vitest (Angular's default runner), e2e with Playwright, angular-eslint, Prettier, and Husky + lint-staged git hooks (D-028).
+- **Quality target:** Lighthouse ≥ 95 in Performance, Accessibility, Best Practices and SEO.
+
+### D-017 — Contact form and analytics
+
+- **Status:** Proposed · 2026-11-29
+- **Decision:** contact form through a free external service (Web3Forms or Formspree), so it does not depend on the backend. Analytics with Cloudflare Web Analytics, which is cookieless and therefore needs no consent banner.
+
+---
+
+## Data
+
+### D-011 — `Project` model
+
+- **Status:** Accepted · 2026-11-29 (updated by D-010)
+- **Decision:** define the model from day one, designed to become the JPA entity and table in phase 3.
+
+```ts
+type Locale = 'en' | 'es';
+type LocalizedText = Record<Locale, string>;
+
+interface Project {
+  id: string;
+  slug: string; // same slug for both locales
+  title: LocalizedText;
+  summary: LocalizedText; // card text
+  description: LocalizedText; // Markdown
+  role: LocalizedText; // what the owner did
+  stack: string[]; // ['Angular', 'Spring Boot', ...] — not translated
+  coverImage: string;
+  gallery: string[];
+  repoUrl?: string;
+  liveUrl?: string;
+  startDate: string; // ISO 8601
+  endDate?: string;
+  featured: boolean;
+  order: number;
+  status: 'draft' | 'published';
+}
+```
+
+### D-010 — Bilingual content in the model
+
+- **Status:** Proposed · 2026-12-03
+- **Decision:** translatable text fields use `LocalizedText` (`{ en, es }`) inside the same project. There is no separate project per locale.
+- **Phase 3 consequences:** in the database they will be stored either as a translations table (`project_translation` with `project_id` + `locale`) or as JSONB columns. Decided when designing the backend; the API JSON shape stays the same.
+
+---
+
+## Infrastructure and deployment
+
+### D-012 — Frontend hosting: Cloudflare
+
+- **Status:** Accepted · 2026-11-29, narrowed to Cloudflare Pages on 2026-12-04
+- **Decision:** deploy to **Cloudflare Pages**.
+- **Why Pages and not Workers static assets (2026-12-04):** Pages gives the `<project>.pages.dev` URL chosen in D-013. Workers would give `<project>.<account-subdomain>.workers.dev`. Revisit once the custom domain is in place, when the free URL no longer matters.
+- **Reason:** free, unlimited bandwidth, HTTPS, a preview per branch, and the same platform as R2 and Web Analytics.
+- **Rejected alternatives:** Vercel, Netlify, GitHub Pages, Firebase Hosting.
+
+### D-013 — Domain
+
+- **Status:** Accepted · 2026-12-03, updated 2026-12-04
+- **Decision:** use Cloudflare's free subdomain at first, and move to a paid custom domain later.
+  - **Target domain:** `gabrielantico.dev` (chosen 2026-12-04; availability not checked yet).
+  - **Free subdomain (accepted 2026-12-04):** Cloudflare Pages project named `gabrielantico` → `gabrielantico.pages.dev`, so the free URL and the future domain match. `pages.dev` names are global; if taken, Cloudflare appends a random suffix, and a close variant must be chosen instead.
+  - **Registrar (proposed):** Cloudflare Registrar (sells at cost, DNS and HTTPS configured automatically). Any registrar works if its DNS points to Cloudflare.
+- **Notes:** `.dev` is on the HSTS preload list, so it only works over HTTPS (Cloudflare handles it).
+- **Consequences:** the site's base URL (canonical, Open Graph, sitemap, `hreflang`) comes from a single configuration value, so changing domains is trivial.
+
+### D-014 — CI/CD
+
+- **Status:** Accepted · 2026-12-03
+- **History:**
+  - 2026-11-29: GitHub Actions for everything (PR checks, preview and production deploys, phase 4 rebuilds).
+  - 2026-12-03: reviewed because the owner wanted to avoid spending Actions minutes and move cheap checks to local hooks (D-028). Since the repo is public (D-025), Actions is free with no minute limit on standard runners.
+- **Decision:**
+  - **Phase 0:** GitHub Actions runs lint, typecheck, unit tests and build on every PR to `develop` and `main`. Branch protection requires these checks to pass before merging.
+  - **Deploy:** Cloudflare's Git integration builds and deploys (`develop` → preview environment, `main` → production). Actions does not deploy.
+  - **Phase 2:** e2e (Playwright) and Lighthouse CI are added to the PR workflow.
+  - **Phase 4:** the rebuild after publishing from the admin uses a Cloudflare deploy hook (a POST to a URL).
+  - Local hooks (D-028) are the first barrier; Actions is the safety net, since hooks can be skipped with `--no-verify`.
+
+|                       | A. No Actions                        | **B. Minimal Actions (chosen)**        | C. Full Actions                |
+| --------------------- | ------------------------------------ | -------------------------------------- | ------------------------------ |
+| Build and deploy      | Cloudflare Git integration           | Cloudflare Git integration             | Actions                        |
+| PR checks             | None (local hooks only)              | lint + typecheck + test + build        | B + e2e, Lighthouse CI, deploy |
+| Quality guarantee     | Relies on nobody using `--no-verify` | Branch protection with required checks | Maximum                        |
+| Visible to recruiters | No checks                            | Green checks on PRs                    | Same as B                      |
+
+### D-025 — Public repository
+
+- **Status:** Accepted · 2026-12-03
+- **Decision:** the GitHub repository is public, because the code itself is part of the portfolio.
+- **Consequences:** never commit secrets. Use GitHub Secrets and git-ignored `.env` files. GitHub Actions has no cost (D-014).
+
+### D-026 — pnpm
+
+- **Status:** Accepted · 2026-12-03
+- **Decision:** pnpm as package manager. The monorepo root has a `package.json` and a `pnpm-workspace.yaml` that includes `frontend/`. Cross-cutting tooling (Husky, lint-staged, commitlint) lives at the root.
+- **Reason:** faster, uses less disk space and is strict about dependencies (undeclared packages can't be imported).
+- **Versions (phase 0, 2026-12-04):**
+  - Node **24 LTS**: `.nvmrc` and `engines: ">=24 <25"`.
+  - pnpm **11.29.0**, pinned with `packageManager` and activated with Corepack. pnpm 12 was tried first, but its native Windows binary could not run on the owner's machine; revisit later.
+- **Line endings:** `.gitattributes` forces LF in the repo (the machine has `core.autocrlf=true`), matching Prettier's default.
+
+### D-027 — Branching: Git flow
+
+- **Status:** Accepted · 2026-12-03, updated 2026-12-04
+- **History:**
+  - 2026-12-03: work branches → `develop`, `hotfix/` → `main`, releases as `develop` → `main` PRs with SemVer tags.
+  - 2026-12-04 (first update): `release/X.Y.Z` branches added, with version/CHANGELOG generated on the release branch (kept below for reference).
+  - 2026-12-04 (second update): the owner preferred **release-please** over `release/**` branches, since both would mean two PRs per release. `release/**` branches are dropped; release-please's release PR plays that role. Squash merge into `develop` accepted.
+
+**Current flow**
+
+- **Long-lived branches:**
+  - `main`: production. Receives `develop` (promotion), `hotfix/**` and release-please PRs.
+  - `develop`: integration. Receives work PRs.
+- **Work branches** (created from `develop`, **squash-merged** into `develop` through a PR; the PR title must be a Conventional Commit and is linted in CI):
+  - `feature/**`, `fix/**`, `refactor/**`, `docs/**`.
+- **Release:**
+  1. PR `develop` → `main` (**merge commit**), when `develop` is ready to ship.
+  2. release-please (Action on `main`) opens or updates a `chore(main): release X.Y.Z` PR that bumps the version and updates `CHANGELOG.md`, computed from the Conventional Commits.
+  3. Merging that PR creates the `vX.Y.Z` tag and the GitHub Release.
+  4. Back-merge `main` → `develop` (merge commit) so `develop` gets the version bump. Automated with an Action that opens the PR.
+- **Hotfix:** `hotfix/**` from `main`, PR to `main` (merge commit). release-please then opens a patch release PR. Back-merge to `develop` as above.
+- **Tags:** every release on `main` gets a **SemVer tag** (`v1.0.0`, `v1.0.1`, `v1.1.0`), created by release-please.
+- **Rules:** no direct commits to `main` or `develop`. Branch names are validated in the pre-push hook (D-028).
+- **Technical note:** PRs opened by an Action with the default `GITHUB_TOKEN` do not trigger other workflows, so CI checks would not run on release-please and back-merge PRs. Use a fine-grained PAT or a GitHub App token for those Actions (decide in phase 0).
+
+**Superseded variant (2026-12-04, first update) — `release/**` branches**
+
+- **Long-lived branches:**
+  - `main`: production. Only receives `release/**` and `hotfix/**` branches.
+  - `develop`: integration. Receives work PRs.
+- **Work branches** (created from `develop`, merged back into `develop` through a PR):
+  - `feature/**`: new functionality.
+  - `fix/**`: bug fixes.
+  - `refactor/**`: internal changes with no behavior change.
+  - `docs/**`: documentation.
+- **Release branches** (`release/X.Y.Z`, added 2026-12-04):
+  1. Created from `develop` when it is ready to ship.
+  2. The version is bumped and the CHANGELOG generated on the release branch, automatically from the Conventional Commits since the last tag (D-030).
+  3. Only stabilization goes in (`fix:`, `docs:`, `chore:`); no new features.
+  4. PR `release/X.Y.Z` → `main`.
+  5. When it lands on `main`, an Action creates the `vX.Y.Z` tag and the GitHub Release with the CHANGELOG notes, and opens a back-merge PR `main` → `develop`.
+- **Hotfixes** (`hotfix/X.Y.Z`): created from `main`, patch version bumped on the branch, PR to `main`; same tag, GitHub Release and back-merge to `develop` as a release.
+- **Tags:** every release and hotfix on `main` gets a **SemVer tag** (`v1.0.0`, `v1.0.1`, `v1.1.0`).
+- **Rules:** no direct commits to `main` or `develop`. Branch names are validated in the pre-push hook (D-028).
+- **Release automation:** release-please opens its own release PR on `main`, which would duplicate the `release/**` branch (two PRs per release). Alternative considered: `commit-and-tag-version` / `git-cliff` run on the release branch. Resolved in favor of release-please without `release/**` branches.
+
+**Merge strategy (accepted 2026-12-04)**
+
+- **Squash merge** for work PRs into `develop`: one commit per PR, named after the PR title (a Conventional Commit). Clean history, clean CHANGELOG, easy to revert a whole change. Work branches are deleted after merging.
+- **Merge commit (never squash)** for `develop` → `main`, `hotfix/**` → `main` and back-merges `main` → `develop`, to keep the branches' shared history and avoid recurring conflicts.
+
+### D-028 — Local git hooks
+
+- **Status:** Accepted · 2026-12-03
+- **Decision:** run cheap checks locally, before code reaches GitHub, for fast feedback. Husky + lint-staged from the monorepo root.
+
+| Hook         | What runs                                                                                                                                                            | Why there                                        |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| `pre-commit` | lint-staged: Prettier + ESLint `--fix` **only on staged files**                                                                                                      | Takes seconds                                    |
+| `commit-msg` | commitlint with the Conventional Commits config (D-030)                                                                                                              | Consistent messages; enables automated CHANGELOG |
+| `pre-push`   | Validate the branch name (`feature/`, `fix/`, `refactor/`, `docs/`, `hotfix/`); block direct pushes to `main`/`develop`; full lint + typecheck + unit tests (Vitest) | Slower, but runs once per push                   |
+
+- **Bootstrap exception:** the pre-push hook blocks _updates_ to `main`/`develop`, but allows _creating_ them on the remote (remote SHA is all zeros). That lets the first push of a fresh repository through without any override flag.
+- **Not in hooks:** production build with prerender, e2e (Playwright), Lighthouse. They are slow and run in CI or manually before a release.
+- **Phase 3:** lint-staged also formats and checks Java (Spotless) when files in `backend/` change.
+- **Limitation:** hooks can be skipped with `--no-verify`. Agent rules forbid it (see Input for AGENTS.md).
+
+### D-029 — GitHub account and git identity
+
+- **Status:** Accepted · 2026-12-03, configuration updated 2026-12-04
+- **Decision:** the repository is created on the owner's **personal** GitHub account (`GabiAntico`), not on the institutional account previously logged in on this machine.
+- **History:**
+  - 2026-12-03: proposed to keep both accounts side by side (`includeIf` per folder + an SSH key with a host alias).
+  - 2026-12-04: the owner chose to fully replace the institutional account with the personal one. The side-by-side setup was dropped.
+- **Configuration (done on 2026-12-04):**
+  - **Authentication:** the institutional `gh` session was logged out and the `git:https://github.com` entry was removed from the Windows Credential Manager. `gh` is logged in as `GabiAntico` with the `workflow` scope (required to push `.github/workflows/` files). Git uses `gh` as credential helper for `github.com` over HTTPS.
+  - **Commit identity:** global `user.name` = `Gabriel Antico`, `user.email` = the GitHub noreply address (`152114087+GabiAntico@users.noreply.github.com`), so the personal email is not exposed in a public repo.
+  - **Recommended on GitHub:** enable _Keep my email addresses private_ and _Block command line pushes that expose my email_.
+
+### D-030 — Conventional Commits
+
+- **Status:** Accepted · 2026-12-04
+- **Decision:** commit messages follow [Conventional Commits](https://www.conventionalcommits.org/): `type(scope)?: description`. Enforced by commitlint (`@commitlint/config-conventional`) in the `commit-msg` hook.
+- **Types:** `feat`, `fix`, `refactor`, `docs`, `test`, `style`, `perf`, `build`, `ci`, `chore`, `revert`. Breaking changes are marked with `!` or a `BREAKING CHANGE:` footer.
+- **Branch ↔ type mapping (guideline):** `feature/` → `feat`, `fix/` and `hotfix/` → `fix`, `refactor/` → `refactor`, `docs/` → `docs`.
+- **Suggested scopes:** `frontend`, `backend`, `i18n`, `ci`, `deps`, or a feature name (`projects`, `contact`…). To be refined in AGENTS.md.
+- **Consequences:** enables automated SemVer tags and CHANGELOG (see D-027 pending items).
+
+### D-031 — Project language: English
+
+- **Status:** Accepted · 2026-12-04
+- **Decision:** everything in the project is written in English: code, identifiers, comments, commit messages, branch names, PR titles and descriptions, issues, documentation (including this file) and CI output messages.
+- **Exception:** Spanish only appears as site content (`es` translation files and the `es` fields of `LocalizedText`).
+
+### D-032 — Repository and project names
+
+- **Status:** Accepted · 2026-12-04
+- **Decision:**
+  - **GitHub repository:** `GabiAntico/portfolio` (public, D-025). Short and self-explanatory next to the owner's username.
+  - **Cloudflare Pages project:** `gabrielantico` → `gabrielantico.pages.dev` (D-013). The owner's full name, aligned with the future `gabrielantico.dev`.
+- **Rejected alternatives for the repo:** `gabrielantico.dev`, `personal-website`, `gabriel-antico-portfolio`.
+
+---
+
+## Backend (phases 3–4)
+
+### D-018 — Java + Spring Boot
+
+- **Status:** Accepted (for phase 3) · 2026-11-29
+- **Decision:** Java 25 LTS and Spring Boot 4.x, with Spring Web, Spring Data JPA, Bean Validation and Spring Security. API documented with springdoc-openapi. Tests with JUnit 5 and Testcontainers. Packaged with Docker.
+
+### D-019 — Database
+
+- **Status:** Proposed · 2026-11-29
+- **Decision:** PostgreSQL hosted on Neon (free, serverless tier), with versioned migrations using Flyway.
+
+### D-020 — Backend hosting
+
+- **Status:** Proposed · 2026-11-29
+- **Decision:** Google Cloud Run (scales to zero) with a GraalVM native image, to start in under 1 s.
+- **Alternative:** an Oracle Cloud Always Free VM with Docker. Never sleeps, but the server must be maintained.
+
+### D-021 — Image storage
+
+- **Status:** Proposed · 2026-11-29
+- **Decision:** Cloudflare R2 (10 GB free, no egress fees). Images are uploaded with presigned URLs generated by the backend.
+
+### D-022 — Admin authentication
+
+- **Status:** Proposed · 2026-11-29
+- **Decision:** Spring Security with OAuth2 Login through GitHub and an allowlist containing only the owner's GitHub user ID. Session in an HttpOnly cookie with CSRF protection.
+- **Reason:** no passwords stored, 2FA provided by GitHub, and it showcases Spring Security skills.
+- **Alternative:** Cloudflare Access in front of `/admin` and the API (zero auth code).
+
+### D-023 — Admin panel location
+
+- **Status:** Proposed · 2026-11-29
+- **Decision:** the admin is a lazy `/admin` route inside the same Angular app, excluded from prerendering and protected by a guard.
+- **Reason:** less infrastructure. Real security lives in the backend; the admin chunk being public carries no risk.
+
+---
+
+## Pending
+
+| Topic                     | Options / notes                                                                                                                                                           | When             |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
+| Domain availability       | Check that `gabrielantico.dev` and `gabrielantico.pages.dev` are free                                                                                                     | Phase 0          |
+| Cloudflare account        | Create a free account with the owner's personal email                                                                                                                     | Phase 0          |
+| Token for release Actions | Fine-grained PAT vs GitHub App, so CI runs on release-please and back-merge PRs (see D-027). `release.yml` reads `secrets.RELEASE_TOKEN` and falls back to `GITHUB_TOKEN` | Phase 0          |
+| 404 page                  | Unknown routes currently fall back to the client-rendered app; add a localized 404 page                                                                                   | Phase 1          |
+| Commit scopes             | Final list of allowed scopes (see D-030)                                                                                                                                  | Before AGENTS.md |
+| Visual identity           | Palette, typography, tone; reference portfolios the owner likes                                                                                                           | Phase 1          |
+| Initial project list      | Which projects, screenshots, EN/ES texts                                                                                                                                  | Phase 1          |
+| DB translation storage    | Translations table vs JSONB (see D-010)                                                                                                                                   | Phase 3          |
+
+---
+
+## Input for AGENTS.md
+
+`AGENTS.md` was written in phase 0 (2026-12-04) from these rules; `CLAUDE.md` only imports it (`@AGENTS.md`) so Claude Code and other agents share one source. Keep this list and `AGENTS.md` in sync.
+
+Rules derived from the decisions above:
+
+- Write everything in English: code, comments, commits, branches, PRs, docs. Spanish only in `es` site content (D-031).
+- Never access data from components; always go through `ProjectsRepository` (D-003).
+- Any change to the `Project` model is applied at once to the JSON, the types and (in phase 3) the API and the Flyway migration (D-011).
+- Every visible string is translated: no hardcoded text in templates; Transloco keys must exist in both `en` and `es` (D-008, D-009).
+- Every public route lives under `/:lang/`, must be prerenderable and must set its SEO meta tags, `hreflang` and canonical URL (D-006, D-009).
+- The base URL comes from configuration; never hardcode the domain (D-013).
+- No server runtime dependencies for the public site (D-004).
+- No secrets in the repo (D-025).
+- Lint, typecheck, tests and build must pass before opening a PR (D-014, D-016).
+- Always use pnpm, never npm or yarn (D-026).
+- Always work on a `feature/`, `fix/`, `refactor/` or `docs/` branch created from `develop`. PRs target `develop`; never commit or push directly to `develop` or `main` (D-027).
+- Work PRs into `develop` are squash-merged and their title must be a Conventional Commit. `develop` → `main`, `hotfix/**` → `main` and back-merges use merge commits, never squash (D-027).
+- Never bump versions, edit `CHANGELOG.md` or create tags by hand: release-please owns them (D-027).
+- Commit messages and PR titles follow Conventional Commits (D-030).
+- Never use `--no-verify` or skip hooks. If a hook fails, fix the cause (D-028).
+- Before committing, pushing or using `gh`, verify that the git identity and the active GitHub account are the owner's **personal** ones (D-029).
+- Record every new architecture or technology decision in this file.
