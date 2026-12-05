@@ -36,7 +36,7 @@ Personal portfolio of Gabriel Antico, shown to companies and recruiters. The cod
 │   └── src/index.html        # includes the inline locale-redirect script for "/"
 ├── backend/                  # Spring Boot API (phase 3, not created yet)
 ├── docs/DECISIONS.md         # decision log
-├── .github/workflows/        # ci.yml (PR checks), release.yml (release-please)
+├── .github/workflows/        # ci.yml (PR checks), ai-review.yml, release.yml (release-please)
 └── .husky/                   # git hooks
 ```
 
@@ -82,10 +82,17 @@ Angular CLI: `pnpm --filter frontend ng <command>` (e.g. `ng generate component`
 [Conventional Commits](https://www.conventionalcommits.org/): `type(scope): description`, imperative mood, lowercase, no trailing period.
 
 - Types: `feat`, `fix`, `refactor`, `docs`, `test`, `style`, `perf`, `build`, `ci`, `chore`, `revert`.
-- Branch ↔ type: `feature/` → `feat`, `fix/` and `hotfix/` → `fix`, `refactor/` → `refactor`, `docs/` → `docs`.
+- Branch ↔ type: `feature/` → `feat`, `fix/` and `hotfix/` → `fix`, `refactor/` → `refactor`, `docs/` → `docs`. Tooling changes (`ci`, `build`, `chore`, `test`) go on a `feature/` branch with the matching type.
 - Breaking changes: `feat!: …` or a `BREAKING CHANGE:` footer.
 - Common scopes: `i18n`, `ui`, `projects`, `seo`, `ci`, `deps`, `frontend`, `backend`.
 - **The PR title must also be a Conventional Commit**: it becomes the squashed commit message and feeds the CHANGELOG. CI checks it.
+
+### AI review (D-033)
+
+- Every PR is reviewed by Claude, posting as `gabrielantico-reviewer[bot]` (`.github/workflows/ai-review.yml`). It runs when the PR is opened, reopened or marked ready for review.
+- To request a new review after pushing changes, add the `ai-review` label.
+- The review is advisory (not a required check), but its comments are conversations that must be resolved before merging. **Reply to each one before resolving it**: `Fixed in <sha>`, or why the code stays as is.
+- Review your own diff locally before opening the PR, so fewer findings land on it.
 
 ### Releases
 
@@ -149,4 +156,4 @@ Angular CLI: `pnpm --filter frontend ng <command>` (e.g. `ng generate component`
 
 - Cloudflare Pages builds from Git: `main` → production (`gabrielantico.pages.dev`), other branches → preview URLs.
 - Build command `pnpm build`, output directory `frontend/dist/frontend/browser`.
-- GitHub Actions only runs PR checks (`ci.yml`) and releases (`release.yml`); it does not deploy.
+- GitHub Actions only runs PR checks (`ci.yml`), the AI review (`ai-review.yml`) and releases (`release.yml`); it does not deploy.

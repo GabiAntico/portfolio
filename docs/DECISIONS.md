@@ -48,6 +48,7 @@ It is the source for writing `AGENTS.md` and defining the development workflow.
 | D-030 | Commit messages: Conventional Commits, enforced with commitlint                                                                                     | Accepted           | 2026-12-04 |
 | D-031 | Project language: English for everything (code, comments, commits, PRs, docs)                                                                       | Accepted           | 2026-12-04 |
 | D-032 | Repository: `GabiAntico/portfolio`; Cloudflare Pages project: `gabrielantico`                                                                       | Accepted           | 2026-12-04 |
+| D-033 | AI review of every PR: Claude, posting as the `gabrielantico-reviewer` GitHub App                                                                   | Accepted           | 2026-12-05 |
 
 ---
 
@@ -265,13 +266,20 @@ interface Project {
 - **Why Pages and not Workers static assets (2026-12-04):** Pages gives the `<project>.pages.dev` URL chosen in D-013. Workers would give `<project>.<account-subdomain>.workers.dev`. Revisit once the custom domain is in place, when the free URL no longer matters.
 - **Reason:** free, unlimited bandwidth, HTTPS, a preview per branch, and the same platform as R2 and Web Analytics.
 - **Rejected alternatives:** Vercel, Netlify, GitHub Pages, Firebase Hosting.
+- **Project setup (2026-12-05):**
+  - Pages project `gabrielantico`, connected to `GabiAntico/portfolio` through the Cloudflare GitHub App (installed only on this repository).
+  - Production branch `main`; every other branch gets a preview deployment.
+  - Build command `pnpm build`, output directory `frontend/dist/frontend/browser`, root directory = repository root.
+  - Environment variables: `PNPM_VERSION=11.29.0`, `NODE_VERSION=24`.
+  - The dashboard's "Create application" flow now creates Workers by default; the Pages flow is reached from the Pages-specific "connect Git" page.
+  - The first production build failed as expected: `main` only had the initial commit. Production goes live with the first release.
 
 ### D-013 — Domain
 
 - **Status:** Accepted · 2026-12-03, updated 2026-12-04
 - **Decision:** use Cloudflare's free subdomain at first, and move to a paid custom domain later.
-  - **Target domain:** `gabrielantico.dev` (chosen 2026-12-04; availability not checked yet).
-  - **Free subdomain (accepted 2026-12-04):** Cloudflare Pages project named `gabrielantico` → `gabrielantico.pages.dev`, so the free URL and the future domain match. `pages.dev` names are global; if taken, Cloudflare appends a random suffix, and a close variant must be chosen instead.
+  - **Target domain:** `gabrielantico.dev` (chosen 2026-12-04; confirmed available the same day, not bought yet).
+  - **Free subdomain (accepted 2026-12-04):** Cloudflare Pages project named `gabrielantico` → `gabrielantico.pages.dev`, so the free URL and the future domain match. Confirmed on 2026-12-05 when the project was created.
   - **Registrar (proposed):** Cloudflare Registrar (sells at cost, DNS and HTTPS configured automatically). Any registrar works if its DNS points to Cloudflare.
 - **Notes:** `.dev` is on the HSTS preload list, so it only works over HTTPS (Cloudflare handles it).
 - **Consequences:** the site's base URL (canonical, Open Graph, sitemap, `hreflang`) comes from a single configuration value, so changing domains is trivial.
@@ -309,6 +317,9 @@ interface Project {
     - `Protect develop`: no deletion, no force push, PR required (0 approvals, conversations resolved), allowed merge methods squash and merge commit, required checks `Format, lint, typecheck, test and build` and `PR title follows Conventional Commits`.
     - `Protect main`: same, but only merge commits allowed.
   - Because checks are required on `main` and `develop`, the PRs opened by release-please and the back-merge job **need `RELEASE_TOKEN`** to get their checks run (PRs opened with `GITHUB_TOKEN` do not trigger workflows).
+- **Actions secrets and variables (2026-12-05):**
+  - `RELEASE_TOKEN` (secret): fine-grained PAT limited to this repository, Contents and Pull requests read/write, expires 2027-12-05.
+  - `REVIEW_APP_CLIENT_ID` (variable), `REVIEW_APP_PRIVATE_KEY` and `CLAUDE_CODE_OAUTH_TOKEN` (secrets): AI review (D-033).
 
 ### D-026 — pnpm
 
@@ -343,7 +354,7 @@ interface Project {
 - **Hotfix:** `hotfix/**` from `main`, PR to `main` (merge commit). release-please then opens a patch release PR. Back-merge to `develop` as above.
 - **Tags:** every release on `main` gets a **SemVer tag** (`v1.0.0`, `v1.0.1`, `v1.1.0`), created by release-please.
 - **Rules:** no direct commits to `main` or `develop`. Branch names are validated in the pre-push hook (D-028).
-- **Technical note:** PRs opened by an Action with the default `GITHUB_TOKEN` do not trigger other workflows, so CI checks would not run on release-please and back-merge PRs. Use a fine-grained PAT or a GitHub App token for those Actions (decide in phase 0).
+- **Technical note:** PRs opened by an Action with the default `GITHUB_TOKEN` do not trigger other workflows, so CI checks would not run on release-please and back-merge PRs. Resolved on 2026-12-05 with a fine-grained PAT stored as `RELEASE_TOKEN` (D-025).
 
 **Superseded variant (2026-12-04, first update) — `release/**` branches**
 
@@ -404,7 +415,7 @@ interface Project {
 - **Status:** Accepted · 2026-12-04
 - **Decision:** commit messages follow [Conventional Commits](https://www.conventionalcommits.org/): `type(scope)?: description`. Enforced by commitlint (`@commitlint/config-conventional`) in the `commit-msg` hook.
 - **Types:** `feat`, `fix`, `refactor`, `docs`, `test`, `style`, `perf`, `build`, `ci`, `chore`, `revert`. Breaking changes are marked with `!` or a `BREAKING CHANGE:` footer.
-- **Branch ↔ type mapping (guideline):** `feature/` → `feat`, `fix/` and `hotfix/` → `fix`, `refactor/` → `refactor`, `docs/` → `docs`.
+- **Branch ↔ type mapping (guideline):** `feature/` → `feat`, `fix/` and `hotfix/` → `fix`, `refactor/` → `refactor`, `docs/` → `docs`. Tooling changes (`ci`, `build`, `chore`, `test`) have no branch prefix of their own: they go on a `feature/` branch with the matching commit type.
 - **Suggested scopes:** `frontend`, `backend`, `i18n`, `ci`, `deps`, or a feature name (`projects`, `contact`…). To be refined in AGENTS.md.
 - **Consequences:** enables automated SemVer tags and CHANGELOG (see D-027 pending items).
 
@@ -421,6 +432,29 @@ interface Project {
   - **GitHub repository:** `GabiAntico/portfolio` (public, D-025). Short and self-explanatory next to the owner's username.
   - **Cloudflare Pages project:** `gabrielantico` → `gabrielantico.pages.dev` (D-013). The owner's full name, aligned with the future `gabrielantico.dev`.
 - **Rejected alternatives for the repo:** `gabrielantico.dev`, `personal-website`, `gabriel-antico-portfolio`.
+
+### D-033 — AI review of pull requests
+
+- **Status:** Accepted · 2026-12-05
+- **Decision:** every PR gets an automated review by Claude, posted under a dedicated GitHub App, **`gabrielantico-reviewer`**, owned by `GabiAntico` and installed only on this repository.
+- **Reason:** a solo project has no second reviewer. An AI review catches bugs and convention breaks, and the review threads show how each PR was checked and answered. A bot identity makes it obvious that the comments are automated, instead of the owner commenting on their own PRs.
+- **How it works** (`.github/workflows/ai-review.yml`):
+  - `anthropics/claude-code-action@v1`, authenticated with the owner's Claude subscription (`CLAUDE_CODE_OAUTH_TOKEN`, generated with `claude setup-token`, valid for about a year). Reviews use the plan's limits; no API billing.
+  - `actions/create-github-app-token` mints a short-lived token for the App (`REVIEW_APP_CLIENT_ID` variable, `REVIEW_APP_PRIVATE_KEY` secret), so comments appear as `gabrielantico-reviewer[bot]`.
+  - App permissions: Contents read, Pull requests and Issues read/write, Metadata read. Webhook disabled (Actions drives it).
+  - Runs when a PR is opened, reopened or marked ready for review. Not on every push, to avoid duplicate comments and wasted quota. **Adding the `ai-review` label** requests a new review; the workflow removes the label afterwards.
+  - Skipped for drafts, PRs from forks (no access to secrets), release-please PRs and back-merges from `main`.
+  - Claude can only read the repository and use `gh pr diff/view/comment` and inline comments. It cannot install packages or run code from the PR.
+  - Scope: bugs, security problems, `AGENTS.md` violations and missing tests. No formatting or style comments (Prettier and ESLint cover them).
+- **Rules:**
+  - The review is **advisory**: it is not a required check, so an expired token or exhausted quota never blocks merging.
+  - Its inline comments are review threads, and the rulesets require resolving conversations. Reply to each one before resolving it (`Fixed in <sha>`, or why it stays as is).
+  - Running a local review before opening the PR is recommended, so fewer findings land on the PR.
+- **Rejected alternatives:**
+  - Official Claude GitHub App: simpler, but comments as `claude[bot]`; the owner wanted a custom identity.
+  - A second GitHub account (machine user): looks like a person and is one more account to maintain.
+  - Codex through `openai/codex-action`: needs OpenAI API billing (the Action does not support ChatGPT plans) and only returns a message, so inline comments need extra code. The App would stay the same if the engine is ever swapped.
+  - Codex's built-in review (`@codex review`): posts as `chatgpt-codex-connector[bot]`, which cannot be renamed.
 
 ---
 
@@ -464,16 +498,13 @@ interface Project {
 
 ## Pending
 
-| Topic                     | Options / notes                                                                                                                                                            | When    |
-| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
-| Domain availability       | `gabrielantico.dev` confirmed available on 2026-12-04 (not bought). `gabrielantico.pages.dev` is confirmed when the Pages project is created                               | Phase 0 |
-| Cloudflare Pages project  | Connect the repo: project `gabrielantico`, production branch `main`, build `pnpm build`, output `frontend/dist/frontend/browser`                                           | Phase 0 |
-| Token for release Actions | **Required** (see D-025 rulesets): fine-grained PAT stored as `RELEASE_TOKEN`, so CI runs on release-please and back-merge PRs. `release.yml` falls back to `GITHUB_TOKEN` | Phase 0 |
-| 404 page                  | Unknown routes currently fall back to the client-rendered app; add a localized 404 page                                                                                    | Phase 1 |
-| Commit scopes             | Common scopes are listed in `AGENTS.md` but not enforced by commitlint; decide whether to enforce a fixed list (see D-030)                                                 | Phase 1 |
-| Visual identity           | Palette, typography, tone; reference portfolios the owner likes                                                                                                            | Phase 1 |
-| Initial project list      | Which projects, screenshots, EN/ES texts                                                                                                                                   | Phase 1 |
-| DB translation storage    | Translations table vs JSONB (see D-010)                                                                                                                                    | Phase 3 |
+| Topic                  | Options / notes                                                                                                            | When    |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------- | ------- |
+| 404 page               | Unknown routes currently fall back to the client-rendered app; add a localized 404 page                                    | Phase 1 |
+| Commit scopes          | Common scopes are listed in `AGENTS.md` but not enforced by commitlint; decide whether to enforce a fixed list (see D-030) | Phase 1 |
+| Visual identity        | Palette, typography, tone; reference portfolios the owner likes                                                            | Phase 1 |
+| Initial project list   | Which projects, screenshots, EN/ES texts                                                                                   | Phase 1 |
+| DB translation storage | Translations table vs JSONB (see D-010)                                                                                    | Phase 3 |
 
 ---
 
@@ -499,4 +530,5 @@ Rules derived from the decisions above:
 - Commit messages and PR titles follow Conventional Commits (D-030).
 - Never use `--no-verify` or skip hooks. If a hook fails, fix the cause (D-028).
 - Before committing, pushing or using `gh`, verify that the git identity and the active GitHub account are the owner's **personal** ones (D-029).
+- Reply to every AI review comment before resolving it; the review is advisory but its threads must be resolved (D-033).
 - Record every new architecture or technology decision in this file.
