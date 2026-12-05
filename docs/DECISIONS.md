@@ -53,6 +53,7 @@ It is the source for writing `AGENTS.md` and defining the development workflow.
 | D-035 | SEO: per-page meta tags, canonical and `hreflang` from route data; trailing-slash URLs                                                              | Accepted           | 2026-12-05 |
 | D-036 | Design tokens ("Caramel and Rust") as Tailwind theme variables; dark/light theme without a flash                                                    | Accepted           | 2026-12-05 |
 | D-037 | Typography (self-hosted Manrope), page width and app shell (skip link, header, navigation, footer)                                                  | Accepted           | 2026-12-05 |
+| D-038 | Projects page: route resolver, cards and a technology filter kept in a signal                                                                       | Accepted           | 2026-12-05 |
 
 ---
 
@@ -258,6 +259,18 @@ The owner initially objected to locale-in-URL because of page reloads. The reloa
   - No menu button on small screens: with a few entries the navigation wraps to its own row, needs no JavaScript and keeps every link visible. To be revisited if the entries no longer fit.
   - Footer: copyright with the build year, and a link to the site's public repository (`SITE_CONFIG.repositoryUrl`), since the code is part of the portfolio.
 - **Rejected alternatives:** Google Fonts (third-party requests, privacy and an extra connection); a hamburger menu (more JavaScript and focus management for three or four links).
+
+### D-038 — Projects page and technology filter
+
+- **Status:** Accepted · 2026-12-05
+- **Decision:** `/:lang/projects` lists every published project as a card (cover, years, title, summary, technologies), prerendered in both locales, with a filter by technology.
+- **Data loading:** a route resolver (`projectsResolver`) reads `ProjectsRepository.list()` before the page renders. The projects are in the prerendered HTML, and the page receives them as an input (`withComponentInputBinding`). Pages never call the repository from the component.
+- **Filter:**
+  - Options are the technologies of the published projects, most used first, then alphabetically; names are compared case-insensitively.
+  - Toggle buttons with `aria-pressed` inside a labelled group: "All" plus one per technology, and selecting the active one again clears the filter. A polite live region announces "Showing X of Y".
+  - The state lives in a signal, not in the URL. The prerendered HTML lists every project; reading a query parameter on the client would change the list while it hydrates. If shareable filtered URLs are needed, sync the parameter after hydration.
+- **Cards:** the first cover loads eagerly (`priority`), the rest lazily. Covers are 16:10 so cards line up; `projects-data.spec.ts` enforces it. Cards link to the project once the detail page exists (PR 6).
+- **Empty state:** while there are no published projects the page shows a message and no filter.
 
 ### D-016 — Testing and quality
 

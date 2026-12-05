@@ -148,8 +148,9 @@ Not checked because they carry no information: `border`, `accent-decorative`, `a
 - Spacing and radii: Tailwind's 4 px scale; 8 px (`rounded-lg`) and 12 px (`rounded-xl`) radii.
 - The header and footer are neutral (`background` with a `border` separator). The brand carries the only accent: a dot in `accent`. The active nav entry is marked with an underline as well as color.
 - Checked on the Cloudflare preview: no horizontal scroll at 320, 375 and 768 px. The skip link appears on the first Tab and moves focus to the main content; the font loads only the Latin subset.
+- With its first entry (projects, D-038), the navigation wraps to its own row below 640 px and sits inline from 640 px, with no horizontal scroll at 320 px.
 
 ### Pending
 
 - Mobile and desktop review of real pages, and keyboard navigation: as each page lands, and in the Lighthouse PR.
-- The navigation's wrapping on small screens is checked when the first entry lands (projects page).
+- Project cards are reviewed with real screenshots when the first project is published.

@@ -17,10 +17,29 @@
   "shell": {
     "skipToContent": "Saltar al contenido",
     "nav": {
-      "label": "Principal"
+      "label": "Principal",
+      "projects": "Proyectos"
     },
     "footer": {
       "source": "Código fuente"
+    }
+  },
+  "projects": {
+    "title": "Proyectos",
+    "intro": "Software que construí para resolver problemas reales: qué necesitaba cada proyecto, qué hice y qué resultado tuvo.",
+    "empty": "Estoy sumando los proyectos. Volvé pronto.",
+    "filter": {
+      "label": "Filtrar por tecnología",
+      "all": "Todos"
+    },
+    "results": "Mostrando {{count}} de {{total}}",
+    "card": {
+      "stack": "Tecnologías",
+      "present": "actualidad"
+    },
+    "meta": {
+      "title": "Proyectos — Gabriel Antico",
+      "description": "Proyectos de software de Gabriel Antico: el problema que resuelve cada uno, la solución y su aporte."
     }
   }
 }

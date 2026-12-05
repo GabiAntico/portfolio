@@ -38,9 +38,9 @@ import { ThemeToggle } from './theme-toggle';
                 <li>
                   <a
                     [routerLink]="['/', localeService.locale(), item.path]"
-                    routerLinkActive="text-fg underline decoration-accent decoration-2 underline-offset-8"
+                    routerLinkActive
                     ariaCurrentWhenActive="page"
-                    class="rounded-lg text-fg-muted hover:text-fg"
+                    class="rounded-lg text-fg-muted decoration-accent decoration-2 underline-offset-8 hover:text-fg aria-[current=page]:text-fg aria-[current=page]:underline"
                   >
                     {{ item.labelKey | transloco }}
                   </a>
