@@ -1,4 +1,6 @@
 @import 'tailwindcss';
+/* Self-hosted typeface (D-037): no request to third-party font servers. */
+@import '@fontsource-variable/manrope';
 
 /*
  * Shows content for one theme only, e.g. the toggle's sun and moon icons (light:hidden).
@@ -14,6 +16,8 @@
  * The inline script in index.html sets data-theme before the first paint.
  */
 @theme {
+  --font-sans: 'Manrope Variable', ui-sans-serif, system-ui, sans-serif;
+
   --color-*: initial;
 
   --color-background: #191613;
