@@ -30,7 +30,7 @@ const OPEN_GRAPH_LOCALES: Record<Locale, string> = { en: 'en_US', es: 'es_AR' };
  */
 export function buildMetaTags(
   page: PageMeta,
-  { site, url, locale }: { site: SiteConfig; url: string; locale: Locale },
+  { site, url, locale }: { site: Pick<SiteConfig, 'url' | 'name'>; url: string; locale: Locale },
 ): MetaTags {
   const segments = url.split(/[?#]/)[0].split('/').filter(Boolean);
   const pathSegments = isLocale(segments[0]) ? segments.slice(1) : segments;

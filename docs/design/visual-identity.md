@@ -141,7 +141,15 @@ Not checked because they carry no information: `border`, `accent-decorative`, `a
 - The theme script runs before the stylesheet, so the first paint already uses the right theme.
 - The toggle label is translated in both locales and updates with the theme. No console errors.
 
+### Typography and layout (phase 1 PR 4, D-037)
+
+- Typeface: Manrope variable, self-hosted, for headings and body text. Monospace for technical metadata uses the system stack until a page needs it.
+- Content width: at most 1152 px, with 16 px side padding (24 px from 640 px wide), through the `page-container` utility.
+- Spacing and radii: Tailwind's 4 px scale; 8 px (`rounded-lg`) and 12 px (`rounded-xl`) radii.
+- The header and footer are neutral (`background` with a `border` separator). The brand carries the only accent: a dot in `accent`. The active nav entry is marked with an underline as well as color.
+- Checked on the Cloudflare preview: no horizontal scroll at 320, 375 and 768 px. The skip link appears on the first Tab and moves focus to the main content; the font loads only the Latin subset.
+
 ### Pending
 
-- Typography (self-hosted typeface) and spacing scale: phase 1 PR 4 (app shell).
 - Mobile and desktop review of real pages, and keyboard navigation: as each page lands, and in the Lighthouse PR.
+- The navigation's wrapping on small screens is checked when the first entry lands (projects page).
