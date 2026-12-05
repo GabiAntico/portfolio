@@ -1,0 +1,43 @@
+# Enforces the branching rules (D-027) and runs the slower checks once per push (D-028).
+#
+# - Updating main or develop is blocked: changes reach them through pull requests.
+#   Creating them on the remote for the first time (repository bootstrap) is allowed.
+# - Other branches must be named feature/, fix/, refactor/, docs/ or hotfix/ + a kebab-case name.
+# - Tags and branch deletions are not validated.
+
+zero_sha_pattern='^0+$'
+branch_pattern='^(feature|fix|refactor|docs|hotfix)/[a-z0-9][a-z0-9._-]*$'
+run_checks=false
+
+while read -r local_ref local_sha remote_ref remote_sha; do
+  case "$remote_ref" in
+    refs/heads/*) ;;
+    *) continue ;;
+  esac
+
+  if echo "$local_sha" | grep -Eq "$zero_sha_pattern"; then
+    continue
+  fi
+
+  branch=${remote_ref#refs/heads/}
+  case "$branch" in
+    main | develop)
+      if ! echo "$remote_sha" | grep -Eq "$zero_sha_pattern"; then
+        echo "✖ Direct pushes to '$branch' are not allowed. Open a pull request instead (D-027)."
+        exit 1
+      fi
+      ;;
+    *)
+      if ! echo "$branch" | grep -Eq "$branch_pattern"; then
+        echo "✖ Invalid branch name '$branch'."
+        echo "  Use feature/, fix/, refactor/, docs/ or hotfix/ followed by a kebab-case name (D-027)."
+        exit 1
+      fi
+      run_checks=true
+      ;;
+  esac
+done
+
+if [ "$run_checks" = true ]; then
+  pnpm lint && pnpm typecheck && pnpm test
+fi
