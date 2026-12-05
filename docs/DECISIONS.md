@@ -51,6 +51,7 @@ It is the source for writing `AGENTS.md` and defining the development workflow.
 | D-033 | AI review of every PR: Claude, posting as the `gabrielantico-reviewer` GitHub App                                                                   | Accepted           | 2026-12-05 |
 | D-034 | Small PRs in verified increments, with a handoff on GitHub (`incremental-handoff` skill)                                                            | Accepted           | 2026-12-05 |
 | D-035 | SEO: per-page meta tags, canonical and `hreflang` from route data; trailing-slash URLs                                                              | Accepted           | 2026-12-05 |
+| D-036 | Design tokens ("Caramel and Rust") as Tailwind theme variables; dark/light theme without a flash                                                    | Accepted           | 2026-12-05 |
 
 ---
 
@@ -152,6 +153,7 @@ portfolio/
 
 - **Status:** Accepted · 2026-12-03
 - **Decision:** Tailwind CSS v4. Theme colors, typography and spacing are defined as CSS variables, with light and dark mode support.
+- **Colors:** semantic tokens and the theme policy are defined in D-036.
 - **Rejected alternatives:** custom SCSS, Angular Material.
 - **Images:** `NgOptimizedImage` and WebP/AVIF formats.
 
@@ -222,6 +224,23 @@ The owner initially objected to locale-in-URL because of page reloads. The reloa
 - **Open Graph locales:** `en_US` and `es_AR`.
 - **Page titles** are full strings in the translation files (`home.meta.title`), with no template, so each page can phrase its title freely.
 - **Pending (PR 11 of phase 1):** default Open Graph image, `twitter:card`, `sitemap.xml` and `robots.txt`.
+
+### D-036 — Design tokens and color theme
+
+- **Status:** Accepted · 2026-12-05
+- **Decision:** the "Caramel and Rust" identity ([`docs/design/visual-identity.md`](design/visual-identity.md)) is implemented as semantic color tokens in `frontend/src/styles.css`, with a dark and a light theme.
+- **Tokens:**
+  - Defined as Tailwind v4 theme variables (`@theme`), so each token is also a utility (`bg-surface`, `text-fg-muted`, `border-border-strong`).
+  - Tailwind's default palette is disabled (`--color-*: initial`): components can only use the tokens, never raw colors or HEX values.
+  - `text-primary` and `text-secondary` from the identity document are named `fg` and `fg-muted`, which read better as utilities (`text-fg`).
+- **Theme policy:**
+  - Order: the visitor's explicit choice (`localStorage['preferred-theme']`) → the system preference (`prefers-color-scheme`) → dark.
+  - Dark values are the CSS default and light values override them on `:root[data-theme='light']`, so a visitor without JavaScript gets the preferred theme.
+  - An inline script in `index.html` sets `data-theme` before the stylesheet loads, so there is no flash of the wrong theme. Its logic duplicates `resolveTheme()` in `core/theme/themes.ts` on purpose: change both together.
+  - `ThemeService` exposes the theme as a signal, saves explicit choices and follows system changes until the visitor makes one. Only the toggle saves a preference.
+- **Contrast:** `design-tokens.spec.ts` reads `styles.css` and checks WCAG 2 AA for every real pair in both themes (text 4.5:1, control outlines and focus 3:1), so a token change that breaks contrast fails CI. Results are in the identity document.
+- **Rejected alternatives:** Tailwind's `dark:` variant on every element (doubles every color class and lets raw colors in); a theme stored in a cookie (needs a server, D-004); light as the fallback (the identity prefers dark).
+- **Pending:** typography (self-hosted typeface) and the spacing scale, in the app-shell PR of phase 1.
 
 ### D-016 — Testing and quality
 

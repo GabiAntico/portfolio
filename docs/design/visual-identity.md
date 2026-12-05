@@ -105,4 +105,43 @@ Target WCAG AA contrast: at least 4.5:1 for normal text and 3:1 for large text a
 
 ## Implementation
 
-_Filled in as the identity is implemented (phase 1)._
+### Tokens (`frontend/src/styles.css`, phase 1 PR 3)
+
+- The tokens are Tailwind v4 theme variables, so every token is also a utility: `bg-background`, `bg-surface`, `text-accent`, `border-border-strong`… Tailwind's default palette is disabled (`--color-*: initial`), so components cannot use raw colors.
+- Two tokens are renamed to read better as utilities: `text-primary` → `fg` (`text-fg`) and `text-secondary` → `fg-muted` (`text-fg-muted`). Every other name matches section 3.
+- Dark values are the default (`@theme`); light values override them on `:root[data-theme='light']`. `color-scheme` follows the theme, so native controls and scrollbars match.
+- Global base styles: page background and text color, a 2 px `:focus-visible` outline in `focus` with a 3 px offset, and near-zero animations and transitions under `prefers-reduced-motion`.
+
+### Theme
+
+- An inline script in `index.html` sets `data-theme` before the stylesheet loads: explicit choice (`localStorage['preferred-theme']`) → system preference → dark. No flash of the wrong theme.
+- Without JavaScript the page uses the dark tokens, the preferred theme and the documented fallback.
+- `ThemeService` exposes the theme as a signal, saves explicit choices and follows system changes until the visitor makes one.
+- The toggle is a native button in the header with a translated label that names the action ("Switch to light theme"), a visible focus ring and an `aria-hidden` icon.
+
+### Contrast (WCAG 2 AA)
+
+Checked by `frontend/src/app/core/theme/design-tokens.spec.ts`, which reads `styles.css`; CI fails if a pair drops below the threshold. Lowest ratio per group, over `background`, `surface` and `surface-subtle`:
+
+| Pair                               | Minimum |  Dark | Light |
+| ---------------------------------- | ------: | ----: | ----: |
+| `fg` (text-primary)                |   4.5:1 | 12.41 | 11.04 |
+| `fg-muted` (text-secondary)        |   4.5:1 |  6.84 |  4.95 |
+| `accent` (links, emphasis)         |   4.5:1 |  6.78 |  6.15 |
+| `accent-hover`                     |   4.5:1 |  8.39 |  7.90 |
+| `on-accent` on `accent` / hover    |   4.5:1 |  7.68 |  7.88 |
+| `border-strong` (control outlines) |     3:1 |  3.65 |  3.27 |
+| `focus`                            |     3:1 |  6.78 |  6.15 |
+
+Not checked because they carry no information: `border`, `accent-decorative`, `accent-secondary`. They must never be used for text or essential outlines.
+
+### Verified in a browser (Cloudflare preview, 2026-12-05)
+
+- First visit with a dark system preference → dark theme; the toggle switches to light, saves the choice, and the choice survives navigation and reloads.
+- The theme script runs before the stylesheet, so the first paint already uses the right theme.
+- The toggle label is translated in both locales and updates with the theme. No console errors.
+
+### Pending
+
+- Typography (self-hosted typeface) and spacing scale: phase 1 PR 4 (app shell).
+- Mobile and desktop review of real pages, and keyboard navigation: as each page lands, and in the Lighthouse PR.

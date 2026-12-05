@@ -27,20 +27,22 @@ Personal portfolio of Gabriel Antico, shown to companies and recruiters. The cod
 .
 ├── frontend/                 # Angular app (pnpm workspace package "frontend")
 │   ├── src/app/
-│   │   ├── core/             # app-wide services: config, i18n, layout, SEO, data access
+│   │   ├── core/             # app-wide services: config, i18n, layout, SEO, theme, data access
 │   │   │   ├── config/       # SITE_CONFIG: the site's URL and name
 │   │   │   ├── i18n/         # locales, Transloco loader, locale guard/service/redirect
-│   │   │   ├── layout/       # shell components (header, language switcher…)
+│   │   │   ├── layout/       # shell components (header, language switcher, theme toggle…)
 │   │   │   ├── projects/     # Project model, ProjectsRepository and its static implementation
-│   │   │   └── seo/          # meta tags, SeoService and route-driven SEO
+│   │   │   ├── seo/          # meta tags, SeoService and route-driven SEO
+│   │   │   └── theme/        # themes, ThemeService (light/dark), design-token contrast spec
 │   │   ├── features/         # one folder per page/feature (home, projects, …)
 │   │   └── shared/           # reusable presentational components
 │   ├── src/data/             # projects.json (site content, validated by projects-data.spec.ts)
 │   ├── src/i18n/             # en.json, es.json (UI translations)
-│   └── src/index.html        # includes the inline locale-redirect script for "/"
+│   └── src/index.html        # inline theme and locale-redirect scripts
 ├── backend/                  # Spring Boot API (phase 3, not created yet)
 ├── .agents/skills/           # agent skills shared by every tool (incremental-handoff)
 ├── docs/DECISIONS.md         # decision log
+├── docs/design/              # visual identity (colors, tokens, theme)
 ├── .github/workflows/        # ci.yml (PR checks), ai-review.yml, release.yml (release-please)
 └── .husky/                   # git hooks
 ```
@@ -160,7 +162,10 @@ Any work that takes more than one step or one PR follows the skill in [`.agents/
 
 ### Styling (D-007)
 
-- Tailwind CSS v4 utilities in templates. Theme values (colors, fonts, spacing) as CSS variables; support light and dark mode.
+- Tailwind CSS v4 utilities in templates. Colors only through the semantic token utilities defined in `src/styles.css` (`bg-surface`, `text-fg-muted`, `text-accent`…): the default palette is disabled and raw HEX values are not allowed (D-036). Never use `dark:` variants: tokens switch with the theme.
+- New or changed color tokens must keep `design-tokens.spec.ts` passing (WCAG AA in both themes). Decorative tokens (`border`, `accent-decorative`, `accent-secondary`) are never used for text or control outlines.
+- The theme lives in `core/theme/`. The inline theme script in `src/index.html` duplicates `resolveTheme()` on purpose: change both together. Only the theme toggle saves the preference (`localStorage['preferred-theme']`).
+- Design reference: `docs/design/visual-identity.md`.
 - Avoid component stylesheets unless Tailwind cannot express it. Use `NgOptimizedImage` for images.
 
 ### Accessibility and quality (D-016)
