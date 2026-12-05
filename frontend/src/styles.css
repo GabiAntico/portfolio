@@ -1,3 +1,81 @@
-/* You can add global styles to this file, and also import other style files */
-
 @import 'tailwindcss';
+
+/*
+ * Shows content for one theme only, e.g. the toggle's sun and moon icons (light:hidden).
+ * It works from the first paint, before hydration. Never use it for colors: tokens switch on their own.
+ */
+@custom-variant light (&:where([data-theme='light'], [data-theme='light'] *));
+
+/*
+ * Design tokens: "Caramel and Rust" (docs/design/visual-identity.md, D-036).
+ * Components use only these semantic utilities (bg-surface, text-fg-muted, border-border…);
+ * Tailwind's default palette is disabled so no raw color can slip in.
+ * Dark is the default: it is the preferred theme and the fallback without JavaScript.
+ * The inline script in index.html sets data-theme before the first paint.
+ */
+@theme {
+  --color-*: initial;
+
+  --color-background: #191613;
+  --color-surface: #27211c;
+  --color-surface-subtle: #211c17;
+  --color-fg: #f1e2c1; /* text-primary */
+  --color-fg-muted: #b5a89b; /* text-secondary */
+  --color-accent: #d69f55;
+  --color-accent-hover: #e4b474;
+  --color-on-accent: #191613;
+  --color-accent-decorative: #89391b;
+  --color-accent-secondary: #af641b;
+  --color-border: #49372a;
+  --color-border-strong: #8c755c;
+  --color-focus: #d69f55;
+}
+
+:root[data-theme='light'] {
+  --color-background: #faf6ee;
+  --color-surface: #f1e2c1;
+  --color-surface-subtle: #fffcf7;
+  --color-fg: #39271f;
+  --color-fg-muted: #725b49;
+  --color-accent: #89391b;
+  --color-accent-hover: #702d15;
+  --color-on-accent: #ffffff;
+  --color-accent-decorative: #d69f55;
+  --color-accent-secondary: #af641b;
+  --color-border: #dfcfb8;
+  --color-border-strong: #94765d;
+  --color-focus: #89391b;
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  :root[data-theme='light'] {
+    color-scheme: light;
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-fg);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}

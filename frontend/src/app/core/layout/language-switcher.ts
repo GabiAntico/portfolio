@@ -14,7 +14,7 @@ import { LOCALES, Locale } from '../i18n/locales';
           [href]="localeService.localizedUrls()[locale]"
           [attr.hreflang]="locale"
           [attr.aria-current]="locale === localeService.locale() ? 'true' : null"
-          class="rounded px-2 py-1 uppercase aria-[current=true]:bg-neutral-900 aria-[current=true]:text-white"
+          class="rounded px-2 py-1 uppercase text-fg-muted hover:text-fg aria-[current=true]:bg-accent aria-[current=true]:text-on-accent"
           (click)="switchTo($event, locale)"
         >
           {{ locale }}
