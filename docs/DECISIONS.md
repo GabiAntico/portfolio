@@ -466,7 +466,7 @@ interface Project {
 - **Reason:** high-quality, easy-to-review history, and work that survives interruptions. Any agent, machine or person can resume from what is on GitHub; nothing depends on one agent's memory or one machine's files.
 - **Where the handoff lives:**
   - A **plan issue** (label `plan`) when the work needs two or more PRs: request, acceptance criteria, PR checklist, next step. The last PR closes it.
-  - A **handoff comment** on the draft PR (first line `<!-- handoff -->`), edited in place: increments, evidence, next step. Not in the PR description, because squash merges use the description as the commit message (D-025).
+  - A **handoff comment** on the draft PR (first line `<!-- handoff -->`), edited in place: increments, evidence, next step. Not in the PR description, because squash merges (D-027) use the description as the commit message, as configured in the repository settings (D-025).
   - Local fallback, only when pushing is not authorized: `.handoff/<topic>.md`, excluded through `.git/info/exclude`, deleted once merged.
 - **Lifecycle — close, do not delete:** merging closes the PR and the last PR closes the plan issue. Closed items stay on GitHub as history but are never read to find current work: agents only look at open `plan` issues and open draft PRs. That keeps the repository free of handoff files and agents from spending context on stale ones.
 - **Interaction with other decisions:** PRs stay in draft while in progress, so the AI review (D-033) runs once, when the PR is marked ready for review. CI and Cloudflare previews still run on every push.
