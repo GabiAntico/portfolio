@@ -35,6 +35,7 @@ Personal portfolio of Gabriel Antico, shown to companies and recruiters. The cod
 │   ├── src/i18n/             # en.json, es.json (UI translations)
 │   └── src/index.html        # includes the inline locale-redirect script for "/"
 ├── backend/                  # Spring Boot API (phase 3, not created yet)
+├── .agents/skills/           # agent skills shared by every tool (incremental-handoff)
 ├── docs/DECISIONS.md         # decision log
 ├── .github/workflows/        # ci.yml (PR checks), ai-review.yml, release.yml (release-please)
 └── .husky/                   # git hooks
@@ -57,6 +58,15 @@ Run from the repository root (Node 24, pnpm 11):
 Angular CLI: `pnpm --filter frontend ng <command>` (e.g. `ng generate component`).
 
 **Before opening a PR**, all of these must pass: `pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build`.
+
+## Working in small increments (D-034)
+
+Any work that takes more than one step or one PR follows the skill in [`.agents/skills/incremental-handoff/SKILL.md`](.agents/skills/incremental-handoff/SKILL.md). Read it before starting. In short:
+
+- Split the work into small PRs with one purpose each, and each PR into small verified commits, pushed as you go.
+- The handoff lives on GitHub, never in the repository: a `plan` issue when the work needs two or more PRs, and a `<!-- handoff -->` comment on the draft PR, edited in place.
+- **Before starting any work, check for open handoffs**: `gh issue list --label plan --state open` and `gh pr list --state open --draft`. Closed issues and PRs are history; do not read them unless asked.
+- PRs stay in draft while work is in progress (the AI review skips drafts) and are marked ready for review once complete.
 
 ## Git workflow (D-027, D-030)
 

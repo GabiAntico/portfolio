@@ -49,6 +49,7 @@ It is the source for writing `AGENTS.md` and defining the development workflow.
 | D-031 | Project language: English for everything (code, comments, commits, PRs, docs)                                                                       | Accepted           | 2026-12-04 |
 | D-032 | Repository: `GabiAntico/portfolio`; Cloudflare Pages project: `gabrielantico`                                                                       | Accepted           | 2026-12-04 |
 | D-033 | AI review of every PR: Claude, posting as the `gabrielantico-reviewer` GitHub App                                                                   | Accepted           | 2026-12-05 |
+| D-034 | Small PRs in verified increments, with a handoff on GitHub (`incremental-handoff` skill)                                                            | Accepted           | 2026-12-05 |
 
 ---
 
@@ -456,6 +457,24 @@ interface Project {
   - Codex through `openai/codex-action`: needs OpenAI API billing (the Action does not support ChatGPT plans) and only returns a message, so inline comments need extra code. The App would stay the same if the engine is ever swapped.
   - Codex's built-in review (`@codex review`): posts as `chatgpt-codex-connector[bot]`, which cannot be renamed.
 
+### D-034 — Small PRs in verified increments, with a handoff on GitHub
+
+- **Status:** Accepted · 2026-12-05
+- **Decision:** multi-step work follows the `incremental-handoff` skill, vendored in `.agents/skills/incremental-handoff/`.
+  - Work is split into small PRs with one purpose each, and each PR into small verified commits that are pushed as they are made.
+  - Each increment is claimed, verified (with the exact commands and results recorded) and self-reviewed before the next one starts.
+- **Reason:** high-quality, easy-to-review history, and work that survives interruptions. Any agent, machine or person can resume from what is on GitHub; nothing depends on one agent's memory or one machine's files.
+- **Where the handoff lives:**
+  - A **plan issue** (label `plan`) when the work needs two or more PRs: request, acceptance criteria, PR checklist, next step. The last PR closes it.
+  - A **handoff comment** on the draft PR (first line `<!-- handoff -->`), edited in place: increments, evidence, next step. Not in the PR description, because squash merges use the description as the commit message (D-025).
+  - Local fallback, only when pushing is not authorized: `.handoff/<topic>.md`, excluded through `.git/info/exclude`, deleted once merged.
+- **Lifecycle — close, do not delete:** merging closes the PR and the last PR closes the plan issue. Closed items stay on GitHub as history but are never read to find current work: agents only look at open `plan` issues and open draft PRs. That keeps the repository free of handoff files and agents from spending context on stale ones.
+- **Interaction with other decisions:** PRs stay in draft while in progress, so the AI review (D-033) runs once, when the PR is marked ready for review. CI and Cloudflare previews still run on every push.
+- **Why vendored:** the skill lives in the repository so any tool or person cloning it gets the same rules, and it shows the workflow as part of the portfolio. The owner keeps a generic copy in `~/.agents/skills/` for other projects; update both together.
+- **Rejected alternatives:**
+  - Handoff files committed to the repository: they need PRs to update (`develop` is protected), clutter the history and accumulate.
+  - Local-only handoff files: they cannot be resumed from another machine or by another person.
+
 ---
 
 ## Backend (phases 3–4)
@@ -531,4 +550,5 @@ Rules derived from the decisions above:
 - Never use `--no-verify` or skip hooks. If a hook fails, fix the cause (D-028).
 - Before committing, pushing or using `gh`, verify that the git identity and the active GitHub account are the owner's **personal** ones (D-029).
 - Reply to every AI review comment before resolving it; the review is advisory but its threads must be resolved (D-033).
+- Multi-step work follows `.agents/skills/incremental-handoff/SKILL.md`: small PRs, verified and pushed increments, handoff in a `plan` issue and a draft-PR comment. Check open handoffs before starting (D-034).
 - Record every new architecture or technology decision in this file.
