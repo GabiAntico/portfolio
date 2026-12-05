@@ -28,9 +28,11 @@ Personal portfolio of Gabriel Antico, shown to companies and recruiters. The cod
 ├── frontend/                 # Angular app (pnpm workspace package "frontend")
 │   ├── src/app/
 │   │   ├── core/             # app-wide services: config, i18n, layout, SEO, data access
+│   │   │   ├── config/       # SITE_CONFIG: the site's URL and name
 │   │   │   ├── i18n/         # locales, Transloco loader, locale guard/service/redirect
 │   │   │   ├── layout/       # shell components (header, language switcher…)
-│   │   │   └── projects/     # Project model, ProjectsRepository and its static implementation
+│   │   │   ├── projects/     # Project model, ProjectsRepository and its static implementation
+│   │   │   └── seo/          # meta tags, SeoService and route-driven SEO
 │   │   ├── features/         # one folder per page/feature (home, projects, …)
 │   │   └── shared/           # reusable presentational components
 │   ├── src/data/             # projects.json (site content, validated by projects-data.spec.ts)
