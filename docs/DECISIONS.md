@@ -50,6 +50,7 @@ It is the source for writing `AGENTS.md` and defining the development workflow.
 | D-032 | Repository: `GabiAntico/portfolio`; Cloudflare Pages project: `gabrielantico`                                                                       | Accepted           | 2026-12-04 |
 | D-033 | AI review of every PR: Claude, posting as the `gabrielantico-reviewer` GitHub App                                                                   | Accepted           | 2026-12-05 |
 | D-034 | Small PRs in verified increments, with a handoff on GitHub (`incremental-handoff` skill)                                                            | Accepted           | 2026-12-05 |
+| D-035 | SEO: per-page meta tags, canonical and `hreflang` from route data; trailing-slash URLs                                                              | Accepted           | 2026-12-05 |
 
 ---
 
@@ -205,6 +206,22 @@ The owner initially objected to locale-in-URL because of page reloads. The reloa
 | Share a link in a given locale | Yes                                           | No                                                         |
 | First load                     | Correct: HTML already in the requested locale | Flash: prerendered default locale, swapped after hydration |
 | Complexity                     | `:lang` route prefix and a redirect on `/`    | Lower                                                      |
+
+### D-035 — SEO tags and URL policy
+
+- **Status:** Accepted · 2026-12-05
+- **Decision:** every page sets its title, meta description, canonical URL, `hreflang` alternates and Open Graph tags at render time, so they are in the prerendered HTML that crawlers and link previews read.
+- **How it works** (`frontend/src/app/core/seo/`):
+  - Static pages declare translation keys on their route: `data: { seo: { titleKey, descriptionKey } }`. After every `NavigationEnd`, `provideRouteSeo()` translates the deepest route's keys in the active locale and `SeoService` writes the tags. Running on navigation also covers language switches, which reuse the page component.
+  - Pages with dynamic content (project detail) call `SeoService.apply()` with already-translated text.
+  - `buildMetaTags()` is a pure function, unit-tested apart from the DOM.
+  - Routes without `data.seo` (the root language selector) keep the defaults from `index.html`.
+- **Site URL:** `SITE_CONFIG` (`core/config/site-config.ts`) is the only place that holds the domain (D-013). Canonical URLs always point to production, also on preview builds; Cloudflare already sends `x-robots-tag: noindex` on previews (checked 2026-12-05).
+- **Trailing slash:** canonical, `og:url` and `hreflang` URLs end with `/` (`/en/projects/`). Cloudflare Pages serves each prerendered page as `<path>/index.html` and answers `/en` with a 308 redirect to `/en/`, so the slash form is the one that returns 200. Internal router links may omit it.
+- **Alternates:** one `hreflang` per locale plus `x-default` pointing to `/`, the language selector.
+- **Open Graph locales:** `en_US` and `es_AR`.
+- **Page titles** are full strings in the translation files (`home.meta.title`), with no template, so each page can phrase its title freely.
+- **Pending (PR 11 of phase 1):** default Open Graph image, `twitter:card`, `sitemap.xml` and `robots.txt`.
 
 ### D-016 — Testing and quality
 

@@ -1,7 +1,11 @@
 {
   "home": {
     "title": "Hola, soy Gabriel Antico",
-    "subtitle": "Portfolio en construcción."
+    "subtitle": "Portfolio en construcción.",
+    "meta": {
+      "title": "Gabriel Antico — Desarrollador de software",
+      "description": "Portfolio de Gabriel Antico, desarrollador de software: proyectos que resuelven problemas reales, construidos con Angular y Java."
+    }
   },
   "languageSwitcher": {
     "label": "Idioma"
