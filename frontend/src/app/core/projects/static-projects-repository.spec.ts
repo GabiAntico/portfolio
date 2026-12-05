@@ -60,4 +60,12 @@ describe('StaticProjectsRepository', () => {
     await repository.findBySlug('first');
     expect(loadSource).toHaveBeenCalledTimes(1);
   });
+
+  it('retries after a failed load', async () => {
+    loadSource.mockRejectedValueOnce(new Error('chunk failed'));
+
+    await expect(repository.list()).rejects.toThrow('chunk failed');
+    expect((await repository.list()).map((p) => p.slug)).toEqual(['first', 'second']);
+    expect(loadSource).toHaveBeenCalledTimes(2);
+  });
 });

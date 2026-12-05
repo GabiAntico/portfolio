@@ -23,11 +23,17 @@ export class StaticProjectsRepository extends ProjectsRepository {
   private published?: Promise<readonly Project[]>;
 
   list(): Promise<readonly Project[]> {
-    this.published ??= this.loadSource().then((projects) =>
-      projects
-        .filter((project) => project.status === 'published')
-        .sort((a, b) => a.order - b.order),
-    );
+    this.published ??= this.loadSource()
+      .then((projects) =>
+        projects
+          .filter((project) => project.status === 'published')
+          .sort((a, b) => a.order - b.order),
+      )
+      .catch((error: unknown) => {
+        // Do not cache a failure (e.g. a chunk that failed to load): the next call retries.
+        this.published = undefined;
+        throw error;
+      });
     return this.published;
   }
 
