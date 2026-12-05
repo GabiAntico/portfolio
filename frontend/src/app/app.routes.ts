@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 import { LocaleRedirect } from './core/i18n/locale-redirect';
 import { localeGuard } from './core/i18n/locale.guard';
 import { RouteSeo } from './core/seo/route-seo';
+import { projectResolver } from './features/projects/project.resolver';
 import { projectsResolver } from './features/projects/projects.resolver';
 
 export const routes: Routes = [
@@ -32,6 +33,13 @@ export const routes: Routes = [
             descriptionKey: 'projects.meta.description',
           } satisfies RouteSeo,
         },
+      },
+      {
+        // Sets its SEO tags from the project, so it has no `data.seo` (D-035).
+        path: 'projects/:slug',
+        loadComponent: () =>
+          import('./features/projects/project-detail-page').then((m) => m.ProjectDetailPage),
+        resolve: { project: projectResolver },
       },
     ],
   },

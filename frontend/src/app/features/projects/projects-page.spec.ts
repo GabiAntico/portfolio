@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { provideTransloco, TranslocoService } from '@jsverse/transloco';
 import { Project } from '../../core/projects/project';
 import { projectFixture } from '../../core/projects/testing/project-fixture';
@@ -8,6 +9,7 @@ describe('ProjectsPage', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
+        provideRouter([]),
         provideTransloco({ config: { availableLangs: ['en', 'es'], defaultLang: 'en' } }),
       ],
     });
@@ -18,7 +20,8 @@ describe('ProjectsPage', () => {
           empty: 'No projects yet',
           filter: { label: 'Filter', all: 'All' },
           results: 'Showing {{count}} of {{total}}',
-          card: { present: 'present' },
+          stack: 'Technologies',
+          present: 'present',
         },
       },
       'en',
@@ -91,6 +94,13 @@ describe('ProjectsPage', () => {
 
     expect(titles()).toHaveLength(3);
     expect(button('All').getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('links each card to its project in the active locale', async () => {
+    const { page } = await render(projects);
+    const links = [...page.querySelectorAll('h2 a')].map((a) => a.getAttribute('href'));
+
+    expect(links).toEqual(['/en/projects/aula', '/en/projects/lab', '/en/projects/metrics']);
   });
 
   it('loads only the first cover eagerly', async () => {
