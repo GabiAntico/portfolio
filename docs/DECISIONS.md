@@ -54,6 +54,7 @@ It is the source for writing `AGENTS.md` and defining the development workflow.
 | D-036 | Design tokens ("Caramel and Rust") as Tailwind theme variables; dark/light theme without a flash                                                    | Accepted           | 2026-12-05 |
 | D-037 | Typography (self-hosted Manrope), page width and app shell (skip link, header, navigation, footer)                                                  | Accepted           | 2026-12-05 |
 | D-038 | Projects page: route resolver, cards and a technology filter kept in a signal                                                                       | Accepted           | 2026-12-05 |
+| D-039 | Project detail page: resolver, prerender per slug, Markdown with `marked`, card links                                                               | Accepted           | 2026-12-05 |
 
 ---
 
@@ -269,8 +270,19 @@ The owner initially objected to locale-in-URL because of page reloads. The reloa
   - Options are the technologies of the published projects, most used first, then alphabetically; names are compared case-insensitively.
   - Toggle buttons with `aria-pressed` inside a labelled group: "All" plus one per technology, and selecting the active one again clears the filter. A polite live region announces "Showing X of Y".
   - The state lives in a signal, not in the URL. The prerendered HTML lists every project; reading a query parameter on the client would change the list while it hydrates. If shareable filtered URLs are needed, sync the parameter after hydration.
-- **Cards:** the first cover loads eagerly (`priority`), the rest lazily. Covers are 16:10 so cards line up; `projects-data.spec.ts` enforces it. Cards link to the project once the detail page exists (PR 6).
+- **Cards:** the first cover loads eagerly (`priority`), the rest lazily. Covers are 16:10 so cards line up; `projects-data.spec.ts` enforces it. Cards link to the project detail page (D-039).
 - **Empty state:** while there are no published projects the page shows a message and no filter.
+
+### D-039 — Project detail page and Markdown
+
+- **Status:** Accepted · 2026-12-05
+- **Decision:** `/:lang/projects/:slug` shows one project: years, title, summary, links, cover, description, role, technologies and gallery. It is prerendered once per locale and published project (`projectPrerenderParams` in `app.routes.server.ts` reads `ProjectsRepository`), so adding a project to the JSON adds its pages with no route changes.
+- **Data loading:** `projectResolver` finds the project by slug. An unknown slug redirects to the projects list (replacing the history entry) until the localized 404 page exists (phase 1 PR 10); then it will show that page instead.
+- **SEO:** the content comes from data, so the page calls `SeoService.apply()` in an effect: the project's title plus the site name, and its summary as the description. The effect runs again when the language changes, since that reuses the component. The route has no `data.seo`, so the route-driven SEO leaves the tags alone. A per-project Open Graph image (the cover) comes with phase 1 PR 11.
+- **Markdown:** descriptions are rendered with [`marked`](https://marked.js.org/) (MIT, GitHub-flavored Markdown), synchronously, so the HTML is in the prerendered page. It only loads with the detail page chunk. The result is bound with `[innerHTML]`, so Angular's sanitizer still strips anything unsafe; the content is the owner's own. The `markdown` utility in `styles.css` styles it with the design tokens. Descriptions start their headings at level 2 (the project title is the page's `h1`); `projects-data.spec.ts` enforces it.
+- **Cards:** the title link covers the whole card (a stretched `::after`), so any part of it opens the project with a single link per card for screen readers; the card shows the focus outline.
+- **Layout:** the description and a side column (role and technologies) sit side by side from `lg`, and stack below it. Links stay in the same tab.
+- **Rejected alternatives:** storing HTML instead of Markdown in the data (harder to write and review, and the API would return presentation); `@tailwindcss/typography` (another plugin whose default colors would all need remapping to the tokens); `ngx-markdown` (pulls in more than a single parse function).
 
 ### D-016 — Testing and quality
 
