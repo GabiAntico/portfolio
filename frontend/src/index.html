@@ -7,6 +7,24 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/x-icon" href="favicon.ico" />
     <script>
+      // Applies the color theme before the first paint, to avoid a flash of the wrong theme (D-036).
+      // Order: explicit choice → system preference → "dark".
+      // Keep in sync with resolveTheme() and THEME_STORAGE_KEY in src/app/core/theme/themes.ts.
+      (function () {
+        var theme = null;
+        try {
+          var saved = localStorage.getItem('preferred-theme');
+          if (saved === 'dark' || saved === 'light') theme = saved;
+        } catch (e) {
+          // Storage unavailable: fall back to the system preference.
+        }
+        if (!theme && window.matchMedia) {
+          theme = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        }
+        document.documentElement.setAttribute('data-theme', theme || 'dark');
+      })();
+    </script>
+    <script>
       // Redirects "/" to the visitor's locale before Angular boots, to avoid a flash (D-009).
       // Order: saved preference → browser language → "en".
       // Keep in sync with resolvePreferredLocale() and LOCALE_STORAGE_KEY in src/app/core/i18n/locales.ts.
