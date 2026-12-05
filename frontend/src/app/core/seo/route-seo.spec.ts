@@ -17,8 +17,9 @@ describe('provideRouteSeo', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([
-          { path: ':lang', data: { seo }, component: Page },
+          // Before `:lang`, which would otherwise match `/plain`.
           { path: 'plain', component: Page },
+          { path: ':lang', data: { seo }, component: Page },
         ]),
         provideTransloco({ config: { availableLangs: ['en', 'es'], defaultLang: 'en' } }),
         { provide: SITE_CONFIG, useValue: { url: 'https://example.dev', name: 'Ex' } },
@@ -47,10 +48,12 @@ describe('provideRouteSeo', () => {
   });
 
   it('leaves the tags untouched on routes without meta', async () => {
+    transloco.setActiveLang('es');
+    await router.navigateByUrl('/es');
     transloco.setActiveLang('en');
-    await router.navigateByUrl('/en');
     await router.navigateByUrl('/plain');
 
-    expect(document.title).toBe('Home');
+    expect(document.title).toBe('Inicio');
+    expect(canonical()).toBe('https://example.dev/es/');
   });
 });

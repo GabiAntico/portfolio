@@ -5,6 +5,8 @@ import { SITE_CONFIG } from '../config/site-config';
 import { Locale } from '../i18n/locales';
 import { AlternateLink, buildMetaTags, PageMeta } from './meta-tags';
 
+const REPEATED_PROPERTY = 'og:locale:alternate';
+
 /** Writes a page's SEO tags into the document; works in the browser and while prerendering. */
 @Injectable({ providedIn: 'root' })
 export class SeoService {
@@ -17,8 +19,17 @@ export class SeoService {
     const tags = buildMetaTags(page, { site: this.site, url, locale });
 
     this.title.setTitle(tags.title);
+    // `updateTag` matches a single tag by name or property, so repeated properties
+    // (one `og:locale:alternate` per other locale) are removed and added again instead.
+    for (const old of this.meta.getTags(`property="${REPEATED_PROPERTY}"`)) {
+      this.meta.removeTagElement(old);
+    }
     for (const tag of tags.meta) {
-      this.meta.updateTag(tag);
+      if (tag.property === REPEATED_PROPERTY) {
+        this.meta.addTag(tag);
+      } else {
+        this.meta.updateTag(tag);
+      }
     }
     this.setCanonical(tags.canonicalUrl);
     this.setAlternates(tags.alternates);
