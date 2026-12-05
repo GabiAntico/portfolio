@@ -78,6 +78,12 @@ describe('projects.json', () => {
     }
   });
 
+  it('uses 16:10 cover images, so project cards line up', () => {
+    for (const { slug, coverImage } of projects) {
+      expect(coverImage.width * 10, `${slug}: ${coverImage.src}`).toBe(coverImage.height * 16);
+    }
+  });
+
   it('only links over https', () => {
     for (const project of projects) {
       for (const link of project.links) {

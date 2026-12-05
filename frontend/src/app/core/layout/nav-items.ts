@@ -10,9 +10,9 @@ export interface NavItem {
 /**
  * Entries of the primary navigation, in display order.
  * Each page adds its entry in the same PR that creates the page, so the navigation never links
- * to a page that does not exist yet. The header hides the navigation while the list is empty.
+ * to a page that does not exist yet.
  */
 export const NAV_ITEMS = new InjectionToken<readonly NavItem[]>('NAV_ITEMS', {
   providedIn: 'root',
-  factory: () => [],
+  factory: () => [{ path: 'projects', labelKey: 'shell.nav.projects' }],
 });

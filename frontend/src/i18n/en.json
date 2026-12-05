@@ -17,10 +17,29 @@
   "shell": {
     "skipToContent": "Skip to content",
     "nav": {
-      "label": "Main"
+      "label": "Main",
+      "projects": "Projects"
     },
     "footer": {
       "source": "Source code"
+    }
+  },
+  "projects": {
+    "title": "Projects",
+    "intro": "Software I built to solve real problems: what each project needed, what I did and what came out of it.",
+    "empty": "Projects are being added. Check back soon.",
+    "filter": {
+      "label": "Filter by technology",
+      "all": "All"
+    },
+    "results": "Showing {{count}} of {{total}}",
+    "card": {
+      "stack": "Technologies",
+      "present": "present"
+    },
+    "meta": {
+      "title": "Projects — Gabriel Antico",
+      "description": "Software projects by Gabriel Antico: the problem each one solves, the solution and his contribution."
     }
   }
 }

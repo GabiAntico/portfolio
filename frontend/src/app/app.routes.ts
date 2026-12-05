@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 import { LocaleRedirect } from './core/i18n/locale-redirect';
 import { localeGuard } from './core/i18n/locale.guard';
 import { RouteSeo } from './core/seo/route-seo';
+import { projectsResolver } from './features/projects/projects.resolver';
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', component: LocaleRedirect },
@@ -17,6 +18,18 @@ export const routes: Routes = [
           seo: {
             titleKey: 'home.meta.title',
             descriptionKey: 'home.meta.description',
+          } satisfies RouteSeo,
+        },
+      },
+      {
+        path: 'projects',
+        loadComponent: () =>
+          import('./features/projects/projects-page').then((m) => m.ProjectsPage),
+        resolve: { projects: projectsResolver },
+        data: {
+          seo: {
+            titleKey: 'projects.meta.title',
+            descriptionKey: 'projects.meta.description',
           } satisfies RouteSeo,
         },
       },
