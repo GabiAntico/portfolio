@@ -10,6 +10,8 @@ import { SeoService } from './seo.service';
 export interface RouteSeo {
   readonly titleKey: string;
   readonly descriptionKey: string;
+  /** Keeps the page out of search results (D-041). */
+  readonly noindex?: boolean;
 }
 
 /**
@@ -38,6 +40,7 @@ export function provideRouteSeo(): EnvironmentProviders {
           {
             title: transloco.translate(routeSeo.titleKey),
             description: transloco.translate(routeSeo.descriptionKey),
+            noindex: routeSeo.noindex,
           },
           event.urlAfterRedirects,
           locale,

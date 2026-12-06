@@ -16,6 +16,11 @@ export const serverRoutes: ServerRoute[] = [
     getPrerenderParams: async () => LOCALES.map((lang) => ({ lang })),
   },
   {
+    path: ':lang/404',
+    renderMode: RenderMode.Prerender,
+    getPrerenderParams: async () => LOCALES.map((lang) => ({ lang })),
+  },
+  {
     path: ':lang/projects/:slug',
     renderMode: RenderMode.Prerender,
     getPrerenderParams: projectPrerenderParams,

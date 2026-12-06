@@ -6,6 +6,8 @@ import { Locale } from '../i18n/locales';
 import { AlternateLink, buildMetaTags, PageMeta } from './meta-tags';
 
 const REPEATED_PROPERTY = 'og:locale:alternate';
+/** Tags that only some pages have: removed first, so they do not leak into the next page. */
+const OPTIONAL_TAGS = ['name="robots"', 'property="og:url"'];
 
 /** Writes a page's SEO tags into the document; works in the browser and while prerendering. */
 @Injectable({ providedIn: 'root' })
@@ -24,6 +26,9 @@ export class SeoService {
     for (const old of this.meta.getTags(`property="${REPEATED_PROPERTY}"`)) {
       this.meta.removeTagElement(old);
     }
+    for (const selector of OPTIONAL_TAGS) {
+      this.meta.removeTag(selector);
+    }
     for (const tag of tags.meta) {
       if (tag.property === REPEATED_PROPERTY) {
         this.meta.addTag(tag);
@@ -35,8 +40,12 @@ export class SeoService {
     this.setAlternates(tags.alternates);
   }
 
-  private setCanonical(href: string): void {
+  private setCanonical(href: string | undefined): void {
     let link = this.document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (href === undefined) {
+      link?.remove();
+      return;
+    }
     if (!link) {
       link = this.document.createElement('link');
       link.rel = 'canonical';

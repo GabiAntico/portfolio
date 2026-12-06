@@ -56,6 +56,7 @@ It is the source for writing `AGENTS.md` and defining the development workflow.
 | D-038 | Projects page: route resolver, cards and a technology filter kept in a signal                                                                       | Accepted           | 2026-12-05 |
 | D-039 | Project detail page: resolver, prerender per slug, Markdown with `marked`, card links                                                               | Accepted           | 2026-12-05 |
 | D-040 | Home page: hero with one call to action and up to three featured projects                                                                           | Accepted           | 2026-12-06 |
+| D-041 | Localized 404 page published as `/<lang>/404.html` and `/404.html`; noindex pages                                                                   | Accepted           | 2026-12-06 |
 
 ---
 
@@ -292,6 +293,15 @@ The owner initially objected to locale-in-URL because of page reloads. The reloa
 - **Hero:** following the visual identity: a short line with the role and main technologies, a two-part `h1` whose second line is in `accent`, a description in `fg-muted`, generous spacing and one primary call to action ("See projects"). The secondary call to action ("Contact me") comes with the contact page (phase 1 PR 9), so the hero never links to a missing page. The copy is a draft for the owner to review; it makes no claims about metrics or clients.
 - **Featured projects:** projects with `featured: true`, in display order, at most three (`FEATURED_LIMIT`), loaded by `featuredProjectsResolver` so they are prerendered. They reuse `ProjectCard` with `h3` titles under the section `h2`, plus a link to the full list. While no project is featured, the section is not rendered.
 - **Covers:** every card cover on the home page loads lazily: the hero text is the largest element in the first viewport, so no image needs `priority`.
+
+### D-041 — Localized 404 page
+
+- **Status:** Accepted · 2026-12-06
+- **Hosting:** Cloudflare Pages serves the nearest `404.html` for a missing URL, walking up the folders to `/404.html`. A top-level `404.html` also turns off its single-page-app fallback (serving `/index.html` for every unknown path), which this site does not need: every page is prerendered.
+- **Files:** the route `:lang/404` is prerendered per locale. `scripts/publish-404-pages.mjs` runs after `ng build`, moves each `<lang>/404/index.html` to `<lang>/404.html` and copies the default locale's one to `/404.html`. So `/es/anything` gets the Spanish page and `/fr/anything` the English one. The script imports `LOCALES` from `locales.ts` (Node strips the types) and fails the build if a page is missing.
+- **Routing:** when the app boots on a missing URL it renders the same page, so hydration reuses the served HTML: `:lang/**` inside a locale, and a top-level `**` that activates the default locale (`defaultLocaleGuard`). Unknown project slugs show the page through `projectResolver` with `skipLocationChange`, keeping the URL the visitor typed. This replaces the temporary redirect to the projects list (D-039).
+- **SEO:** the page is `noindex`. `RouteSeo` and `PageMeta` take `noindex`, which adds `<meta name="robots" content="noindex">` and leaves out the canonical, `hreflang` and `og:url`; `SeoService` removes them again on the next page.
+- **Content:** a short message with links to the home page and the projects, with the primary and secondary button styles of the visual identity.
 
 ### D-016 — Testing and quality
 

@@ -45,4 +45,19 @@ describe('buildMetaTags', () => {
     expect(contentOf(tags, 'og:locale')).toEqual(['es_AR']);
     expect(contentOf(tags, 'og:locale:alternate')).toEqual(['en_US']);
   });
+
+  it('marks noindex pages and gives them no canonical or alternate links', () => {
+    const tags = buildMetaTags({ ...page, noindex: true }, { site, url: '/en/404', locale: 'en' });
+
+    expect(contentOf(tags, 'robots')).toEqual(['noindex']);
+    expect(tags.canonicalUrl).toBeUndefined();
+    expect(tags.alternates).toEqual([]);
+    expect(contentOf(tags, 'og:url')).toEqual([]);
+  });
+
+  it('does not add a robots tag to indexed pages', () => {
+    const tags = buildMetaTags(page, { site, url: '/en', locale: 'en' });
+
+    expect(contentOf(tags, 'robots')).toEqual([]);
+  });
 });

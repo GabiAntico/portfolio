@@ -58,5 +58,15 @@
       "title": "Projects — Gabriel Antico",
       "description": "Software projects by Gabriel Antico: the problem each one solves, the solution and his contribution."
     }
+  },
+  "notFound": {
+    "title": "Page not found",
+    "message": "The page you are looking for does not exist or has moved.",
+    "home": "Go to the home page",
+    "projects": "See projects",
+    "meta": {
+      "title": "Page not found — Gabriel Antico",
+      "description": "This page does not exist."
+    }
   }
 }
