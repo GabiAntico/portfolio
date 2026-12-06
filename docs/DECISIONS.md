@@ -258,6 +258,7 @@ The owner initially objected to locale-in-URL because of page reloads. The reloa
   - Navigation: entries come from `NAV_ITEMS`. Each page adds its entry in the PR that creates it, so the navigation never links to a missing page; while the list is empty it is not rendered. The current page is marked with `aria-current="page"` and an underline, not only with color.
   - No menu button on small screens: with a few entries the navigation wraps to its own row, needs no JavaScript and keeps every link visible. To be revisited if the entries no longer fit.
   - Footer: copyright with the build year, and a link to the site's public repository (`SITE_CONFIG.repositoryUrl`), since the code is part of the portfolio.
+  - Buttons show the pointer cursor: Tailwind v4 Preflight resets them to the default arrow, and `styles.css` restores `cursor: pointer` for enabled buttons in the base layer.
 - **Rejected alternatives:** Google Fonts (third-party requests, privacy and an extra connection); a hamburger menu (more JavaScript and focus management for three or four links).
 
 ### D-038 — Projects page and technology filter
