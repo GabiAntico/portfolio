@@ -8,7 +8,8 @@ import { SiteHeader } from './core/layout/site-header';
   selector: 'app-root',
   imports: [RouterOutlet, TranslocoPipe, SiteHeader, SiteFooter],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'flex min-h-dvh flex-col' },
+  // `top` is the target of the footer's "back to top" link (the sticky header cannot be).
+  host: { id: 'top', class: 'flex min-h-dvh flex-col' },
   template: `
     <a
       href="#main"

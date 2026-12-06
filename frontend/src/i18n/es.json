@@ -27,10 +27,18 @@
     "skipToContent": "Saltar al contenido",
     "nav": {
       "label": "Principal",
+      "home": "Inicio",
       "projects": "Proyectos"
     },
     "footer": {
-      "source": "Código fuente"
+      "role": "Desarrollador Full Stack",
+      "location": "Córdoba, Argentina",
+      "source": "Código fuente",
+      "backToTop": "Volver al inicio"
+    },
+    "menu": {
+      "open": "Abrir menú",
+      "close": "Cerrar menú"
     }
   },
   "projects": {
