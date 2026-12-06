@@ -60,6 +60,7 @@ It is the source for writing `AGENTS.md` and defining the development workflow.
 | D-042 | Link-preview images on every page; `sitemap.xml` and `robots.txt` generated from the prerendered pages                                              | Accepted           | 2026-12-06 |
 | D-043 | Site structure from the content spec: one landing page with seven sections plus case studies; both locales kept                                     | Accepted           | 2026-12-06 |
 | D-044 | Landing hero from the content spec; the owner's profile data in `profile.json`, shown only when present                                             | Accepted           | 2026-12-06 |
+| D-045 | Landing projects section replaces the projects page; the navbar marks the section in view                                                           | Accepted           | 2026-12-06 |
 
 ---
 
@@ -271,6 +272,7 @@ The owner initially objected to locale-in-URL because of page reloads. The reloa
 
 - **Status:** Accepted · 2026-12-05
 - **Decision:** `/:lang/projects` lists every published project as a card (cover, years, title, summary, technologies), prerendered in both locales, with a filter by technology.
+- **Superseded by D-045 (2026-12-06):** the page and its filter were removed; the landing page's projects section lists the projects. The card (`ProjectCard`), the 16:10 covers and the resolver pattern still apply.
 - **Data loading:** a route resolver (`projectsResolver`) reads `ProjectsRepository.list()` before the page renders. The projects are in the prerendered HTML, and the page receives them as an input (`withComponentInputBinding`). Pages never call the repository from the component.
 - **Filter:**
   - Options are the technologies of the published projects, most used first, then alphabetically; names are compared case-insensitively.
@@ -294,7 +296,7 @@ The owner initially objected to locale-in-URL because of page reloads. The reloa
 
 - **Status:** Accepted · 2026-12-06
 - **Hero:** following the visual identity: a short line with the role and main technologies, a two-part `h1` whose second line is in `accent`, a description in `fg-muted`, generous spacing and one primary call to action ("See projects"). The secondary call to action ("Contact me") comes with the contact page (phase 1 PR 9), so the hero never links to a missing page. The copy is a draft for the owner to review; it makes no claims about metrics or clients. **Superseded by D-044 (2026-12-06):** the hero follows the content specification.
-- **Featured projects:** projects with `featured: true`, in display order, at most three (`FEATURED_LIMIT`), loaded by `featuredProjectsResolver` so they are prerendered. They reuse `ProjectCard` with `h3` titles under the section `h2`, plus a link to the full list. While no project is featured, the section is not rendered.
+- **Featured projects:** projects with `featured: true`, in display order, at most three (`FEATURED_LIMIT`), loaded by `featuredProjectsResolver` so they are prerendered. They reuse `ProjectCard` with `h3` titles under the section `h2`, plus a link to the full list. While no project is featured, the section is not rendered. **Superseded by D-045 (2026-12-06).**
 - **Covers:** every card cover on the home page loads lazily: the hero text is the largest element in the first viewport, so no image needs `priority`.
 
 ### D-041 — Localized 404 page
@@ -331,7 +333,7 @@ The owner initially objected to locale-in-URL because of page reloads. The reloa
 - **The spec adapts to the existing conventions:** its paths and content model were written without looking at the code. The document opens with a note that maps them onto the `/:lang/` routes, the translation files and the `Project` model; where they conflict, `AGENTS.md` wins.
 - **Navbar:** mark, section links, theme toggle, language switcher and a "contact" call to action; sticky, with the active section marked. On small screens an accessible drop-down menu (this replaces the "no menu button" choice in D-037).
   - Implementation (phase 1 PR 14): the mark is `SITE_CONFIG.shortName` plus the accent dot, with the full name for screen readers. The header sticks to the top with a translucent background. `NAV_ITEMS` entries take a `path` inside the locale and an optional `fragment` for a landing-page section, and each section adds its entry when it exists; the "contact" call to action comes with the contact section. Below `lg` a menu button (`aria-expanded`, `aria-controls`) opens the list as a panel under the bar; it closes on navigation, on a link click and with Escape, which returns focus to the button. Without JavaScript the panel stays closed until the app hydrates.
-  - Scrolling: `withInMemoryScrolling` makes new pages start at the top, back and forward restore the position, and `#section` links scroll. The marking of the active section and the offset for the sticky header come with the first landing sections.
+  - Scrolling: `withInMemoryScrolling` makes new pages start at the top, back and forward restore the position, and `#section` links scroll. The marking of the active section and the offset for the sticky header: see D-045.
 - **Footer:** name and role, location, year, the site's source code and "back to top" (to `#top`, the app root: the sticky header cannot be a scroll target). Social links come with the contact data. The language switcher stays in the header, since both locales are complete.
 - **Content without data stays hidden:** sections and elements that depend on data the owner has not confirmed yet (CV, availability, contact links, photos, timeline entries) render only when the data exists, as the spec asks. Nothing is faked.
 - **Pending decisions** (in the PRs that implement them): where the landing's content lives (a central content source, as the spec asks), the hero visual, and the case-study template's fields.
@@ -343,10 +345,25 @@ The owner initially objected to locale-in-URL because of page reloads. The reloa
   - Text in 7 of 12 columns from `lg`: availability badge, greeting, role (small caps in `accent`), a two-part `h1` whose end is in `accent`, description, the "explore projects" primary call to action and "download CV" as the secondary one, then the location and the contact links.
   - A static visual in the other 5 columns: an ordered list of four steps (problem → design → build → solution), the last one filled with `accent`. Below `lg` it is hidden, as the spec allows ("simplified"): its message is already in the text. Animation and expandable steps are later work (spec section 6, "medium-high").
   - The copy is the spec's Spanish copy, with an English translation for the owner to review.
-  - The primary call to action still goes to the projects page; it moves to the landing page's projects section when that section exists (phase 1 PR 15b).
+  - The primary call to action goes to the landing page's projects section (D-045).
 - **Profile data** (`src/data/profile.json`, `core/profile/`): the owner's availability, CV per locale (a PDF under `public/`) and contact links (email, GitHub, LinkedIn), apart from components, as the spec asks ("centralize the content"). Components read it through the `PROFILE` token, so tests can replace it. `profile-data.spec.ts` validates it (PDF files exist, email format, `https` links).
 - **Nothing is faked:** availability, the CV button and each link render only when the profile has them. The file starts empty (`availableForWork: false`) until the owner confirms the data (spec section 8). Texts such as the role and the location live in the translation files.
 - **Rejected alternatives:** putting the profile in `SITE_CONFIG` (that holds the site's technical settings, not content); a repository with an async API like `ProjectsRepository` (the profile is small and static; if phase 3 serves it from the API, the token's factory changes and the components do not).
+
+### D-045 — Landing projects section and active section
+
+- **Status:** Accepted · 2026-12-06
+- **Projects section** (`features/home/projects-section.ts`, `#projects`), following the content spec (section 4.2) and the wireframe:
+  - The landing route loads every published project (`projectsResolver`). `landingProjects()` splits them: the first two featured ones (`MAIN_PROJECTS_LIMIT`) are main projects, the rest secondary. Without featured projects, every project is secondary.
+  - Main projects are editorial blocks: the cover in 7 of 12 columns and the text in 5 (label, title, summary, up to five technologies, "explore case study"). From `lg` the first block shows the image first and the next one the text first, alternating. The text always comes first in the DOM, so the reading order does not change.
+  - Secondary projects reuse `ProjectCard` in a two-column grid.
+  - The block's only link is "explore case study", with the project's title for screen readers; the title is a heading, not a second link to the same page.
+  - While there are no published projects, the section shows a short message. It never ships: phase 1 is done only with real projects.
+- **The projects page is removed:** `/:lang/projects`, its filter and their specs (D-038, D-043). The hero's call to action, the navbar entry, the 404 page and the case study's back link go to `/:lang/#projects`. A case study keeps the "projects" entry marked (`NavItem.activeOn`). Old `/:lang/projects/` URLs get the 404 page; the site was never published, so no redirect is needed.
+- **Active section:** `ActiveSection` watches the sections that use the `appSpySection` directive with an `IntersectionObserver` on a thin band at the middle of the viewport, so one section is active at a time. The navbar marks the entry of that section with `aria-current="true"`; the landing page's own entry is marked (`aria-current="page"`) only at the top, before any section. `isNavItemActive()` holds that logic, with unit tests. While prerendering no section is active, so the HTML marks "home".
+- **Sticky header offset:** `#section` links scroll the section to just below the header: the header sets the router's `ViewportScroller` offset to its own height, since Angular scrolls with `window.scrollTo` and ignores `scroll-margin`. For anchor jumps the browser makes before the app starts, sections also have `scroll-margin-top` in `styles.css`.
+- **Sticky header fix:** the header did not stay at the top (PR 14): a sticky element only moves inside its parent, and the `<header>` filled its host element exactly. The host element is now the sticky one.
+- **Checked** with headless Chrome and sample data that was not committed: the blocks alternate, a `#projects` link leaves the section right below the header and marks "projects", a case study marks "projects" and links back to `#projects`, and the header stays at the top while scrolling.
 
 ### D-016 — Testing and quality
 
