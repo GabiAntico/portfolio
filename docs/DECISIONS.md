@@ -57,6 +57,7 @@ It is the source for writing `AGENTS.md` and defining the development workflow.
 | D-039 | Project detail page: resolver, prerender per slug, Markdown with `marked`, card links                                                               | Accepted           | 2026-12-05 |
 | D-040 | Home page: hero with one call to action and up to three featured projects                                                                           | Accepted           | 2026-12-06 |
 | D-041 | Localized 404 page published as `/<lang>/404.html` and `/404.html`; noindex pages                                                                   | Accepted           | 2026-12-06 |
+| D-042 | Link-preview images on every page; `sitemap.xml` and `robots.txt` generated from the prerendered pages                                              | Accepted           | 2026-12-06 |
 
 ---
 
@@ -222,13 +223,13 @@ The owner initially objected to locale-in-URL because of page reloads. The reloa
   - Static pages declare translation keys on their route: `data: { seo: { titleKey, descriptionKey } }`. After every `NavigationEnd`, `provideRouteSeo()` translates the deepest route's keys in the active locale and `SeoService` writes the tags. Running on navigation also covers language switches, which reuse the page component.
   - Pages with dynamic content (project detail) call `SeoService.apply()` with already-translated text.
   - `buildMetaTags()` is a pure function, unit-tested apart from the DOM.
-  - Routes without `data.seo` (the root language selector) keep the defaults from `index.html`.
+  - Routes without `data.seo` keep the tags of the previous page. The language selector at `/` uses the home page's keys in the default locale and is its own canonical page (the `x-default` alternate), so the site's bare address has a full link preview (D-042).
 - **Site URL:** `SITE_CONFIG` (`core/config/site-config.ts`) is the only place that holds the domain (D-013). Canonical URLs always point to production, also on preview builds; Cloudflare already sends `x-robots-tag: noindex` on previews (checked 2026-12-05).
 - **Trailing slash:** canonical, `og:url` and `hreflang` URLs end with `/` (`/en/projects/`). Cloudflare Pages serves each prerendered page as `<path>/index.html` and answers `/en` with a 308 redirect to `/en/`, so the slash form is the one that returns 200. Internal router links may omit it.
 - **Alternates:** one `hreflang` per locale plus `x-default` pointing to `/`, the language selector.
 - **Open Graph locales:** `en_US` and `es_AR`.
 - **Page titles** are full strings in the translation files (`home.meta.title`), with no template, so each page can phrase its title freely.
-- **Pending (PR 11 of phase 1):** default Open Graph image, `twitter:card`, `sitemap.xml` and `robots.txt`.
+- **Link previews, `sitemap.xml` and `robots.txt`:** see D-042.
 
 ### D-036 — Design tokens and color theme
 
@@ -281,7 +282,7 @@ The owner initially objected to locale-in-URL because of page reloads. The reloa
 - **Status:** Accepted · 2026-12-05
 - **Decision:** `/:lang/projects/:slug` shows one project: years, title, summary, links, cover, description, role, technologies and gallery. It is prerendered once per locale and published project (`projectPrerenderParams` in `app.routes.server.ts` reads `ProjectsRepository`), so adding a project to the JSON adds its pages with no route changes.
 - **Data loading:** `projectResolver` finds the project by slug. An unknown slug redirects to the projects list (replacing the history entry) until the localized 404 page exists (phase 1 PR 10); then it will show that page instead.
-- **SEO:** the content comes from data, so the page calls `SeoService.apply()` in an effect: the project's title plus the site name, and its summary as the description. The effect runs again when the language changes, since that reuses the component. The route has no `data.seo`, so the route-driven SEO leaves the tags alone. A per-project Open Graph image (the cover) comes with phase 1 PR 11.
+- **SEO:** the content comes from data, so the page calls `SeoService.apply()` in an effect: the project's title plus the site name, and its summary as the description. The effect runs again when the language changes, since that reuses the component. The route has no `data.seo`, so the route-driven SEO leaves the tags alone. The cover is the page's link-preview image (D-042).
 - **Markdown:** descriptions are rendered with [`marked`](https://marked.js.org/) (MIT, GitHub-flavored Markdown), synchronously, so the HTML is in the prerendered page. It only loads with the detail page chunk. The result is bound with `[innerHTML]`, so Angular's sanitizer still strips anything unsafe; the content is the owner's own. The `markdown` utility in `styles.css` styles it with the design tokens. Descriptions start their headings at level 2 (the project title is the page's `h1`); `projects-data.spec.ts` enforces it.
 - **Cards:** the title link covers the whole card (a stretched `::after`), so any part of it opens the project with a single link per card for screen readers; the card shows the focus outline.
 - **Layout:** the description and a side column (role and technologies) sit side by side from `lg`, and stack below it. Links stay in the same tab.
@@ -302,6 +303,20 @@ The owner initially objected to locale-in-URL because of page reloads. The reloa
 - **Routing:** when the app boots on a missing URL it renders the same page, so hydration reuses the served HTML: `:lang/**` inside a locale, and a top-level `**` that activates the default locale (`defaultLocaleGuard`). Unknown project slugs show the page through `projectResolver` with `skipLocationChange`, keeping the URL the visitor typed. This replaces the temporary redirect to the projects list (D-039).
 - **SEO:** the page is `noindex`. `RouteSeo` and `PageMeta` take `noindex`, which adds `<meta name="robots" content="noindex">` and leaves out the canonical, `hreflang` and `og:url`; `SeoService` removes them again on the next page.
 - **Content:** a short message with links to the home page and the projects, with the primary and secondary button styles of the visual identity.
+
+### D-042 — Link previews, sitemap and robots.txt
+
+- **Status:** Accepted · 2026-12-06
+- **Link previews:** every page sets `og:image` (absolute URL), `og:image:width`, `og:image:height` and `og:image:alt` in its locale, plus `twitter:card` = `summary_large_image`; X reads the Open Graph tags for the rest.
+  - `PageMeta.image` takes a `ShareImage` (path, `LocalizedText` alt, size). Pages without one get the site's default, `SITE_CONFIG.image`. The project detail page passes its cover (D-039).
+  - The default image is `public/og-image.png`, 1200 × 630 (the usual 1.91:1 link-preview size), with the name and the dark theme's colors. Its source is `docs/design/og-image.html`, rendered with headless Chrome (the command is in the file), so it uses the real typeface. It is a PNG because every link-preview service accepts it.
+  - Some link-preview services may not show WebP images. Check how project covers render when the first project is published, and export a JPEG or PNG share image if needed.
+- **`sitemap.xml` and `robots.txt`:** `scripts/generate-seo-files.mjs` runs after `ng build` and `publish-404-pages.mjs`. It reads every prerendered page and lists the canonical URL of each one that has it, so the sitemap follows the pages' own SEO tags: `noindex` pages (the 404 pages, D-041) have no canonical and stay out, and a new page or project is listed with no extra step. The origin comes from those canonical URLs (`SITE_CONFIG`), so the domain is still defined once.
+  - The sitemap has only `<loc>`: the `hreflang` alternates are already in each page, and Google ignores `changefreq` and `priority`. No `lastmod` until there is a real modification date (phase 3).
+  - `robots.txt` allows every crawler and points to the sitemap. The 404 pages are not disallowed: crawlers must fetch them to see `noindex`.
+  - The parsing and the output live in `core/seo/sitemap.ts`, which has unit tests; the script only reads and writes files. Node strips its types, so it has no imports.
+- **The site's address (`/`):** the language selector redirects visitors with JavaScript, but link previews and crawlers read its HTML. It gets the home page's title, description and image in the default locale (its route activates the default locale with `defaultLocaleGuard`), its own canonical URL `/` and the `hreflang` alternates, so it is also in the sitemap.
+- **Rejected alternatives:** a hand-written sitemap (goes stale with every project); building the URL list from the routes and the projects in the script (repeats the routing and the `noindex` rules); a static `robots.txt` in `public/` (would hardcode the domain, D-013).
 
 ### D-016 — Testing and quality
 

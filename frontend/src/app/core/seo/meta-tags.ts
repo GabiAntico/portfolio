@@ -1,6 +1,16 @@
 import { MetaDefinition } from '@angular/platform-browser';
 import { SiteConfig } from '../config/site-config';
 import { isLocale, Locale, LOCALES } from '../i18n/locales';
+import { LocalizedText } from '../i18n/localized-text';
+
+/** An image for link previews (D-042). */
+export interface ShareImage {
+  /** Path on the site, e.g. `/og-image.png`. */
+  readonly src: string;
+  readonly alt: LocalizedText;
+  readonly width: number;
+  readonly height: number;
+}
 
 /** The SEO content of a page, already translated. */
 export interface PageMeta {
@@ -8,6 +18,8 @@ export interface PageMeta {
   readonly description: string;
   /** Keeps the page out of search results (e.g. the 404 page); it gets no canonical or hreflang links. */
   readonly noindex?: boolean;
+  /** Link-preview image; the site's default image when absent. */
+  readonly image?: ShareImage;
 }
 
 export interface AlternateLink {
@@ -33,12 +45,22 @@ const OPEN_GRAPH_LOCALES: Record<Locale, string> = { en: 'en_US', es: 'es_AR' };
  */
 export function buildMetaTags(
   page: PageMeta,
-  { site, url, locale }: { site: Pick<SiteConfig, 'url' | 'name'>; url: string; locale: Locale },
+  {
+    site,
+    url,
+    locale,
+  }: { site: Pick<SiteConfig, 'url' | 'name' | 'image'>; url: string; locale: Locale },
 ): MetaTags {
   const segments = url.split(/[?#]/)[0].split('/').filter(Boolean);
-  const pathSegments = isLocale(segments[0]) ? segments.slice(1) : segments;
+  const hasLocale = isLocale(segments[0]);
+  const pathSegments = hasLocale ? segments.slice(1) : segments;
   const urlFor = (target: Locale) => `${site.url}/${[target, ...pathSegments].join('/')}/`;
-  const canonicalUrl = page.noindex ? undefined : urlFor(locale);
+  // The language selector at `/` is its own canonical page: the `x-default` alternate.
+  const ownUrl = hasLocale
+    ? urlFor(locale)
+    : `${site.url}/${segments.map((s) => `${s}/`).join('')}`;
+  const canonicalUrl = page.noindex ? undefined : ownUrl;
+  const image = page.image ?? site.image;
 
   return {
     title: page.title,
@@ -57,11 +79,17 @@ export function buildMetaTags(
       { property: 'og:title', content: page.title },
       { property: 'og:description', content: page.description },
       ...(canonicalUrl ? [{ property: 'og:url', content: canonicalUrl }] : []),
+      { property: 'og:image', content: new URL(image.src, site.url).href },
+      { property: 'og:image:width', content: String(image.width) },
+      { property: 'og:image:height', content: String(image.height) },
+      { property: 'og:image:alt', content: image.alt[locale] },
       { property: 'og:locale', content: OPEN_GRAPH_LOCALES[locale] },
       ...LOCALES.filter((other) => other !== locale).map((other) => ({
         property: 'og:locale:alternate',
         content: OPEN_GRAPH_LOCALES[other],
       })),
+      // X reads the Open Graph tags for everything else.
+      { name: 'twitter:card', content: 'summary_large_image' },
     ],
   };
 }

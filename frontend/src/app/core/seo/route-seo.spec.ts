@@ -23,7 +23,14 @@ describe('provideRouteSeo', () => {
           { path: ':lang', data: { seo }, component: Page },
         ]),
         provideTransloco({ config: { availableLangs: ['en', 'es'], defaultLang: 'en' } }),
-        { provide: SITE_CONFIG, useValue: { url: 'https://example.dev', name: 'Ex' } },
+        {
+          provide: SITE_CONFIG,
+          useValue: {
+            url: 'https://example.dev',
+            name: 'Ex',
+            image: { src: '/og.png', alt: { en: 'Logo', es: 'Logo' }, width: 1200, height: 630 },
+          },
+        },
         provideRouteSeo(),
       ],
     });

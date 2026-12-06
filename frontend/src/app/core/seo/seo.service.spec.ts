@@ -10,7 +10,16 @@ describe('SeoService', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [{ provide: SITE_CONFIG, useValue: { url: 'https://example.dev', name: 'Ex' } }],
+      providers: [
+        {
+          provide: SITE_CONFIG,
+          useValue: {
+            url: 'https://example.dev',
+            name: 'Ex',
+            image: { src: '/og.png', alt: { en: 'Logo', es: 'Logo' }, width: 1200, height: 630 },
+          },
+        },
+      ],
     });
     seo = TestBed.inject(SeoService);
     head = TestBed.inject(DOCUMENT).head;

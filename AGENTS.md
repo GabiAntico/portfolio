@@ -40,11 +40,12 @@ Personal portfolio of Gabriel Antico, shown to companies and recruiters. The cod
 │   ├── src/data/             # projects.json (site content, validated by projects-data.spec.ts)
 │   ├── src/i18n/             # en.json, es.json (UI translations)
 │   ├── src/index.html        # inline theme and locale-redirect scripts
-│   └── scripts/              # post-build steps (publish-404-pages.mjs, D-041)
+│   ├── public/               # static files: favicon, og-image.png (link-preview image, D-042)
+│   └── scripts/              # post-build steps: 404 pages (D-041), sitemap.xml and robots.txt (D-042)
 ├── backend/                  # Spring Boot API (phase 3, not created yet)
 ├── .agents/skills/           # agent skills shared by every tool (incremental-handoff)
 ├── docs/DECISIONS.md         # decision log
-├── docs/design/              # visual identity (colors, tokens, theme)
+├── docs/design/              # visual identity (colors, tokens, theme), og-image.html (link-preview image source)
 ├── .github/workflows/        # ci.yml (PR checks), ai-review.yml, release.yml (release-please)
 └── .husky/                   # git hooks
 ```
@@ -53,15 +54,15 @@ Personal portfolio of Gabriel Antico, shown to companies and recruiters. The cod
 
 Run from the repository root (Node 24, pnpm 11):
 
-| Command                             | Purpose                                                                     |
-| ----------------------------------- | --------------------------------------------------------------------------- |
-| `pnpm install`                      | Install dependencies                                                        |
-| `pnpm start`                        | Dev server (http://localhost:4200)                                          |
-| `pnpm build`                        | Production build + prerender + 404 pages → `frontend/dist/frontend/browser` |
-| `pnpm test`                         | Unit tests (Vitest, single run)                                             |
-| `pnpm lint`                         | ESLint (angular-eslint)                                                     |
-| `pnpm typecheck`                    | TypeScript check of app and specs                                           |
-| `pnpm format` / `pnpm format:check` | Prettier                                                                    |
+| Command                             | Purpose                                                                                             |
+| ----------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `pnpm install`                      | Install dependencies                                                                                |
+| `pnpm start`                        | Dev server (http://localhost:4200)                                                                  |
+| `pnpm build`                        | Production build + prerender + 404 pages, sitemap and robots.txt → `frontend/dist/frontend/browser` |
+| `pnpm test`                         | Unit tests (Vitest, single run)                                                                     |
+| `pnpm lint`                         | ESLint (angular-eslint)                                                                             |
+| `pnpm typecheck`                    | TypeScript check of app and specs                                                                   |
+| `pnpm format` / `pnpm format:check` | Prettier                                                                                            |
 
 Angular CLI: `pnpm --filter frontend ng <command>` (e.g. `ng generate component`).
 
@@ -147,7 +148,8 @@ Any work that takes more than one step or one PR follows the skill in [`.agents/
 - Every page sets its SEO tags. Static pages add `data: { seo: { titleKey, descriptionKey } satisfies RouteSeo }` to their route, with `<feature>.meta.title` and `<feature>.meta.description` keys in both translation files. Pages with dynamic content call `SeoService.apply()`.
 - Never write `<title>`, meta or `<link rel="canonical">` tags by hand: `SeoService` owns them.
 - Canonical and `hreflang` URLs end with a slash (`/en/projects/`); `buildMetaTags()` takes care of it.
-- Pages that must stay out of search results (the 404 page) set `noindex: true` in their `RouteSeo`: no canonical, `hreflang` or `og:url` (D-041). Exclude them from the sitemap.
+- Pages that must stay out of search results (the 404 page) set `noindex: true` in their `RouteSeo`: no canonical, `hreflang` or `og:url` (D-041). The sitemap is generated from the canonical links of the prerendered pages, so it leaves them out on its own; never edit `sitemap.xml` or `robots.txt` by hand (D-042).
+- Every page has a link-preview image: the site default (`SITE_CONFIG.image`, `public/og-image.png`) or its own `PageMeta.image` (a project's cover). Its source is `docs/design/og-image.html`; render the PNG again after changing it (D-042).
 
 ### i18n (D-008, D-009)
 
