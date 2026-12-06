@@ -33,9 +33,17 @@
       "all": "Todos"
     },
     "results": "Mostrando {{count}} de {{total}}",
-    "card": {
-      "stack": "Tecnologías",
-      "present": "actualidad"
+    "stack": "Tecnologías",
+    "present": "actualidad",
+    "detail": {
+      "back": "Todos los proyectos",
+      "role": "Mi rol",
+      "links": "Enlaces",
+      "link": {
+        "repository": "Código fuente",
+        "website": "Sitio web"
+      },
+      "gallery": "Capturas"
     },
     "meta": {
       "title": "Proyectos — Gabriel Antico",

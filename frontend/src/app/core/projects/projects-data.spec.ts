@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { LOCALES } from '../i18n/locales';
 import { LocalizedText } from '../i18n/localized-text';
+import { renderMarkdown } from '../markdown/render-markdown';
 import { Project, ProjectImage } from './project';
 import { PROJECTS_SOURCE } from './static-projects-repository';
 
@@ -47,6 +48,15 @@ describe('projects.json', () => {
         if (link.label) {
           expect(isLocalized(link.label), `${project.slug} link label`).toBe(true);
         }
+      }
+    }
+  });
+
+  it('starts description headings at level 2, below the page title', () => {
+    for (const project of projects) {
+      for (const locale of LOCALES) {
+        const html = renderMarkdown(project.description[locale]);
+        expect(html, `${project.slug}.description.${locale}`).not.toContain('<h1');
       }
     }
   });
