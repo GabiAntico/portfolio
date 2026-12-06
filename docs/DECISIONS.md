@@ -58,6 +58,7 @@ It is the source for writing `AGENTS.md` and defining the development workflow.
 | D-040 | Home page: hero with one call to action and up to three featured projects                                                                           | Accepted           | 2026-12-06 |
 | D-041 | Localized 404 page published as `/<lang>/404.html` and `/404.html`; noindex pages                                                                   | Accepted           | 2026-12-06 |
 | D-042 | Link-preview images on every page; `sitemap.xml` and `robots.txt` generated from the prerendered pages                                              | Accepted           | 2026-12-06 |
+| D-043 | Site structure from the content spec: one landing page with seven sections plus case studies; both locales kept                                     | Accepted           | 2026-12-06 |
 
 ---
 
@@ -260,10 +261,10 @@ The owner initially objected to locale-in-URL because of page reloads. The reloa
   - The skip link moves focus to `main` in code: with `<base href="/">` a plain `#main` link resolves to `/#main` and leaves the page.
   - Header: brand (the owner's name with an accent dot, linked to the locale home), primary navigation, language switcher and theme toggle.
   - Navigation: entries come from `NAV_ITEMS`. Each page adds its entry in the PR that creates it, so the navigation never links to a missing page; while the list is empty it is not rendered. The current page is marked with `aria-current="page"` and an underline, not only with color.
-  - No menu button on small screens: with a few entries the navigation wraps to its own row, needs no JavaScript and keeps every link visible. To be revisited if the entries no longer fit.
+  - No menu button on small screens: with a few entries the navigation wraps to its own row, needs no JavaScript and keeps every link visible. To be revisited if the entries no longer fit. **Superseded by D-043 (2026-12-06):** the navbar gets five section links and a contact call to action, so small screens use an accessible drop-down menu, as the content spec asks.
   - Footer: copyright with the build year, and a link to the site's public repository (`SITE_CONFIG.repositoryUrl`), since the code is part of the portfolio.
   - Buttons show the pointer cursor: Tailwind v4 Preflight resets them to the default arrow, and `styles.css` restores `cursor: pointer` for enabled buttons in the base layer.
-- **Rejected alternatives:** Google Fonts (third-party requests, privacy and an extra connection); a hamburger menu (more JavaScript and focus management for three or four links).
+- **Rejected alternatives:** Google Fonts (third-party requests, privacy and an extra connection); a hamburger menu (more JavaScript and focus management for three or four links; **reconsidered in D-043**, which adopts a drop-down menu on small screens).
 
 ### D-038 — Projects page and technology filter
 
@@ -317,6 +318,19 @@ The owner initially objected to locale-in-URL because of page reloads. The reloa
   - The parsing and the output live in `core/seo/sitemap.ts`, which has unit tests; the script only reads and writes files. Node strips its types, so it has no imports.
 - **The site's address (`/`):** the language selector redirects visitors with JavaScript, but link previews and crawlers read its HTML. It gets the home page's title, description and image in the default locale (its route activates the default locale with `defaultLocaleGuard`), its own canonical URL `/` and the `hreflang` alternates, so it is also in the sitemap.
 - **Rejected alternatives:** a hand-written sitemap (goes stale with every project); building the URL list from the routes and the projects in the script (repeats the routing and the `noindex` rules); a static `robots.txt` in `public/` (would hardcode the domain, D-013).
+
+### D-043 — Site structure from the content specification
+
+- **Status:** Accepted · 2026-12-06
+- **Context:** the owner's specification of content, navigation and layout ([`docs/design/content-and-navigation.md`](design/content-and-navigation.md), with [`wireframe.png`](design/wireframe.png)) arrived after phase 1 PRs 1–7, 10 and 11. Its layout and copy are proposals the owner can adjust; these are the structural choices the owner confirmed.
+- **One landing page with seven sections:** home, projects, how I work, stack, background, about me and contact, each with its own anchor, plus one case-study page per project (the current project detail page, D-039). About and contact become landing sections instead of pages (they were phase 1 PRs 8 and 9).
+- **No projects list page:** `/:lang/projects` and its technology filter (D-038) are removed; with three or four projects the filter adds nothing. The landing's projects section shows them (two main ones in alternating editorial blocks, the rest in a grid), and the stack section can link technologies to projects. Case studies keep their URLs.
+- **Both locales kept:** the bilingual setup (D-008, D-009) stays. The spec puts Spanish first and English in a second phase; since the setup already exists, the Spanish copy from the spec is translated to English and the owner reviews both before publishing.
+- **URL segments and section anchors stay in English and shared by every locale:** `/es/projects/aulaquest`, `/en/projects/aulaquest` (not `/es/proyectos/…`); `#projects`, `#how-i-work`, `#stack`, `#background`, `#about`, `#contact`. One route per page, the locale is already in the URL, and a shared link works in both languages.
+- **The spec adapts to the existing conventions:** its paths and content model were written without looking at the code. The document opens with a note that maps them onto the `/:lang/` routes, the translation files and the `Project` model; where they conflict, `AGENTS.md` wins.
+- **Navbar:** mark, section links, theme toggle, language switcher and a "contact" call to action; sticky, with the active section marked. On small screens an accessible drop-down menu (this replaces the "no menu button" choice in D-037).
+- **Content without data stays hidden:** sections and elements that depend on data the owner has not confirmed yet (CV, availability, contact links, photos, timeline entries) render only when the data exists, as the spec asks. Nothing is faked.
+- **Pending decisions** (in the PRs that implement them): where the landing's content lives (a central content source, as the spec asks), the hero visual, and the case-study template's fields.
 
 ### D-016 — Testing and quality
 
