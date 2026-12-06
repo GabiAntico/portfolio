@@ -31,12 +31,11 @@ import { ThemeToggle } from './theme-toggle';
   selector: 'app-site-header',
   imports: [RouterLink, TranslocoPipe, LanguageSwitcher, ThemeToggle],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '(document:keydown.escape)': 'closeMenu(true)' },
+  // The host sticks, not the <header>: a sticky element only moves inside its parent, and the
+  // host is exactly as tall as the header.
+  host: { class: 'sticky top-0 z-40', '(document:keydown.escape)': 'closeMenu(true)' },
   template: `
-    <header
-      #header
-      class="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur-sm"
-    >
+    <header #header class="border-b border-border bg-background/90 backdrop-blur-sm">
       <div class="page-container relative flex h-16 items-center gap-8">
         <a
           [routerLink]="['/', localeService.locale()]"
