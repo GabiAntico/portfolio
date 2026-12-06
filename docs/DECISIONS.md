@@ -55,6 +55,7 @@ It is the source for writing `AGENTS.md` and defining the development workflow.
 | D-037 | Typography (self-hosted Manrope), page width and app shell (skip link, header, navigation, footer)                                                  | Accepted           | 2026-12-05 |
 | D-038 | Projects page: route resolver, cards and a technology filter kept in a signal                                                                       | Accepted           | 2026-12-05 |
 | D-039 | Project detail page: resolver, prerender per slug, Markdown with `marked`, card links                                                               | Accepted           | 2026-12-05 |
+| D-040 | Home page: hero with one call to action and up to three featured projects                                                                           | Accepted           | 2026-12-06 |
 
 ---
 
@@ -284,6 +285,13 @@ The owner initially objected to locale-in-URL because of page reloads. The reloa
 - **Cards:** the title link covers the whole card (a stretched `::after`), so any part of it opens the project with a single link per card for screen readers; the card shows the focus outline.
 - **Layout:** the description and a side column (role and technologies) sit side by side from `lg`, and stack below it. Links stay in the same tab.
 - **Rejected alternatives:** storing HTML instead of Markdown in the data (harder to write and review, and the API would return presentation); `@tailwindcss/typography` (another plugin whose default colors would all need remapping to the tokens); `ngx-markdown` (pulls in more than a single parse function).
+
+### D-040 — Home page
+
+- **Status:** Accepted · 2026-12-06
+- **Hero:** following the visual identity: a short line with the role and main technologies, a two-part `h1` whose second line is in `accent`, a description in `fg-muted`, generous spacing and one primary call to action ("See projects"). The secondary call to action ("Contact me") comes with the contact page (phase 1 PR 9), so the hero never links to a missing page. The copy is a draft for the owner to review; it makes no claims about metrics or clients.
+- **Featured projects:** projects with `featured: true`, in display order, at most three (`FEATURED_LIMIT`), loaded by `featuredProjectsResolver` so they are prerendered. They reuse `ProjectCard` with `h3` titles under the section `h2`, plus a link to the full list. While no project is featured, the section is not rendered.
+- **Covers:** every card cover on the home page loads lazily: the hero text is the largest element in the first viewport, so no image needs `priority`.
 
 ### D-016 — Testing and quality
 
