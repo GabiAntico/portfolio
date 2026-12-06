@@ -45,7 +45,7 @@ Personal portfolio of Gabriel Antico, shown to companies and recruiters. The cod
 ├── backend/                  # Spring Boot API (phase 3, not created yet)
 ├── .agents/skills/           # agent skills shared by every tool (incremental-handoff)
 ├── docs/DECISIONS.md         # decision log
-├── docs/design/              # visual identity (colors, tokens, theme), og-image.html (link-preview image source)
+├── docs/design/              # visual identity, content and navigation spec, wireframe, og-image.html (link-preview image source)
 ├── .github/workflows/        # ci.yml (PR checks), ai-review.yml, release.yml (release-please)
 └── .husky/                   # git hooks
 ```
@@ -172,7 +172,7 @@ Any work that takes more than one step or one PR follows the skill in [`.agents/
 - Tailwind CSS v4 utilities in templates. Colors only through the semantic token utilities defined in `src/styles.css` (`bg-surface`, `text-fg-muted`, `text-accent`…): the default palette is disabled and raw HEX values are not allowed (D-036). Never use `dark:` variants: tokens switch with the theme. The `light:` variant only shows or hides theme-specific content (icons), never colors.
 - New or changed color tokens must keep `design-tokens.spec.ts` passing (WCAG AA in both themes). Decorative tokens (`border`, `accent-decorative`, `accent-secondary`) are never used for text or control outlines.
 - The theme lives in `core/theme/`. The inline theme script in `src/index.html` duplicates `resolveTheme()` on purpose: change both together. Only the theme toggle saves the preference (`localStorage['preferred-theme']`).
-- Design reference: `docs/design/visual-identity.md`.
+- Design reference: `docs/design/visual-identity.md` (colors, tokens, themes) and `docs/design/content-and-navigation.md` (site structure, sections, layout and proposed copy, with `wireframe.png`).
 - Typography: Manrope (self-hosted, `font-sans`). Page width and side padding: the `page-container` utility, never ad-hoc `max-w-*` + `px-*` (D-037).
 - A new page adds its entry to `NAV_ITEMS` (`core/layout/nav-items.ts`) in the same PR, with a translated label; never link to a page that does not exist yet.
 - Avoid component stylesheets unless Tailwind cannot express it. Use `NgOptimizedImage` for images.
