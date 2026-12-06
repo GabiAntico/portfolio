@@ -58,5 +58,15 @@
       "title": "Proyectos — Gabriel Antico",
       "description": "Proyectos de software de Gabriel Antico: el problema que resuelve cada uno, la solución y su aporte."
     }
+  },
+  "notFound": {
+    "title": "Página no encontrada",
+    "message": "La página que buscás no existe o cambió de lugar.",
+    "home": "Ir al inicio",
+    "projects": "Ver proyectos",
+    "meta": {
+      "title": "Página no encontrada — Gabriel Antico",
+      "description": "Esta página no existe."
+    }
   }
 }

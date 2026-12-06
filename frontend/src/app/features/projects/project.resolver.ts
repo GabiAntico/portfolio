@@ -6,7 +6,7 @@ import { ProjectsRepository } from '../../core/projects/projects-repository';
 
 /**
  * Loads the project of the `:slug` route parameter before the page renders. An unknown slug
- * redirects to the projects list until the localized 404 page exists (D-039).
+ * shows the 404 page and keeps the URL (D-041).
  */
 export const projectResolver: ResolveFn<Project> = async (route) => {
   const repository = inject(ProjectsRepository);
@@ -17,7 +17,9 @@ export const projectResolver: ResolveFn<Project> = async (route) => {
     return project;
   }
   const lang = route.parent?.paramMap.get('lang') ?? DEFAULT_LOCALE;
-  return new RedirectCommand(router.createUrlTree(['/', lang, 'projects']), { replaceUrl: true });
+  return new RedirectCommand(router.createUrlTree(['/', lang, '404']), {
+    skipLocationChange: true,
+  });
 };
 
 /** Route parameters to prerender: every published project in every locale. */

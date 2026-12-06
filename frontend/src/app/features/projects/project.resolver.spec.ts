@@ -43,13 +43,13 @@ describe('project resolver', () => {
     expect(await resolve('lab')).toBe(projects[1]);
   });
 
-  it('redirects an unknown slug to the projects list in the same locale', async () => {
+  it('shows the 404 page in the same locale for an unknown slug, keeping the URL', async () => {
     const result = await resolve('missing');
 
     expect(result).toBeInstanceOf(RedirectCommand);
     const command = result as RedirectCommand;
-    expect(TestBed.inject(Router).serializeUrl(command.redirectTo)).toBe('/es/projects');
-    expect(command.navigationBehaviorOptions?.replaceUrl).toBe(true);
+    expect(TestBed.inject(Router).serializeUrl(command.redirectTo)).toBe('/es/404');
+    expect(command.navigationBehaviorOptions?.skipLocationChange).toBe(true);
   });
 
   it('prerenders every published project in every locale', async () => {

@@ -3,7 +3,7 @@ import { inject } from '@angular/core';
 import { CanMatchFn } from '@angular/router';
 import { TranslocoService } from '@jsverse/transloco';
 import { firstValueFrom } from 'rxjs';
-import { isLocale } from './locales';
+import { DEFAULT_LOCALE, isLocale, Locale } from './locales';
 
 /**
  * Matches the `:lang` route segment only for supported locales.
@@ -12,11 +12,17 @@ import { isLocale } from './locales';
  */
 export const localeGuard: CanMatchFn = async (_route, segments) => {
   const lang = segments[0]?.path;
-  if (!isLocale(lang)) {
-    return false;
-  }
+  return isLocale(lang) && activateLocale(lang);
+};
 
-  // inject() must run before the first await, while the injection context is still active.
+/**
+ * For routes outside `/:lang/` (unknown URLs): activates the default locale, the one the
+ * top-level `404.html` is prerendered in (D-041).
+ */
+export const defaultLocaleGuard: CanMatchFn = () => activateLocale(DEFAULT_LOCALE);
+
+/** Must be called in an injection context; injects before awaiting. */
+async function activateLocale(lang: Locale): Promise<true> {
   const transloco = inject(TranslocoService);
   const document = inject(DOCUMENT);
 
@@ -24,4 +30,4 @@ export const localeGuard: CanMatchFn = async (_route, segments) => {
   transloco.setActiveLang(lang);
   document.documentElement.lang = lang;
   return true;
-};
+}

@@ -1,10 +1,22 @@
-import { Routes } from '@angular/router';
+import { Route, Routes } from '@angular/router';
 import { LocaleRedirect } from './core/i18n/locale-redirect';
-import { localeGuard } from './core/i18n/locale.guard';
+import { defaultLocaleGuard, localeGuard } from './core/i18n/locale.guard';
 import { RouteSeo } from './core/seo/route-seo';
 import { featuredProjectsResolver } from './features/home/featured-projects';
 import { projectResolver } from './features/projects/project.resolver';
 import { projectsResolver } from './features/projects/projects.resolver';
+
+/** The 404 page, kept out of search results (D-041). */
+const notFoundPage = {
+  loadComponent: () => import('./features/not-found/not-found-page').then((m) => m.NotFoundPage),
+  data: {
+    seo: {
+      titleKey: 'notFound.meta.title',
+      descriptionKey: 'notFound.meta.description',
+      noindex: true,
+    } satisfies RouteSeo,
+  },
+} satisfies Route;
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', component: LocaleRedirect },
@@ -43,7 +55,11 @@ export const routes: Routes = [
           import('./features/projects/project-detail-page').then((m) => m.ProjectDetailPage),
         resolve: { project: projectResolver },
       },
+      // Prerendered per locale and published as `/<lang>/404.html` by the post-build step.
+      { path: '404', ...notFoundPage },
+      { path: '**', ...notFoundPage },
     ],
   },
-  { path: '**', redirectTo: '' },
+  // Unknown URLs outside a locale (e.g. `/fr/…`): the 404 page in the default locale.
+  { path: '**', canMatch: [defaultLocaleGuard], ...notFoundPage },
 ];
