@@ -143,6 +143,7 @@ export class ProjectDetailPage {
         {
           title: `${project.title[locale]} — ${this.site.name}`,
           description: project.summary[locale],
+          image: project.coverImage,
         },
         `/${locale}/projects/${project.slug}`,
         locale,

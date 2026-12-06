@@ -135,7 +135,11 @@ describe('ProjectDetailPage', () => {
     await render(projectFixture({ slug: 'aula' }));
 
     expect(apply).toHaveBeenCalledWith(
-      { title: 'Title of aula — Site', description: 'Summary' },
+      {
+        title: 'Title of aula — Site',
+        description: 'Summary',
+        image: expect.objectContaining({ src: '/projects/aula/cover.webp' }),
+      },
       '/en/projects/aula',
       'en',
     );

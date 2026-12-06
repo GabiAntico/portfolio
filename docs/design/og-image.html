@@ -1,0 +1,67 @@
+<!doctype html>
+<!--
+  Source of frontend/public/og-image.png, the site's default link-preview image (D-042).
+  1200 × 630, dark theme tokens of "Caramel and Rust". After changing it, render it again
+  from the repository root (adjust the Chrome path to your system):
+
+    chrome --headless --hide-scrollbars --allow-file-access-from-files \
+      --window-size=1200,630 --screenshot=frontend/public/og-image.png docs/design/og-image.html
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      @font-face {
+        font-family: 'Manrope';
+        font-weight: 200 800;
+        src: url('../../frontend/node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2')
+          format('woff2');
+      }
+      html,
+      body {
+        margin: 0;
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+      }
+      body {
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 0 96px;
+        background: #191613; /* background */
+        border-bottom: 16px solid #89391b; /* accent-decorative */
+        font-family: 'Manrope', sans-serif;
+        color: #f1e2c1; /* fg */
+      }
+      .eyebrow {
+        margin: 0;
+        font-size: 36px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #d69f55; /* accent */
+      }
+      h1 {
+        margin: 16px 0 0;
+        font-size: 112px;
+        font-weight: 800;
+        line-height: 1.05;
+        letter-spacing: -0.02em;
+      }
+      .rule {
+        width: 160px;
+        height: 8px;
+        margin-top: 48px;
+        border-radius: 4px;
+        background: #af641b; /* accent-secondary */
+      }
+    </style>
+  </head>
+  <body>
+    <p class="eyebrow">Portfolio</p>
+    <h1>Gabriel Antico</h1>
+    <div class="rule"></div>
+  </body>
+</html>

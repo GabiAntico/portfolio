@@ -1,7 +1,11 @@
 import { buildMetaTags } from './meta-tags';
 
 describe('buildMetaTags', () => {
-  const site = { url: 'https://example.dev', name: 'Example' };
+  const site = {
+    url: 'https://example.dev',
+    name: 'Example',
+    image: { src: '/og.png', alt: { en: 'Logo', es: 'Logotipo' }, width: 1200, height: 630 },
+  };
   const page = { title: 'Projects — Example', description: 'All my projects.' };
   const contentOf = (tags: ReturnType<typeof buildMetaTags>, key: string) =>
     tags.meta.filter((tag) => tag.name === key || tag.property === key).map((tag) => tag.content);
@@ -59,5 +63,29 @@ describe('buildMetaTags', () => {
     const tags = buildMetaTags(page, { site, url: '/en', locale: 'en' });
 
     expect(contentOf(tags, 'robots')).toEqual([]);
+  });
+
+  it('uses the site image for link previews by default', () => {
+    const tags = buildMetaTags(page, { site, url: '/es', locale: 'es' });
+
+    expect(contentOf(tags, 'og:image')).toEqual(['https://example.dev/og.png']);
+    expect(contentOf(tags, 'og:image:width')).toEqual(['1200']);
+    expect(contentOf(tags, 'og:image:height')).toEqual(['630']);
+    expect(contentOf(tags, 'og:image:alt')).toEqual(['Logotipo']);
+    expect(contentOf(tags, 'twitter:card')).toEqual(['summary_large_image']);
+  });
+
+  it("uses the page's own image when it has one", () => {
+    const image = {
+      src: '/projects/a/cover.webp',
+      alt: { en: 'Cover', es: 'Portada' },
+      width: 1600,
+      height: 1000,
+    };
+    const tags = buildMetaTags({ ...page, image }, { site, url: '/en/projects/a', locale: 'en' });
+
+    expect(contentOf(tags, 'og:image')).toEqual(['https://example.dev/projects/a/cover.webp']);
+    expect(contentOf(tags, 'og:image:width')).toEqual(['1600']);
+    expect(contentOf(tags, 'og:image:alt')).toEqual(['Cover']);
   });
 });
