@@ -55,4 +55,19 @@ describe('SeoService', () => {
     expect(hrefs('link[rel="canonical"]')).toEqual(['https://example.dev/es/']);
     expect(hrefs('link[rel="alternate"][hreflang]')).toHaveLength(3);
   });
+
+  it('keeps noindex pages out of search results, and indexes the next page again', () => {
+    seo.apply({ title: 'Projects', description: 'All of them.' }, '/en/projects', 'en');
+    seo.apply({ title: 'Not found', description: 'Missing.', noindex: true }, '/en/404', 'en');
+
+    expect(head.querySelector('meta[name="robots"]')?.getAttribute('content')).toBe('noindex');
+    expect(head.querySelector('meta[property="og:url"]')).toBeNull();
+    expect(head.querySelector('link[rel="canonical"]')).toBeNull();
+    expect(head.querySelectorAll('link[rel="alternate"][hreflang]')).toHaveLength(0);
+
+    seo.apply({ title: 'Inicio', description: 'Hola.' }, '/es', 'es');
+
+    expect(head.querySelector('meta[name="robots"]')).toBeNull();
+    expect(hrefs('link[rel="canonical"]')).toEqual(['https://example.dev/es/']);
+  });
 });

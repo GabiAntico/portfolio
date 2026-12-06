@@ -19,6 +19,7 @@ describe('provideRouteSeo', () => {
         provideRouter([
           // Before `:lang`, which would otherwise match `/plain`.
           { path: 'plain', component: Page },
+          { path: 'missing', data: { seo: { ...seo, noindex: true } }, component: Page },
           { path: ':lang', data: { seo }, component: Page },
         ]),
         provideTransloco({ config: { availableLangs: ['en', 'es'], defaultLang: 'en' } }),
@@ -55,5 +56,15 @@ describe('provideRouteSeo', () => {
 
     expect(document.title).toBe('Inicio');
     expect(canonical()).toBe('https://example.dev/es/');
+  });
+
+  it('passes noindex on to the page tags', async () => {
+    transloco.setActiveLang('en');
+    await router.navigateByUrl('/missing');
+
+    expect(document.head.querySelector('meta[name="robots"]')?.getAttribute('content')).toBe(
+      'noindex',
+    );
+    expect(canonical()).toBeUndefined();
   });
 });
