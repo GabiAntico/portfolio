@@ -1,11 +1,27 @@
 {
   "home": {
     "hero": {
-      "eyebrow": "Software developer · Angular and Java",
-      "title": "I build software.",
-      "highlight": "I solve problems.",
-      "description": "I'm Gabriel Antico. I build web applications end to end, with Angular on the front end and Java on the back end, focused on solving concrete problems.",
-      "cta": "See projects"
+      "greeting": "Hi, I'm Gabriel Antico",
+      "role": "Full Stack Developer",
+      "title": "I turn real problems into",
+      "highlight": "software solutions.",
+      "description": "I build applications with Java, Spring Boot and Angular. I like to understand the needs behind each project and turn them into solutions that are useful, maintainable and easy to use.",
+      "cta": "Explore projects",
+      "cv": "Download CV",
+      "available": "Open to job opportunities",
+      "location": "Córdoba, Argentina",
+      "links": {
+        "github": "GitHub",
+        "linkedin": "LinkedIn",
+        "email": "Email"
+      },
+      "flow": {
+        "label": "From problem to solution",
+        "problem": "Problem",
+        "design": "Design",
+        "build": "Build",
+        "solution": "Solution"
+      }
     },
     "featured": {
       "title": "Featured projects",
