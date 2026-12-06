@@ -1,7 +1,16 @@
 {
   "home": {
-    "title": "Hi, I'm Gabriel Antico",
-    "subtitle": "Portfolio under construction.",
+    "hero": {
+      "eyebrow": "Software developer · Angular and Java",
+      "title": "I build software.",
+      "highlight": "I solve problems.",
+      "description": "I'm Gabriel Antico. I build web applications end to end, with Angular on the front end and Java on the back end, focused on solving concrete problems.",
+      "cta": "See projects"
+    },
+    "featured": {
+      "title": "Featured projects",
+      "all": "All projects"
+    },
     "meta": {
       "title": "Gabriel Antico — Software Developer",
       "description": "Portfolio of Gabriel Antico, software developer: projects that solve real problems, built with Angular and Java."

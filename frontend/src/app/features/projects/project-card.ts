@@ -1,4 +1,4 @@
-import { NgOptimizedImage } from '@angular/common';
+import { NgOptimizedImage, NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
@@ -12,7 +12,7 @@ import { ProjectYears } from './project-years';
  */
 @Component({
   selector: 'app-project-card',
-  imports: [NgOptimizedImage, RouterLink, TranslocoPipe, ProjectYears],
+  imports: [NgOptimizedImage, NgTemplateOutlet, RouterLink, TranslocoPipe, ProjectYears],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <article
@@ -28,14 +28,23 @@ import { ProjectYears } from './project-years';
       />
       <div class="flex flex-1 flex-col gap-3 p-5">
         <p class="text-sm text-fg-muted"><app-project-years [project]="project()" /></p>
-        <h2 class="text-xl font-bold tracking-tight">
+        <ng-template #titleLink>
           <a
             [routerLink]="['/', locale(), 'projects', project().slug]"
             class="after:absolute after:inset-0 focus-visible:outline-none"
           >
             {{ project().title[locale()] }}
           </a>
-        </h2>
+        </ng-template>
+        @if (headingLevel() === 3) {
+          <h3 class="text-xl font-bold tracking-tight">
+            <ng-container [ngTemplateOutlet]="titleLink" />
+          </h3>
+        } @else {
+          <h2 class="text-xl font-bold tracking-tight">
+            <ng-container [ngTemplateOutlet]="titleLink" />
+          </h2>
+        }
         <p class="text-fg-muted">{{ project().summary[locale()] }}</p>
         <ul
           [attr.aria-label]="'projects.stack' | transloco"
@@ -58,4 +67,6 @@ export class ProjectCard {
   readonly locale = input.required<Locale>();
   /** Loads the cover eagerly; set it on the first card, which is usually the largest image. */
   readonly priority = input(false);
+  /** Level of the title heading: 3 when the cards sit under a section heading (home page). */
+  readonly headingLevel = input<2 | 3>(2);
 }

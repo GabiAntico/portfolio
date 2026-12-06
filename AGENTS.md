@@ -35,7 +35,7 @@ Personal portfolio of Gabriel Antico, shown to companies and recruiters. The cod
 │   │   │   ├── projects/     # Project model, ProjectsRepository and its static implementation
 │   │   │   ├── seo/          # meta tags, SeoService and route-driven SEO
 │   │   │   └── theme/        # themes, ThemeService (light/dark), design-token contrast spec
-│   │   ├── features/         # one folder per page/feature (home, projects: list, detail, card, filter, resolvers)
+│   │   ├── features/         # one folder per page/feature (home: hero, featured; projects: list, detail, card, filter)
 │   │   └── shared/           # reusable presentational components
 │   ├── src/data/             # projects.json (site content, validated by projects-data.spec.ts)
 │   ├── src/i18n/             # en.json, es.json (UI translations)
