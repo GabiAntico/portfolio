@@ -43,6 +43,18 @@ describe('buildMetaTags', () => {
     expect(tags.canonicalUrl).toBe('https://example.dev/es/');
   });
 
+  it('uses the language selector at the root as its own canonical page', () => {
+    const tags = buildMetaTags(page, { site, url: '/', locale: 'en' });
+
+    expect(tags.canonicalUrl).toBe('https://example.dev/');
+    expect(contentOf(tags, 'og:url')).toEqual(['https://example.dev/']);
+    expect(tags.alternates.map(({ href }) => href)).toEqual([
+      'https://example.dev/en/',
+      'https://example.dev/es/',
+      'https://example.dev/',
+    ]);
+  });
+
   it('sets the Open Graph locale and its alternates', () => {
     const tags = buildMetaTags(page, { site, url: '/es', locale: 'es' });
 

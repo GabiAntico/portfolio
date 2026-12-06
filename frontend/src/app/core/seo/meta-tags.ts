@@ -52,9 +52,14 @@ export function buildMetaTags(
   }: { site: Pick<SiteConfig, 'url' | 'name' | 'image'>; url: string; locale: Locale },
 ): MetaTags {
   const segments = url.split(/[?#]/)[0].split('/').filter(Boolean);
-  const pathSegments = isLocale(segments[0]) ? segments.slice(1) : segments;
+  const hasLocale = isLocale(segments[0]);
+  const pathSegments = hasLocale ? segments.slice(1) : segments;
   const urlFor = (target: Locale) => `${site.url}/${[target, ...pathSegments].join('/')}/`;
-  const canonicalUrl = page.noindex ? undefined : urlFor(locale);
+  // The language selector at `/` is its own canonical page: the `x-default` alternate.
+  const ownUrl = hasLocale
+    ? urlFor(locale)
+    : `${site.url}/${segments.map((s) => `${s}/`).join('')}`;
+  const canonicalUrl = page.noindex ? undefined : ownUrl;
   const image = page.image ?? site.image;
 
   return {

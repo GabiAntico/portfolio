@@ -6,7 +6,7 @@ const ATTRIBUTE = /([\w:-]+)\s*=\s*"([^"]*)"/g;
 
 /**
  * The canonical URL of a prerendered page, or `undefined` if it has none. Pages kept out of
- * search results (`noindex`, D-041) and the `/` redirect page have none.
+ * search results (`noindex`, D-041) have none.
  */
 export function canonicalUrlOf(html: string): string | undefined {
   for (const [tag] of html.matchAll(LINK_TAG)) {

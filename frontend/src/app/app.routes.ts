@@ -19,7 +19,20 @@ const notFoundPage = {
 } satisfies Route;
 
 export const routes: Routes = [
-  { path: '', pathMatch: 'full', component: LocaleRedirect },
+  {
+    // The language selector, shared as the site's address: it gets the home page's SEO tags in the
+    // default locale, so its link preview has a description and an image (D-042).
+    path: '',
+    pathMatch: 'full',
+    canMatch: [defaultLocaleGuard],
+    component: LocaleRedirect,
+    data: {
+      seo: {
+        titleKey: 'home.meta.title',
+        descriptionKey: 'home.meta.description',
+      } satisfies RouteSeo,
+    },
+  },
   {
     path: ':lang',
     canMatch: [localeGuard],

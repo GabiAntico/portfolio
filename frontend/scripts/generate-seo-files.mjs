@@ -2,7 +2,7 @@
 // and `publish-404-pages.mjs`.
 //
 // The sitemap lists every page with a canonical link, so it follows the pages' own SEO tags:
-// `noindex` pages (the 404 pages) and the `/` redirect page are left out. The site's origin comes
+// `noindex` pages (the 404 pages) are left out. The site's origin comes
 // from those canonical URLs, which `SITE_CONFIG` sets. The logic lives in `sitemap.ts`, which has
 // unit tests; Node strips its types.
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
