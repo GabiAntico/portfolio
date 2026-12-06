@@ -59,6 +59,7 @@ It is the source for writing `AGENTS.md` and defining the development workflow.
 | D-041 | Localized 404 page published as `/<lang>/404.html` and `/404.html`; noindex pages                                                                   | Accepted           | 2026-12-06 |
 | D-042 | Link-preview images on every page; `sitemap.xml` and `robots.txt` generated from the prerendered pages                                              | Accepted           | 2026-12-06 |
 | D-043 | Site structure from the content spec: one landing page with seven sections plus case studies; both locales kept                                     | Accepted           | 2026-12-06 |
+| D-044 | Landing hero from the content spec; the owner's profile data in `profile.json`, shown only when present                                             | Accepted           | 2026-12-06 |
 
 ---
 
@@ -292,7 +293,7 @@ The owner initially objected to locale-in-URL because of page reloads. The reloa
 ### D-040 — Home page
 
 - **Status:** Accepted · 2026-12-06
-- **Hero:** following the visual identity: a short line with the role and main technologies, a two-part `h1` whose second line is in `accent`, a description in `fg-muted`, generous spacing and one primary call to action ("See projects"). The secondary call to action ("Contact me") comes with the contact page (phase 1 PR 9), so the hero never links to a missing page. The copy is a draft for the owner to review; it makes no claims about metrics or clients.
+- **Hero:** following the visual identity: a short line with the role and main technologies, a two-part `h1` whose second line is in `accent`, a description in `fg-muted`, generous spacing and one primary call to action ("See projects"). The secondary call to action ("Contact me") comes with the contact page (phase 1 PR 9), so the hero never links to a missing page. The copy is a draft for the owner to review; it makes no claims about metrics or clients. **Superseded by D-044 (2026-12-06):** the hero follows the content specification.
 - **Featured projects:** projects with `featured: true`, in display order, at most three (`FEATURED_LIMIT`), loaded by `featuredProjectsResolver` so they are prerendered. They reuse `ProjectCard` with `h3` titles under the section `h2`, plus a link to the full list. While no project is featured, the section is not rendered.
 - **Covers:** every card cover on the home page loads lazily: the hero text is the largest element in the first viewport, so no image needs `priority`.
 
@@ -334,6 +335,18 @@ The owner initially objected to locale-in-URL because of page reloads. The reloa
 - **Footer:** name and role, location, year, the site's source code and "back to top" (to `#top`, the app root: the sticky header cannot be a scroll target). Social links come with the contact data. The language switcher stays in the header, since both locales are complete.
 - **Content without data stays hidden:** sections and elements that depend on data the owner has not confirmed yet (CV, availability, contact links, photos, timeline entries) render only when the data exists, as the spec asks. Nothing is faked.
 - **Pending decisions** (in the PRs that implement them): where the landing's content lives (a central content source, as the spec asks), the hero visual, and the case-study template's fields.
+
+### D-044 — Landing hero and profile data
+
+- **Status:** Accepted · 2026-12-06
+- **Hero** (`features/home/hero.ts`), following the content spec (section 4.1) and the wireframe:
+  - Text in 7 of 12 columns from `lg`: availability badge, greeting, role (small caps in `accent`), a two-part `h1` whose end is in `accent`, description, the "explore projects" primary call to action and "download CV" as the secondary one, then the location and the contact links.
+  - A static visual in the other 5 columns: an ordered list of four steps (problem → design → build → solution), the last one filled with `accent`. Below `lg` it is hidden, as the spec allows ("simplified"): its message is already in the text. Animation and expandable steps are later work (spec section 6, "medium-high").
+  - The copy is the spec's Spanish copy, with an English translation for the owner to review.
+  - The primary call to action still goes to the projects page; it moves to the landing page's projects section when that section exists (phase 1 PR 15b).
+- **Profile data** (`src/data/profile.json`, `core/profile/`): the owner's availability, CV per locale (a PDF under `public/`) and contact links (email, GitHub, LinkedIn), apart from components, as the spec asks ("centralize the content"). Components read it through the `PROFILE` token, so tests can replace it. `profile-data.spec.ts` validates it (PDF files exist, email format, `https` links).
+- **Nothing is faked:** availability, the CV button and each link render only when the profile has them. The file starts empty (`availableForWork: false`) until the owner confirms the data (spec section 8). Texts such as the role and the location live in the translation files.
+- **Rejected alternatives:** putting the profile in `SITE_CONFIG` (that holds the site's technical settings, not content); a repository with an async API like `ProjectsRepository` (the profile is small and static; if phase 3 serves it from the API, the token's factory changes and the components do not).
 
 ### D-016 — Testing and quality
 

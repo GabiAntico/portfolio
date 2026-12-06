@@ -17,7 +17,7 @@ describe('Home', () => {
     transloco.setTranslation(
       {
         home: {
-          hero: { title: 'I build software.', highlight: 'I solve problems.', cta: 'See projects' },
+          hero: { title: 'I turn real problems into', highlight: 'software solutions.' },
           featured: { title: 'Featured projects', all: 'All projects' },
         },
         projects: { present: 'present', stack: 'Technologies' },
@@ -34,22 +34,17 @@ describe('Home', () => {
     return fixture.nativeElement as HTMLElement;
   }
 
-  it('shows the hero with a call to action to the projects', async () => {
+  it('starts with the hero', async () => {
     const page = await render([]);
-    const cta = [...page.querySelectorAll('a')].find(
-      (a) => a.textContent!.trim() === 'See projects',
-    );
 
-    expect(page.querySelector('h1')!.textContent!.replace(/\s+/g, ' ').trim()).toBe(
-      'I build software. I solve problems.',
-    );
-    expect(cta!.getAttribute('href')).toBe('/en/projects');
+    expect(page.querySelector('app-hero h1')).not.toBeNull();
   });
 
   it('hides the featured section when no project is featured', async () => {
     const page = await render([]);
 
     expect(page.querySelector('h2')).toBeNull();
+    expect(page.querySelector('#featured-projects')).toBeNull();
     expect(page.textContent).not.toContain('Featured projects');
   });
 

@@ -5,31 +5,15 @@ import { LocaleService } from '../../core/i18n/locale.service';
 import { DEFAULT_LOCALE, isLocale } from '../../core/i18n/locales';
 import { Project } from '../../core/projects/project';
 import { ProjectCard } from '../projects/project-card';
+import { Hero } from './hero';
 
-/** Home: a hero with a call to action and, when there are any, the featured projects (D-040). */
+/** The landing page: the hero (D-044) and, when there are any, the featured projects (D-040). */
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, TranslocoPipe, ProjectCard],
+  imports: [RouterLink, TranslocoPipe, ProjectCard, Hero],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section class="page-container py-20 sm:py-32">
-      <p class="text-sm font-medium text-fg-muted sm:text-base">
-        {{ 'home.hero.eyebrow' | transloco }}
-      </p>
-      <h1 class="mt-4 max-w-3xl text-4xl font-bold tracking-tight sm:text-6xl">
-        {{ 'home.hero.title' | transloco }}
-        <span class="block text-accent">{{ 'home.hero.highlight' | transloco }}</span>
-      </h1>
-      <p class="mt-6 max-w-2xl text-lg text-fg-muted sm:text-xl">
-        {{ 'home.hero.description' | transloco }}
-      </p>
-      <a
-        [routerLink]="['/', locale(), 'projects']"
-        class="mt-10 inline-flex items-center rounded-lg bg-accent px-5 py-3 font-semibold text-on-accent transition-colors hover:bg-accent-hover"
-      >
-        {{ 'home.hero.cta' | transloco }}
-      </a>
-    </section>
+    <app-hero [locale]="locale()" />
 
     @if (featuredProjects().length > 0) {
       <section aria-labelledby="featured-projects" class="page-container pb-24">

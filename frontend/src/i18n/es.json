@@ -1,11 +1,27 @@
 {
   "home": {
     "hero": {
-      "eyebrow": "Desarrollador de software · Angular y Java",
-      "title": "Construyo software.",
-      "highlight": "Resuelvo problemas.",
-      "description": "Soy Gabriel Antico. Desarrollo aplicaciones web de punta a punta, con Angular en el frontend y Java en el backend, enfocado en resolver problemas concretos.",
-      "cta": "Ver proyectos"
+      "greeting": "Hola, soy Gabriel Antico",
+      "role": "Desarrollador Full Stack",
+      "title": "Transformo problemas reales en soluciones",
+      "highlight": "de software.",
+      "description": "Desarrollo aplicaciones con Java, Spring Boot y Angular. Me interesa entender las necesidades detrás de cada proyecto y convertirlas en soluciones útiles, mantenibles y fáciles de usar.",
+      "cta": "Explorar proyectos",
+      "cv": "Descargar CV",
+      "available": "Disponible para oportunidades laborales",
+      "location": "Córdoba, Argentina",
+      "links": {
+        "github": "GitHub",
+        "linkedin": "LinkedIn",
+        "email": "Correo"
+      },
+      "flow": {
+        "label": "Del problema a la solución",
+        "problem": "Problema",
+        "design": "Diseño",
+        "build": "Construcción",
+        "solution": "Solución"
+      }
     },
     "featured": {
       "title": "Proyectos destacados",
