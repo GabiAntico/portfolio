@@ -4,6 +4,15 @@ English version of the owner's specification of the site's architecture, content
 
 Quoted blocks are proposed copy to publish, subject to the owner's approval. They stay in Spanish, the language they were written in, because they are site content (D-031); the English copy is written when the content is finalized. Everything else is design and development guidance, not text to show on screen. Never publish internal notes, pending data or placeholders.
 
+> [!IMPORTANT]
+> **How this spec maps onto the site (D-043).** The spec was written without looking at the code. Where it conflicts with `AGENTS.md`, the existing conventions win:
+>
+> - **Routes:** the landing page is `/:lang/` and each case study is `/:lang/projects/:slug/`, prerendered per locale (D-006, D-009). Paths written here as `/` or `/proyectos/…` mean those routes.
+> - **Locales:** Spanish and English both ship (D-043). Every visible text goes through the translation files; the Spanish copy here is the source for `es.json`.
+> - **Anchors and URL segments** are in English and shared by every locale: `#projects`, `#how-i-work`, `#stack`, `#background`, `#about`, `#contact`, and `projects/:slug`. The landing page's top is the page itself (`/:lang/`), so the home section needs no anchor in links. Navbar and section links always include the active locale.
+> - **Projects list page:** removed; the landing page's projects section replaces it (D-043).
+> - **Content model (section 5.1):** indicative only. The `Project` model (D-011) already has `featured`, and `status: 'published'` is what the spec calls `published`. New fields (category, contribution, team…) follow the data rules in `AGENTS.md`: the JSON, the types and `projects-data.spec.ts` change together.
+
 ## 1. Goal and positioning
 
 Build the portfolio of a Full Stack developer focused on software products and on solving real problems. It must show evidence of technical ability, initiative, professional judgment and discipline, without exaggerating experience or faking seniority.

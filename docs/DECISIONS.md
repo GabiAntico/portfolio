@@ -264,7 +264,7 @@ The owner initially objected to locale-in-URL because of page reloads. The reloa
   - No menu button on small screens: with a few entries the navigation wraps to its own row, needs no JavaScript and keeps every link visible. To be revisited if the entries no longer fit. **Superseded by D-043 (2026-12-06):** the navbar gets five section links and a contact call to action, so small screens use an accessible drop-down menu, as the content spec asks.
   - Footer: copyright with the build year, and a link to the site's public repository (`SITE_CONFIG.repositoryUrl`), since the code is part of the portfolio.
   - Buttons show the pointer cursor: Tailwind v4 Preflight resets them to the default arrow, and `styles.css` restores `cursor: pointer` for enabled buttons in the base layer.
-- **Rejected alternatives:** Google Fonts (third-party requests, privacy and an extra connection); a hamburger menu (more JavaScript and focus management for three or four links).
+- **Rejected alternatives:** Google Fonts (third-party requests, privacy and an extra connection); a hamburger menu (more JavaScript and focus management for three or four links; **reconsidered in D-043**, which adopts a drop-down menu on small screens).
 
 ### D-038 — Projects page and technology filter
 
@@ -326,10 +326,11 @@ The owner initially objected to locale-in-URL because of page reloads. The reloa
 - **One landing page with seven sections:** home, projects, how I work, stack, background, about me and contact, each with its own anchor, plus one case-study page per project (the current project detail page, D-039). About and contact become landing sections instead of pages (they were phase 1 PRs 8 and 9).
 - **No projects list page:** `/:lang/projects` and its technology filter (D-038) are removed; with three or four projects the filter adds nothing. The landing's projects section shows them (two main ones in alternating editorial blocks, the rest in a grid), and the stack section can link technologies to projects. Case studies keep their URLs.
 - **Both locales kept:** the bilingual setup (D-008, D-009) stays. The spec puts Spanish first and English in a second phase; since the setup already exists, the Spanish copy from the spec is translated to English and the owner reviews both before publishing.
-- **URL segments stay in English and shared by every locale:** `/es/projects/aulaquest`, `/en/projects/aulaquest` (not `/es/proyectos/…`). One route per page, and the locale is already in the URL.
+- **URL segments and section anchors stay in English and shared by every locale:** `/es/projects/aulaquest`, `/en/projects/aulaquest` (not `/es/proyectos/…`); `#projects`, `#how-i-work`, `#stack`, `#background`, `#about`, `#contact`. One route per page, the locale is already in the URL, and a shared link works in both languages.
+- **The spec adapts to the existing conventions:** its paths and content model were written without looking at the code. The document opens with a note that maps them onto the `/:lang/` routes, the translation files and the `Project` model; where they conflict, `AGENTS.md` wins.
 - **Navbar:** mark, section links, theme toggle, language switcher and a "contact" call to action; sticky, with the active section marked. On small screens an accessible drop-down menu (this replaces the "no menu button" choice in D-037).
 - **Content without data stays hidden:** sections and elements that depend on data the owner has not confirmed yet (CV, availability, contact links, photos, timeline entries) render only when the data exists, as the spec asks. Nothing is faked.
-- **Pending decisions** (in the PRs that implement them): the anchor names, where the landing's content lives (a central content source, as the spec asks), the hero visual, and the case-study template's fields.
+- **Pending decisions** (in the PRs that implement them): where the landing's content lives (a central content source, as the spec asks), the hero visual, and the case-study template's fields.
 
 ### D-016 — Testing and quality
 
