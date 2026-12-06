@@ -9,14 +9,20 @@ import { SiteHeader } from './site-header';
 @Component({ template: '<app-site-header />', imports: [SiteHeader] })
 class Page {}
 
+const ITEMS: readonly NavItem[] = [
+  { path: '', labelKey: 'home' },
+  { path: 'projects', labelKey: 'projects' },
+  { path: '', fragment: 'about', labelKey: 'about' },
+];
+
 describe('SiteHeader', () => {
-  async function renderAt(url: string, lang: 'en' | 'es', navItems: readonly NavItem[] = []) {
+  async function renderAt(url: string, lang: 'en' | 'es', navItems: readonly NavItem[] = ITEMS) {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([
           { path: ':lang', component: Page },
           { path: ':lang/projects', component: Page },
-          { path: ':lang/about', component: Page },
+          { path: ':lang/projects/:slug', component: Page },
         ]),
         provideTransloco({ config: { availableLangs: ['en', 'es'], defaultLang: 'en' } }),
         { provide: NAV_ITEMS, useValue: navItems },
@@ -25,33 +31,87 @@ describe('SiteHeader', () => {
     TestBed.inject(TranslocoService).setActiveLang(lang);
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl(url);
-    return harness.routeNativeElement!;
+    return { harness, header: harness.routeNativeElement! };
   }
 
-  it('links the brand to the home page of the active locale', async () => {
-    const header = await renderAt('/es', 'es');
+  const navLinks = (header: HTMLElement) => [
+    ...header.querySelectorAll<HTMLAnchorElement>('nav#site-nav a'),
+  ];
+  const menuButton = (header: HTMLElement) =>
+    header.querySelector<HTMLButtonElement>('button[aria-controls="site-nav"]')!;
+
+  it('links the mark to the home page of the active locale, with the full name for screen readers', async () => {
+    const { header } = await renderAt('/es', 'es');
     const brand = header.querySelector('header a')!;
 
     expect(brand.getAttribute('href')).toBe('/es');
-    expect(brand.textContent).toContain('Gabriel Antico');
-    expect(brand.getAttribute('aria-current')).toBe('page');
+    expect(brand.querySelector('[aria-hidden="true"]')!.textContent!.trim()).toBe('GA.');
+    expect(brand.querySelector('.sr-only')!.textContent).toBe('Gabriel Antico');
   });
 
-  it('hides the navigation while it has no entries', async () => {
-    const header = await renderAt('/en', 'en');
+  it('hides the navigation and the menu button while there are no entries', async () => {
+    const { header } = await renderAt('/en', 'en', []);
 
-    expect(header.querySelector('nav ul')).toBeNull();
+    expect(header.querySelector('nav#site-nav')).toBeNull();
+    expect(header.querySelector('button[aria-controls]')).toBeNull();
   });
 
-  it('links each entry in the active locale and marks the current page', async () => {
-    const header = await renderAt('/en/projects', 'en', [
-      { path: 'projects', labelKey: 'projects' },
-      { path: 'about', labelKey: 'about' },
+  it('links each entry in the active locale, sections with a fragment', async () => {
+    const { header } = await renderAt('/es', 'es');
+
+    expect(navLinks(header).map((link) => link.getAttribute('href'))).toEqual([
+      '/es',
+      '/es/projects',
+      '/es#about',
     ]);
-    const links = [...header.querySelectorAll<HTMLAnchorElement>('nav ul a')];
+  });
 
-    expect(links.map((link) => link.getAttribute('href'))).toEqual(['/en/projects', '/en/about']);
-    expect(links.map((link) => link.getAttribute('aria-current'))).toEqual(['page', null]);
-    expect(header.querySelector('header a')!.getAttribute('aria-current')).toBeNull();
+  it('marks the current page; the landing page entry only on the landing page', async () => {
+    const { header } = await renderAt('/en/projects/aula', 'en');
+
+    expect(navLinks(header).map((link) => link.getAttribute('aria-current'))).toEqual([
+      null,
+      'page',
+      null,
+    ]);
+  });
+
+  it('opens and closes the drop-down menu with its button', async () => {
+    const { harness, header } = await renderAt('/en', 'en');
+    const nav = header.querySelector('nav#site-nav')!;
+    expect(menuButton(header).getAttribute('aria-expanded')).toBe('false');
+    expect(nav.classList).toContain('hidden');
+
+    menuButton(header).click();
+    await harness.fixture.whenStable();
+    expect(menuButton(header).getAttribute('aria-expanded')).toBe('true');
+    expect(nav.classList).not.toContain('hidden');
+
+    menuButton(header).click();
+    await harness.fixture.whenStable();
+    expect(menuButton(header).getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('closes the menu with Escape and returns focus to its button', async () => {
+    const { harness, header } = await renderAt('/en', 'en');
+    menuButton(header).click();
+    await harness.fixture.whenStable();
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    await harness.fixture.whenStable();
+
+    expect(menuButton(header).getAttribute('aria-expanded')).toBe('false');
+    expect(document.activeElement).toBe(menuButton(header));
+  });
+
+  it('closes the menu after navigating', async () => {
+    const { harness, header } = await renderAt('/en', 'en');
+    menuButton(header).click();
+    await harness.fixture.whenStable();
+
+    // Same route with another parameter: the page, and so this header, is reused.
+    await harness.navigateByUrl('/es');
+
+    expect(menuButton(header).getAttribute('aria-expanded')).toBe('false');
   });
 });

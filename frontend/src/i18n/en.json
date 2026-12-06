@@ -27,10 +27,18 @@
     "skipToContent": "Skip to content",
     "nav": {
       "label": "Main",
+      "home": "Home",
       "projects": "Projects"
     },
     "footer": {
-      "source": "Source code"
+      "role": "Full Stack Developer",
+      "location": "Córdoba, Argentina",
+      "source": "Source code",
+      "backToTop": "Back to top"
+    },
+    "menu": {
+      "open": "Open menu",
+      "close": "Close menu"
     }
   },
   "projects": {
