@@ -67,6 +67,12 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
+  /* Tailwind v4 Preflight gives buttons the default arrow cursor; restore the pointer (D-037). */
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
+  }
+
   :focus-visible {
     outline: 2px solid var(--color-focus);
     outline-offset: 3px;
