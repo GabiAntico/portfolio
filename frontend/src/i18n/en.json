@@ -23,13 +23,17 @@
         "solution": "Solution"
       }
     },
-    "featured": {
-      "title": "Featured projects",
-      "all": "All projects"
-    },
     "meta": {
       "title": "Gabriel Antico — Software Developer",
       "description": "Portfolio of Gabriel Antico, software developer: projects that solve real problems, built with Angular and Java."
+    },
+    "projects": {
+      "eyebrow": "02 / Projects",
+      "title": "From real problems to working products.",
+      "intro": "A selection of projects where I applied what I know to solve needs, design solutions and take on technical challenges.",
+      "featured": "Featured project",
+      "explore": "Explore case study",
+      "empty": "Projects are being added. Check back soon."
     }
   },
   "languageSwitcher": {
@@ -58,18 +62,10 @@
     }
   },
   "projects": {
-    "title": "Projects",
-    "intro": "Software I built to solve real problems: what each project needed, what I did and what came out of it.",
-    "empty": "Projects are being added. Check back soon.",
-    "filter": {
-      "label": "Filter by technology",
-      "all": "All"
-    },
-    "results": "Showing {{count}} of {{total}}",
     "stack": "Technologies",
     "present": "present",
     "detail": {
-      "back": "All projects",
+      "back": "Back to projects",
       "role": "My role",
       "links": "Links",
       "link": {
@@ -77,10 +73,6 @@
         "website": "Website"
       },
       "gallery": "Screenshots"
-    },
-    "meta": {
-      "title": "Projects — Gabriel Antico",
-      "description": "Software projects by Gabriel Antico: the problem each one solves, the solution and his contribution."
     }
   },
   "notFound": {

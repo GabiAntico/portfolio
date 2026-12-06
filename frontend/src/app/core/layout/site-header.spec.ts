@@ -1,8 +1,9 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { provideTransloco, TranslocoService } from '@jsverse/transloco';
+import { ActiveSection } from './active-section';
 import { NAV_ITEMS, NavItem } from './nav-items';
 import { SiteHeader } from './site-header';
 
@@ -16,7 +17,12 @@ const ITEMS: readonly NavItem[] = [
 ];
 
 describe('SiteHeader', () => {
-  async function renderAt(url: string, lang: 'en' | 'es', navItems: readonly NavItem[] = ITEMS) {
+  async function renderAt(
+    url: string,
+    lang: 'en' | 'es',
+    navItems: readonly NavItem[] = ITEMS,
+    section?: string,
+  ) {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([
@@ -26,6 +32,7 @@ describe('SiteHeader', () => {
         ]),
         provideTransloco({ config: { availableLangs: ['en', 'es'], defaultLang: 'en' } }),
         { provide: NAV_ITEMS, useValue: navItems },
+        { provide: ActiveSection, useValue: { id: signal(section) } },
       ],
     });
     TestBed.inject(TranslocoService).setActiveLang(lang);
@@ -74,6 +81,17 @@ describe('SiteHeader', () => {
       'page',
       null,
     ]);
+  });
+
+  it('marks the landing page entry at the top and a section entry while it is in view', async () => {
+    const current = async (section?: string) => {
+      TestBed.resetTestingModule();
+      const { header } = await renderAt('/en', 'en', ITEMS, section);
+      return navLinks(header).map((link) => link.getAttribute('aria-current'));
+    };
+
+    expect(await current()).toEqual(['page', null, null]);
+    expect(await current('about')).toEqual([null, null, 'true']);
   });
 
   it('opens and closes the drop-down menu with its button', async () => {

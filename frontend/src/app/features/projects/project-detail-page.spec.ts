@@ -72,10 +72,10 @@ describe('ProjectDetailPage', () => {
     ]);
   });
 
-  it('links back to the projects list in the active locale', async () => {
+  it('links back to the projects section in the active locale', async () => {
     const page = await render(projectFixture());
 
-    expect(page.querySelector('a')!.getAttribute('href')).toBe('/en/projects');
+    expect(page.querySelector('a')!.getAttribute('href')).toBe('/en#projects');
   });
 
   it('renders the description from Markdown', async () => {

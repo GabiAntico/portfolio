@@ -23,13 +23,17 @@
         "solution": "Solución"
       }
     },
-    "featured": {
-      "title": "Proyectos destacados",
-      "all": "Todos los proyectos"
-    },
     "meta": {
       "title": "Gabriel Antico — Desarrollador de software",
       "description": "Portfolio de Gabriel Antico, desarrollador de software: proyectos que resuelven problemas reales, construidos con Angular y Java."
+    },
+    "projects": {
+      "eyebrow": "02 / Proyectos",
+      "title": "De problemas reales a productos funcionales.",
+      "intro": "Una selección de proyectos en los que apliqué mis conocimientos para resolver necesidades, diseñar soluciones y afrontar desafíos técnicos.",
+      "featured": "Proyecto destacado",
+      "explore": "Explorar estudio de caso",
+      "empty": "Estoy sumando los proyectos. Volvé pronto."
     }
   },
   "languageSwitcher": {
@@ -58,18 +62,10 @@
     }
   },
   "projects": {
-    "title": "Proyectos",
-    "intro": "Software que construí para resolver problemas reales: qué necesitaba cada proyecto, qué hice y qué resultado tuvo.",
-    "empty": "Estoy sumando los proyectos. Volvé pronto.",
-    "filter": {
-      "label": "Filtrar por tecnología",
-      "all": "Todos"
-    },
-    "results": "Mostrando {{count}} de {{total}}",
     "stack": "Tecnologías",
     "present": "actualidad",
     "detail": {
-      "back": "Todos los proyectos",
+      "back": "Volver a proyectos",
       "role": "Mi rol",
       "links": "Enlaces",
       "link": {
@@ -77,10 +73,6 @@
         "website": "Sitio web"
       },
       "gallery": "Capturas"
-    },
-    "meta": {
-      "title": "Proyectos — Gabriel Antico",
-      "description": "Proyectos de software de Gabriel Antico: el problema que resuelve cada uno, la solución y su aporte."
     }
   },
   "notFound": {

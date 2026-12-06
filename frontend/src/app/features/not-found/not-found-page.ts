@@ -27,7 +27,8 @@ import { DEFAULT_LOCALE, isLocale } from '../../core/i18n/locales';
           {{ 'notFound.home' | transloco }}
         </a>
         <a
-          [routerLink]="['/', locale(), 'projects']"
+          [routerLink]="['/', locale()]"
+          fragment="projects"
           class="inline-flex items-center rounded-lg border border-border-strong px-5 py-3 font-semibold text-fg transition-colors hover:border-accent"
         >
           {{ 'notFound.projects' | transloco }}
