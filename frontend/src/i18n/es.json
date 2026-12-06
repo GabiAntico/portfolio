@@ -1,7 +1,16 @@
 {
   "home": {
-    "title": "Hola, soy Gabriel Antico",
-    "subtitle": "Portfolio en construcción.",
+    "hero": {
+      "eyebrow": "Desarrollador de software · Angular y Java",
+      "title": "Construyo software.",
+      "highlight": "Resuelvo problemas.",
+      "description": "Soy Gabriel Antico. Desarrollo aplicaciones web de punta a punta, con Angular en el frontend y Java en el backend, enfocado en resolver problemas concretos.",
+      "cta": "Ver proyectos"
+    },
+    "featured": {
+      "title": "Proyectos destacados",
+      "all": "Todos los proyectos"
+    },
     "meta": {
       "title": "Gabriel Antico — Desarrollador de software",
       "description": "Portfolio de Gabriel Antico, desarrollador de software: proyectos que resuelven problemas reales, construidos con Angular y Java."
