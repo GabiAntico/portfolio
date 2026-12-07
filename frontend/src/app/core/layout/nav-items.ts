@@ -21,6 +21,7 @@ export const NAV_ITEMS = new InjectionToken<readonly NavItem[]>('NAV_ITEMS', {
   factory: () => [
     { path: '', labelKey: 'shell.nav.home' },
     { path: '', fragment: 'projects', activeOn: 'projects', labelKey: 'shell.nav.projects' },
+    { path: '', fragment: 'stack', labelKey: 'shell.nav.stack' },
   ],
 });
 
