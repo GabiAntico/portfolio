@@ -31,7 +31,7 @@ Personal portfolio of Gabriel Antico, shown to companies and recruiters. The cod
 │   │   │   ├── config/       # SITE_CONFIG: the site's URL and name
 │   │   │   ├── i18n/         # locales, Transloco loader, locale guard/service/redirect
 │   │   │   ├── layout/       # app shell: header, footer, nav items, language switcher, theme toggle
-│   │   │   ├── markdown/     # renderMarkdown(): Markdown content (project descriptions) to HTML
+│   │   │   ├── markdown/     # renderMarkdown(): Markdown content (case-study sections) to HTML
 │   │   │   ├── profile/      # the owner's profile, stack and background: PROFILE, STACK, BACKGROUND tokens
 │   │   │   ├── projects/     # Project model, ProjectsRepository and its static implementation
 │   │   │   ├── seo/          # meta tags, SeoService and route-driven SEO
@@ -167,7 +167,7 @@ Any work that takes more than one step or one PR follows the skill in [`.agents/
 - The static JSON must keep exactly the shape the future API will return. Changes to the `Project` model update the JSON, the types, `projects-data.spec.ts` and (phase 3) the API and Flyway migration together.
 - Every image has alt text in both locales and its intrinsic `width`/`height`. Project covers are 16:10 (D-038).
 - Pages load their data with a route resolver, so it is in the prerendered HTML, and receive it as a component input (D-038).
-- Markdown fields (a project's `description`) are rendered with `renderMarkdown()`, bound with `[innerHTML]` and styled with the `markdown` utility. Their headings start at level 2: the page title is the `h1` (D-039).
+- Markdown fields (a project's `sections`) are rendered with `renderMarkdown()`, bound with `[innerHTML]` and styled with the `markdown` utility. Their headings start at level 3: the page title is the `h1` and each section title an `h2` (D-039, D-050).
 
 ### Styling (D-007)
 

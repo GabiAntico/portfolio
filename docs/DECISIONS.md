@@ -65,6 +65,7 @@ It is the source for writing `AGENTS.md` and defining the development workflow.
 | D-047 | Stack section from `stack.json`; technologies used by published projects link to them                                                               | Accepted           | 2026-12-06 |
 | D-048 | Background timeline from `background.json`; typographic "about me" section until real photos exist                                                  | Accepted           | 2026-12-06 |
 | D-049 | Contact section with the profile's actions; "Contact" call to action in the navbar; hero falls back to it without a CV                              | Accepted           | 2026-12-06 |
+| D-050 | Case-study template: category and stage, key facts, numbered Markdown sections, previous and next project                                           | Accepted           | 2026-12-06 |
 
 ---
 
@@ -291,9 +292,9 @@ The owner initially objected to locale-in-URL because of page reloads. The reloa
 - **Decision:** `/:lang/projects/:slug` shows one project: years, title, summary, links, cover, description, role, technologies and gallery. It is prerendered once per locale and published project (`projectPrerenderParams` in `app.routes.server.ts` reads `ProjectsRepository`), so adding a project to the JSON adds its pages with no route changes.
 - **Data loading:** `projectResolver` finds the project by slug. An unknown slug redirects to the projects list (replacing the history entry) until the localized 404 page exists (phase 1 PR 10); then it will show that page instead.
 - **SEO:** the content comes from data, so the page calls `SeoService.apply()` in an effect: the project's title plus the site name, and its summary as the description. The effect runs again when the language changes, since that reuses the component. The route has no `data.seo`, so the route-driven SEO leaves the tags alone. The cover is the page's link-preview image (D-042).
-- **Markdown:** descriptions are rendered with [`marked`](https://marked.js.org/) (MIT, GitHub-flavored Markdown), synchronously, so the HTML is in the prerendered page. It only loads with the detail page chunk. The result is bound with `[innerHTML]`, so Angular's sanitizer still strips anything unsafe; the content is the owner's own. The `markdown` utility in `styles.css` styles it with the design tokens. Descriptions start their headings at level 2 (the project title is the page's `h1`); `projects-data.spec.ts` enforces it.
+- **Markdown:** descriptions are rendered with [`marked`](https://marked.js.org/) (MIT, GitHub-flavored Markdown), synchronously, so the HTML is in the prerendered page. It only loads with the detail page chunk. The result is bound with `[innerHTML]`, so Angular's sanitizer still strips anything unsafe; the content is the owner's own. The `markdown` utility in `styles.css` styles it with the design tokens. Descriptions start their headings at level 2 (the project title is the page's `h1`); `projects-data.spec.ts` enforces it. **Updated by D-050 (2026-12-06):** the description became numbered sections, whose titles are the `h2`, so their Markdown starts at level 3.
 - **Cards:** the title link covers the whole card (a stretched `::after`), so any part of it opens the project with a single link per card for screen readers; the card shows the focus outline.
-- **Layout:** the description and a side column (role and technologies) sit side by side from `lg`, and stack below it. Links stay in the same tab.
+- **Layout:** the description and a side column (role and technologies) sit side by side from `lg`, and stack below it. Links stay in the same tab. **Superseded by D-050 (2026-12-06).**
 - **Rejected alternatives:** storing HTML instead of Markdown in the data (harder to write and review, and the API would return presentation); `@tailwindcss/typography` (another plugin whose default colors would all need remapping to the tokens); `ngx-markdown` (pulls in more than a single parse function).
 
 ### D-040 — Home page
@@ -413,6 +414,25 @@ The owner initially objected to locale-in-URL because of page reloads. The reloa
 - **Navbar call to action:** "Contact" links to `/:lang/#contact` and is visible at every width, as long as the profile has a way to reach the owner (`hasContact()` in `core/profile/profile.ts`: email, LinkedIn, GitHub or a CV), next to the language and theme controls, so it is "always easy to find" on mobile without opening the menu. It is the contact section's navbar entry: `NAV_ITEMS` stays the spec's list of links, and the call to action is not marked as the active section.
 - **Hero fallback:** without a CV but with a contact link, the hero's secondary call to action is "Contact me", to `#contact`, as the spec allows (section 4.1). With a CV it is "download CV" again.
 
+### D-050 — Case-study template
+
+- **Status:** Accepted · 2026-12-06
+- **The project page is a case study**, following the content spec (section 5), with the same navbar, footer and tokens as the landing page:
+  1. "Back to projects" to `#projects`.
+  2. Category and stage ("Web app · In use") above the `h1`, then the summary.
+  3. The cover.
+  4. Key facts in a description list: role, team (only when present), period (the project's years, D-038) and stack.
+  5. Links (repository, website) when the project has them.
+  6. The numbered sections, the gallery, and links to the previous and next projects.
+- **Model** (`Project`, D-011): `description` is replaced by `sections`, one Markdown text per section: context and problem, solution and features, individual contribution, architecture and technical decisions, challenges, results and lessons. Architecture is optional, as the spec says it is not always useful.
+  - New fields: `category` (localized text), `stage` (`in-use`, `academic`, `prototype`, `in-development`, with translated labels) and an optional `team`.
+  - The spec's `contribution` summary stays the short `role`; the long version is its own section.
+  - The JSON has no projects yet, so nothing had to be migrated. `projects-data.spec.ts` checks the new fields.
+- **Sections:** rendered in a fixed order and numbered by position, so a case study without architecture goes from 03 to 04 with no gap. Each title is an `h2` with an id the section's `aria-labelledby` points to; the Markdown starts at `h3` (D-039 updated).
+- **Previous and next:** `adjacentProjectsResolver` finds the neighbors in display order (`order`, published only) with `adjacentProjects()`, so the links are in the prerendered HTML. The first project has no "previous" link and the last one no "next" link; with a single project the navigation is left out.
+- **Not done:** the spec's optional table of contents (a sticky one on desktop, a collapsible one on mobile) waits until a real case study is long enough to need it, and so do the per-project variations (diagrams, demos).
+- **Checked** with headless Chrome and three sample projects that were not committed, at 390 px and 1280 px: six numbered sections with an `h3` from Markdown, the facts in four columns from `lg`, and the previous and next links, with no horizontal overflow.
+
 ### D-016 — Testing and quality
 
 - **Status:** Accepted · 2026-11-29
@@ -430,7 +450,7 @@ The owner initially objected to locale-in-URL because of page reloads. The reloa
 
 ### D-011 — `Project` model
 
-- **Status:** Accepted · 2026-11-29 (updated by D-010; images and links changed on 2026-12-05)
+- **Status:** Accepted · 2026-11-29 (updated by D-010; images and links changed on 2026-12-05; case-study fields on 2026-12-06, D-050)
 - **Decision:** define the model from day one, designed to become the JPA entity and table in phase 3. Source of truth: `frontend/src/app/core/projects/project.ts`.
 
 ```ts
@@ -455,8 +475,19 @@ interface Project {
   slug: string; // same slug for both locales
   title: LocalizedText;
   summary: LocalizedText; // card text
-  description: LocalizedText; // Markdown
-  role: LocalizedText; // what the owner did
+  category: LocalizedText; // e.g. "Web app"
+  stage: 'in-use' | 'academic' | 'prototype' | 'in-development';
+  role: LocalizedText; // the owner's role
+  team?: LocalizedText; // e.g. "Team of four"
+  sections: {
+    // Markdown, headings from level 3 (D-050)
+    context: LocalizedText;
+    solution: LocalizedText;
+    contribution: LocalizedText;
+    architecture?: LocalizedText;
+    challenges: LocalizedText;
+    results: LocalizedText;
+  };
   stack: string[]; // ['Angular', 'Spring Boot', ...] — not translated
   coverImage: ProjectImage;
   gallery: ProjectImage[];

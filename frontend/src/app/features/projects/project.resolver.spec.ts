@@ -9,7 +9,7 @@ import { provideRouter } from '@angular/router';
 import { Project } from '../../core/projects/project';
 import { ProjectsRepository } from '../../core/projects/projects-repository';
 import { projectFixture } from '../../core/projects/testing/project-fixture';
-import { projectPrerenderParams, projectResolver } from './project.resolver';
+import { adjacentProjects, projectPrerenderParams, projectResolver } from './project.resolver';
 
 describe('project resolver', () => {
   const projects = [projectFixture({ slug: 'aula' }), projectFixture({ slug: 'lab' })];
@@ -61,5 +61,22 @@ describe('project resolver', () => {
       { lang: 'es', slug: 'aula' },
       { lang: 'es', slug: 'lab' },
     ]);
+  });
+});
+
+describe('adjacentProjects', () => {
+  const [a, b, c] = ['a', 'b', 'c'].map((slug) => projectFixture({ slug }));
+
+  it('returns the projects before and after one, in display order', () => {
+    expect(adjacentProjects([a, b, c], 'b')).toEqual({ previous: a, next: c });
+  });
+
+  it('has no previous project for the first one and no next one for the last', () => {
+    expect(adjacentProjects([a, b, c], 'a')).toEqual({ previous: undefined, next: b });
+    expect(adjacentProjects([a, b, c], 'c')).toEqual({ previous: b, next: undefined });
+  });
+
+  it('returns nothing for an unknown slug', () => {
+    expect(adjacentProjects([a, b, c], 'missing')).toEqual({});
   });
 });

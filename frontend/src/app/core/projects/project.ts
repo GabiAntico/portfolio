@@ -2,6 +2,28 @@ import { LocalizedText } from '../i18n/localized-text';
 
 export type ProjectStatus = 'draft' | 'published';
 
+/** Where the project stands, shown next to its category (D-050). */
+export type ProjectStage = 'in-use' | 'academic' | 'prototype' | 'in-development';
+
+/** The numbered sections of a case study, in display order (D-050). */
+export const CASE_STUDY_SECTIONS = [
+  'context',
+  'solution',
+  'contribution',
+  'architecture',
+  'challenges',
+  'results',
+] as const;
+export type CaseStudySectionId = (typeof CASE_STUDY_SECTIONS)[number];
+
+/**
+ * The bodies of a case study's sections, in Markdown with headings from level 3. Architecture is
+ * optional: a case study only explains it when it adds something.
+ */
+export type CaseStudySections = Readonly<
+  Record<Exclude<CaseStudySectionId, 'architecture'>, LocalizedText>
+> & { readonly architecture?: LocalizedText };
+
 export interface ProjectImage {
   /** Path under `public/`, e.g. `/projects/aulaquest/cover.webp`. */
   readonly src: string;
@@ -28,10 +50,15 @@ export interface Project {
   readonly title: LocalizedText;
   /** Short text for cards and link previews. */
   readonly summary: LocalizedText;
-  /** Full description, in Markdown. */
-  readonly description: LocalizedText;
-  /** What the owner did in the project. */
+  /** Kind of project, e.g. "Web app". */
+  readonly category: LocalizedText;
+  readonly stage: ProjectStage;
+  /** The owner's role, e.g. "Full Stack developer". */
   readonly role: LocalizedText;
+  /** Who built it, e.g. "Solo" or "Team of four". */
+  readonly team?: LocalizedText;
+  /** The case study (D-050). */
+  readonly sections: CaseStudySections;
   /** Technologies, not translated. */
   readonly stack: readonly string[];
   readonly coverImage: ProjectImage;
