@@ -82,6 +82,39 @@
         "text": "I use AI agents as development tools: to plan tasks, explore alternatives and speed up implementation. I stay responsible for the technical decisions and review the result before integrating it."
       }
     },
+    "stack": {
+      "eyebrow": "04 / Tech stack",
+      "title": "My toolbox.",
+      "intro": "Technologies and fundamentals I use to build applications, from the interface and business logic to persistence and deployment.",
+      "main": "Main stack",
+      "usedIn": "Projects built with {{technology}}",
+      "groups": {
+        "backend": {
+          "title": "Backend",
+          "description": "APIs, services and business logic."
+        },
+        "frontend": {
+          "title": "Frontend",
+          "description": "Functional, reactive web interfaces."
+        },
+        "data": {
+          "title": "Data",
+          "description": "Data modeling, persistence and access."
+        },
+        "engineering": {
+          "title": "Software engineering",
+          "description": "Maintainable solution design and component integration."
+        },
+        "tools": {
+          "title": "Tools and deployment",
+          "description": "Version control, environments and application deployment."
+        },
+        "ai": {
+          "title": "AI-assisted development",
+          "description": "Planning and development with agents, under technical supervision."
+        }
+      }
+    },
     "meta": {
       "title": "Gabriel Antico — Software Developer",
       "description": "Portfolio of Gabriel Antico, software developer: projects that solve real problems, built with Angular and Java."
@@ -99,7 +132,8 @@
     "nav": {
       "label": "Main",
       "home": "Home",
-      "projects": "Projects"
+      "projects": "Projects",
+      "stack": "Stack"
     },
     "footer": {
       "role": "Full Stack Developer",

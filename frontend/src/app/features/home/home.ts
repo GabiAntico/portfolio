@@ -5,16 +5,18 @@ import { Project } from '../../core/projects/project';
 import { Hero } from './hero';
 import { HowIWorkSection } from './how-i-work-section';
 import { ProjectsSection } from './projects-section';
+import { StackSection } from './stack-section';
 
 /** The landing page (D-043): its sections, in order. */
 @Component({
   selector: 'app-home',
-  imports: [Hero, ProjectsSection, HowIWorkSection],
+  imports: [Hero, ProjectsSection, HowIWorkSection, StackSection],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-hero [locale]="locale()" />
     <app-projects-section [projects]="projects()" [locale]="locale()" />
     <app-how-i-work-section />
+    <app-stack-section [projects]="projects()" [locale]="locale()" />
   `,
 })
 export class Home {

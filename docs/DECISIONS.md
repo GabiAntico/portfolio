@@ -62,6 +62,7 @@ It is the source for writing `AGENTS.md` and defining the development workflow.
 | D-044 | Landing hero from the content spec; the owner's profile data in `profile.json`, shown only when present                                             | Accepted           | 2026-12-06 |
 | D-045 | Landing projects section replaces the projects page; the navbar marks the section in view                                                           | Accepted           | 2026-12-06 |
 | D-046 | "How I work" section: five-stage flow as tabs from `lg`, a full list below it; principles and AI note                                               | Accepted           | 2026-12-06 |
+| D-047 | Stack section from `stack.json`; technologies used by published projects link to them                                                               | Accepted           | 2026-12-06 |
 
 ---
 
@@ -376,6 +377,16 @@ The owner initially objected to locale-in-URL because of page reloads. The reloa
   - Both are in the prerendered HTML; the one hidden with `display: none` is also hidden from screen readers. One markup for both was possible only with fragile CSS, for five short texts.
 - **No navbar entry:** the spec keeps this section out of the navbar at first. It still registers with `appSpySection`, so while it is in view no entry is marked.
 - **Principles** are an editorial row (`h3` + text) with a top border, not cards. The AI note is a single bordered block. It describes the owner's practice (this repository is built that way), as the spec asks to check.
+
+### D-047 — Stack section
+
+- **Status:** Accepted · 2026-12-06
+- **Section** (`features/home/stack-section.ts`, `#stack`), following the content spec (section 4.4): heading, intro, the main stack and six groups (backend, frontend, data, software engineering, tools and deployment, AI-assisted development) in a grid of 1, 2 and 3 columns. No percentages or rankings. It has a navbar entry, "Stack", as the spec's navbar shows.
+- **Data in `src/data/stack.json`**, read through the `STACK` token (like `PROFILE`, D-044), so the list can change without touching components and can come from the API later. A technology is a name shared by every locale (`"Angular"`) or a concept written in each one (`{ "en": "Design patterns", "es": "Patrones de diseño" }`). Group titles and descriptions live in the translation files, keyed by the group's `id`. `stack-data.spec.ts` checks unique ids, non-empty names, translations for every group and that highlighted technologies are in a group.
+- **The list is the spec's candidate list.** The spec asks to validate it before publishing; the owner reviews it with the rest of the content (D-043).
+- **Main stack:** `highlighted` (Java, Spring Boot, Angular, TypeScript) is shown as a line under the intro, and those tags have an accent border.
+- **Links to projects:** a technology that appears in the `stack` of a published project (case-insensitive) is a toggle button (`aria-pressed`). It lists those projects below the grid, in a polite live region, linked to their case studies. The other technologies are plain text, so nothing links to an empty list. `projectsByTechnology()` derives the associations from the projects, which stay the only source.
+- **Not done:** the spec's discreet icon per group. Icons are left for the visual pass, once the content is final.
 
 ### D-016 — Testing and quality
 

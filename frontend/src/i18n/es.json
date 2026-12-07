@@ -82,6 +82,39 @@
         "text": "Utilizo agentes de IA como herramientas de desarrollo: para planificar tareas, explorar alternativas y acelerar la implementación. Mantengo la responsabilidad sobre las decisiones técnicas y reviso el resultado antes de integrarlo."
       }
     },
+    "stack": {
+      "eyebrow": "04 / Stack técnico",
+      "title": "Mi caja de herramientas.",
+      "intro": "Tecnologías y fundamentos que utilizo para construir aplicaciones, desde la interfaz y la lógica de negocio hasta la persistencia y el despliegue.",
+      "main": "Stack principal",
+      "usedIn": "Proyectos hechos con {{technology}}",
+      "groups": {
+        "backend": {
+          "title": "Backend",
+          "description": "Desarrollo de APIs, servicios y lógica de negocio."
+        },
+        "frontend": {
+          "title": "Frontend",
+          "description": "Interfaces web funcionales y reactivas."
+        },
+        "data": {
+          "title": "Datos",
+          "description": "Modelado, persistencia y acceso a la información."
+        },
+        "engineering": {
+          "title": "Ingeniería de software",
+          "description": "Diseño de soluciones mantenibles e integración de componentes."
+        },
+        "tools": {
+          "title": "Herramientas y despliegue",
+          "description": "Control de versiones, entornos y publicación de aplicaciones."
+        },
+        "ai": {
+          "title": "Desarrollo asistido por IA",
+          "description": "Planificación y desarrollo con agentes, bajo supervisión técnica."
+        }
+      }
+    },
     "meta": {
       "title": "Gabriel Antico — Desarrollador de software",
       "description": "Portfolio de Gabriel Antico, desarrollador de software: proyectos que resuelven problemas reales, construidos con Angular y Java."
@@ -99,7 +132,8 @@
     "nav": {
       "label": "Principal",
       "home": "Inicio",
-      "projects": "Proyectos"
+      "projects": "Proyectos",
+      "stack": "Stack"
     },
     "footer": {
       "role": "Desarrollador Full Stack",
