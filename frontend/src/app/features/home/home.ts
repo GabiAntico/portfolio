@@ -3,16 +3,18 @@ import { LocaleService } from '../../core/i18n/locale.service';
 import { DEFAULT_LOCALE, isLocale } from '../../core/i18n/locales';
 import { Project } from '../../core/projects/project';
 import { Hero } from './hero';
+import { HowIWorkSection } from './how-i-work-section';
 import { ProjectsSection } from './projects-section';
 
 /** The landing page (D-043): its sections, in order. */
 @Component({
   selector: 'app-home',
-  imports: [Hero, ProjectsSection],
+  imports: [Hero, ProjectsSection, HowIWorkSection],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-hero [locale]="locale()" />
     <app-projects-section [projects]="projects()" [locale]="locale()" />
+    <app-how-i-work-section />
   `,
 })
 export class Home {

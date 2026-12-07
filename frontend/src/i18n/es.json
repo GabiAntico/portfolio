@@ -23,10 +23,6 @@
         "solution": "Solución"
       }
     },
-    "meta": {
-      "title": "Gabriel Antico — Desarrollador de software",
-      "description": "Portfolio de Gabriel Antico, desarrollador de software: proyectos que resuelven problemas reales, construidos con Angular y Java."
-    },
     "projects": {
       "eyebrow": "02 / Proyectos",
       "title": "De problemas reales a productos funcionales.",
@@ -34,6 +30,61 @@
       "featured": "Proyecto destacado",
       "explore": "Explorar estudio de caso",
       "empty": "Estoy sumando los proyectos. Volvé pronto."
+    },
+    "howIWork": {
+      "eyebrow": "03 / Cómo trabajo",
+      "title": "Construir software empieza antes de escribir código.",
+      "intro": "Me gusta comprender qué hay que resolver, evaluar las alternativas y construir de forma incremental. Busco que cada decisión técnica tenga sentido para el problema que estoy abordando.",
+      "stagesLabel": "Etapas de mi trabajo",
+      "stages": {
+        "detect": {
+          "name": "Detectar",
+          "text": "Entiendo el contexto, identifico la necesidad y busco qué valor puede aportar una solución.",
+          "meta": "Problema · Usuarios · Requerimientos"
+        },
+        "design": {
+          "name": "Diseñar",
+          "text": "Evalúo alternativas, modelo el dominio y elijo una estructura adecuada a las necesidades del proyecto.",
+          "meta": "Arquitectura · Modelado · Planificación"
+        },
+        "build": {
+          "name": "Construir",
+          "text": "Desarrollo de forma incremental, buscando claridad, simplicidad y mantenibilidad en el código.",
+          "meta": "Implementación · Integración · Revisión"
+        },
+        "validate": {
+          "name": "Validar",
+          "text": "Compruebo que la solución se comporte como se espera e investigo los problemas que aparecen durante el desarrollo.",
+          "meta": "Pruebas · Debugging · Validación"
+        },
+        "evolve": {
+          "name": "Evolucionar",
+          "text": "Incorporo aprendizajes y feedback para corregir problemas, refactorizar y mejorar el producto.",
+          "meta": "Feedback · Refactorización · Iteración"
+        }
+      },
+      "principles": {
+        "value": {
+          "title": "Orientación al valor",
+          "text": "Prefiero resolver una necesidad concreta antes que agregar funcionalidades sin un propósito claro."
+        },
+        "judgment": {
+          "title": "Criterio técnico",
+          "text": "Busco entender por qué una solución es adecuada y qué compromisos implica."
+        },
+        "improvement": {
+          "title": "Mejora continua",
+          "text": "Considero cada proyecto una oportunidad para aprender, revisar decisiones y mejorar mi forma de trabajar."
+        }
+      },
+      "ai": {
+        "title": "Desarrollo asistido por IA",
+        "text": "Utilizo agentes de IA como herramientas de desarrollo: para planificar tareas, explorar alternativas y acelerar la implementación. Mantengo la responsabilidad sobre las decisiones técnicas y reviso el resultado antes de integrarlo."
+      }
+    },
+    "meta": {
+      "title": "Gabriel Antico — Desarrollador de software",
+      "description": "Portfolio de Gabriel Antico, desarrollador de software: proyectos que resuelven problemas reales, construidos con Angular y Java."
     }
   },
   "languageSwitcher": {
