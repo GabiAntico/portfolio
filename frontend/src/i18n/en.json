@@ -23,10 +23,6 @@
         "solution": "Solution"
       }
     },
-    "meta": {
-      "title": "Gabriel Antico — Software Developer",
-      "description": "Portfolio of Gabriel Antico, software developer: projects that solve real problems, built with Angular and Java."
-    },
     "projects": {
       "eyebrow": "02 / Projects",
       "title": "From real problems to working products.",
@@ -34,6 +30,61 @@
       "featured": "Featured project",
       "explore": "Explore case study",
       "empty": "Projects are being added. Check back soon."
+    },
+    "howIWork": {
+      "eyebrow": "03 / How I work",
+      "title": "Building software starts before writing code.",
+      "intro": "I like to understand what needs solving, weigh the alternatives and build incrementally. I want every technical decision to make sense for the problem at hand.",
+      "stagesLabel": "Stages of my work",
+      "stages": {
+        "detect": {
+          "name": "Detect",
+          "text": "I understand the context, identify the need and look for the value a solution can bring.",
+          "meta": "Problem · Users · Requirements"
+        },
+        "design": {
+          "name": "Design",
+          "text": "I weigh alternatives, model the domain and choose a structure that fits the project's needs.",
+          "meta": "Architecture · Modeling · Planning"
+        },
+        "build": {
+          "name": "Build",
+          "text": "I develop incrementally, aiming for clear, simple and maintainable code.",
+          "meta": "Implementation · Integration · Review"
+        },
+        "validate": {
+          "name": "Validate",
+          "text": "I check that the solution behaves as expected and investigate the problems that come up during development.",
+          "meta": "Testing · Debugging · Validation"
+        },
+        "evolve": {
+          "name": "Evolve",
+          "text": "I bring in lessons and feedback to fix problems, refactor and improve the product.",
+          "meta": "Feedback · Refactoring · Iteration"
+        }
+      },
+      "principles": {
+        "value": {
+          "title": "Value first",
+          "text": "I'd rather solve a concrete need than add features without a clear purpose."
+        },
+        "judgment": {
+          "title": "Technical judgment",
+          "text": "I try to understand why a solution fits and what trade-offs it involves."
+        },
+        "improvement": {
+          "title": "Continuous improvement",
+          "text": "I see every project as a chance to learn, revisit decisions and improve the way I work."
+        }
+      },
+      "ai": {
+        "title": "AI-assisted development",
+        "text": "I use AI agents as development tools: to plan tasks, explore alternatives and speed up implementation. I stay responsible for the technical decisions and review the result before integrating it."
+      }
+    },
+    "meta": {
+      "title": "Gabriel Antico — Software Developer",
+      "description": "Portfolio of Gabriel Antico, software developer: projects that solve real problems, built with Angular and Java."
     }
   },
   "languageSwitcher": {
