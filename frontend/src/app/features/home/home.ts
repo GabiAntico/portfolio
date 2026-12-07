@@ -4,6 +4,7 @@ import { DEFAULT_LOCALE, isLocale } from '../../core/i18n/locales';
 import { Project } from '../../core/projects/project';
 import { AboutSection } from './about-section';
 import { BackgroundSection } from './background-section';
+import { ContactSection } from './contact-section';
 import { Hero } from './hero';
 import { HowIWorkSection } from './how-i-work-section';
 import { ProjectsSection } from './projects-section';
@@ -12,7 +13,15 @@ import { StackSection } from './stack-section';
 /** The landing page (D-043): its sections, in order. */
 @Component({
   selector: 'app-home',
-  imports: [Hero, ProjectsSection, HowIWorkSection, StackSection, BackgroundSection, AboutSection],
+  imports: [
+    Hero,
+    ProjectsSection,
+    HowIWorkSection,
+    StackSection,
+    BackgroundSection,
+    AboutSection,
+    ContactSection,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-hero [locale]="locale()" />
@@ -21,6 +30,7 @@ import { StackSection } from './stack-section';
     <app-stack-section [projects]="projects()" [locale]="locale()" />
     <app-background-section [locale]="locale()" />
     <app-about-section />
+    <app-contact-section [locale]="locale()" />
   `,
 })
 export class Home {

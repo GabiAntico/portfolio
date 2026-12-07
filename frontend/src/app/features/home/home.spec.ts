@@ -24,6 +24,7 @@ describe('Home', () => {
       'app-stack-section',
       'app-background-section',
       'app-about-section',
+      'app-contact-section',
     ]);
     expect(page.querySelector('section#projects h3')!.textContent!.trim()).toBe('Title of aula');
   });

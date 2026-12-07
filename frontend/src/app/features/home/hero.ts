@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { Locale } from '../../core/i18n/locales';
-import { cvFor, PROFILE } from '../../core/profile/profile';
+import { cvFor, hasContact, PROFILE } from '../../core/profile/profile';
 
 /** The four steps of the hero's visual, from problem to solution (D-044). */
 const FLOW_STEPS = ['problem', 'design', 'build', 'solution'] as const;
@@ -10,7 +10,8 @@ const FLOW_STEPS = ['problem', 'design', 'build', 'solution'] as const;
 /**
  * The landing page's first section (D-044): greeting and role, value proposition, calls to action,
  * location and contact links, and a static "problem → solution" visual on large screens.
- * Availability, the CV and each link render only when `profile.json` has them.
+ * Availability, the CV and each link render only when `profile.json` has them; without a CV but
+ * with a contact link, the secondary call to action goes to the contact section (D-049).
  */
 @Component({
   selector: 'app-hero',
@@ -60,6 +61,14 @@ const FLOW_STEPS = ['problem', 'design', 'build', 'solution'] as const;
               class="inline-flex items-center rounded-lg border border-border-strong px-5 py-3 font-semibold text-fg transition-colors hover:border-accent"
             >
               {{ 'home.hero.cv' | transloco }}
+            </a>
+          } @else if (hasContact) {
+            <a
+              [routerLink]="['/', locale()]"
+              fragment="contact"
+              class="inline-flex items-center rounded-lg border border-border-strong px-5 py-3 font-semibold text-fg transition-colors hover:border-accent"
+            >
+              {{ 'home.hero.contact' | transloco }}
             </a>
           }
         </div>
@@ -113,6 +122,7 @@ export class Hero {
   protected readonly profile = inject(PROFILE);
   protected readonly flowSteps = FLOW_STEPS;
   protected readonly cv = computed(() => cvFor(this.profile, this.locale()));
+  protected readonly hasContact = hasContact(this.profile);
   protected readonly links = computed(() => {
     const { email, github, linkedin } = this.profile.links;
     return [

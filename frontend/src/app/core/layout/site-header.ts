@@ -17,6 +17,7 @@ import { filter, map } from 'rxjs';
 import { SITE_CONFIG } from '../config/site-config';
 import { LocaleService } from '../i18n/locale.service';
 import { isLocale } from '../i18n/locales';
+import { hasContact, PROFILE } from '../profile/profile';
 import { ActiveSection } from './active-section';
 import { LanguageSwitcher } from './language-switcher';
 import { isNavItemActive, NAV_ITEMS, NavItem } from './nav-items';
@@ -74,6 +75,16 @@ import { ThemeToggle } from './theme-toggle';
         }
 
         <div class="flex items-center gap-2">
+          @if (hasContact) {
+            <a
+              [routerLink]="['/', localeService.locale()]"
+              fragment="contact"
+              class="rounded-lg bg-accent px-3 py-1.5 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover"
+              (click)="closeMenu()"
+            >
+              {{ 'shell.contact' | transloco }}
+            </a>
+          }
           <app-language-switcher />
           <app-theme-toggle />
           @if (navItems.length > 0) {
@@ -111,6 +122,8 @@ import { ThemeToggle } from './theme-toggle';
 export class SiteHeader {
   protected readonly localeService = inject(LocaleService);
   protected readonly site = inject(SITE_CONFIG);
+  /** The "contact" call to action shows only when there is a way to reach the owner (D-049). */
+  protected readonly hasContact = hasContact(inject(PROFILE));
   protected readonly navItems = inject(NAV_ITEMS);
   private readonly router = inject(Router);
   private readonly activeSection = inject(ActiveSection);

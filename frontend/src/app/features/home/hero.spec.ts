@@ -25,6 +25,7 @@ describe('Hero', () => {
             highlight: 'de software.',
             cta: 'Explorar proyectos',
             cv: 'Descargar CV',
+            contact: 'Contactarme',
             location: 'Córdoba, Argentina',
             links: { github: 'GitHub', linkedin: 'LinkedIn', email: 'Correo' },
           },
@@ -60,6 +61,20 @@ describe('Hero', () => {
 
     expect(hero.textContent).not.toContain('Disponible');
     expect(hero.querySelector('a[download]')).toBeNull();
+  });
+
+  it('offers the contact section instead of the CV while there is a contact link but no CV', async () => {
+    const hero = await render({
+      availableForWork: false,
+      cv: {},
+      links: { linkedin: 'https://www.linkedin.com/in/example' },
+    });
+
+    expect(links(hero)).toEqual([
+      ['Explorar proyectos', '/es#projects'],
+      ['Contactarme', '/es#contact'],
+      ['LinkedIn', 'https://www.linkedin.com/in/example'],
+    ]);
   });
 
   it('shows availability, the CV in the locale and every contact link the profile has', async () => {

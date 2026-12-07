@@ -8,6 +8,7 @@
       "description": "Desarrollo aplicaciones con Java, Spring Boot y Angular. Me interesa entender las necesidades detrás de cada proyecto y convertirlas en soluciones útiles, mantenibles y fáciles de usar.",
       "cta": "Explorar proyectos",
       "cv": "Descargar CV",
+      "contact": "Contactarme",
       "available": "Disponible para oportunidades laborales",
       "location": "Córdoba, Argentina",
       "links": {
@@ -153,6 +154,15 @@
         }
       }
     },
+    "contact": {
+      "eyebrow": "07 / Contacto",
+      "title": "Construyamos algo juntos.",
+      "text": "Estoy abierto a oportunidades como desarrollador Full Stack, a colaborar en proyectos de software y a conversar sobre nuevos desafíos. Si creés que puedo aportar a tu equipo o proyecto, me encantaría conocerlo.",
+      "email": "Escribime",
+      "linkedin": "Conectar en LinkedIn",
+      "github": "GitHub",
+      "cv": "Descargar CV"
+    },
     "meta": {
       "title": "Gabriel Antico — Desarrollador de software",
       "description": "Portfolio de Gabriel Antico, desarrollador de software: proyectos que resuelven problemas reales, construidos con Angular y Java."
@@ -175,6 +185,7 @@
       "background": "Trayectoria",
       "about": "Sobre mí"
     },
+    "contact": "Contactar",
     "footer": {
       "role": "Desarrollador Full Stack",
       "location": "Córdoba, Argentina",
