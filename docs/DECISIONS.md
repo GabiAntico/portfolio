@@ -64,6 +64,7 @@ It is the source for writing `AGENTS.md` and defining the development workflow.
 | D-046 | "How I work" section: five-stage flow as tabs from `lg`, a full list below it; principles and AI note                                               | Accepted           | 2026-12-06 |
 | D-047 | Stack section from `stack.json`; technologies used by published projects link to them                                                               | Accepted           | 2026-12-06 |
 | D-048 | Background timeline from `background.json`; typographic "about me" section until real photos exist                                                  | Accepted           | 2026-12-06 |
+| D-049 | Contact section with the profile's actions; "Contact" call to action in the navbar; hero falls back to it without a CV                              | Accepted           | 2026-12-06 |
 
 ---
 
@@ -403,6 +404,14 @@ The owner initially objected to locale-in-URL because of page reloads. The reloa
   - The texts live in the translation files: the spec's Spanish copy and an English translation for the owner to review.
   - The evidence the spec mentions (podiums, finished coursework) waits for the owner's confirmation; the coursework already appears in the background.
 - **Navbar:** "Background" and "About me" entries, as the spec's navbar shows. At the bottom of the page the "about me" section cannot reach the header, but it crosses the middle of the viewport, so it is still marked.
+
+### D-049 — Contact section and call to action
+
+- **Status:** Accepted · 2026-12-06
+- **Section** (`features/home/contact-section.ts`, `#contact`), following the content spec (section 4.7): a wide closing block with the message on the left and the actions on the right from `lg`, stacked full width below it.
+- **Actions from `profile.json`** (D-044), in this order: "write to me" (`mailto:`), "connect on LinkedIn", GitHub and "download CV" (the CV in the active locale, as in the hero). Each renders only when the profile has it. The first one present is the primary action (accent fill), so with an email it is "write to me", as the spec asks. While the profile has none, the section is the message alone. No form and no "copy email" action, which the spec leaves optional.
+- **Navbar call to action:** "Contact" links to `/:lang/#contact` and is visible at every width, next to the language and theme controls, so it is "always easy to find" on mobile without opening the menu. It is the contact section's navbar entry: `NAV_ITEMS` stays the spec's list of links, and the call to action is not marked as the active section.
+- **Hero fallback:** without a CV, the hero's secondary call to action is "Contact me", to `#contact`, as the spec allows (section 4.1). With a CV it is "download CV" again.
 
 ### D-016 — Testing and quality
 
