@@ -32,13 +32,13 @@ Personal portfolio of Gabriel Antico, shown to companies and recruiters. The cod
 │   │   │   ├── i18n/         # locales, Transloco loader, locale guard/service/redirect
 │   │   │   ├── layout/       # app shell: header, footer, nav items, language switcher, theme toggle
 │   │   │   ├── markdown/     # renderMarkdown(): Markdown content (project descriptions) to HTML
-│   │   │   ├── profile/      # the owner's profile (availability, CV, contact links) and stack: PROFILE, STACK tokens
+│   │   │   ├── profile/      # the owner's profile, stack and background: PROFILE, STACK, BACKGROUND tokens
 │   │   │   ├── projects/     # Project model, ProjectsRepository and its static implementation
 │   │   │   ├── seo/          # meta tags, SeoService and route-driven SEO
 │   │   │   └── theme/        # themes, ThemeService (light/dark), design-token contrast spec
 │   │   ├── features/         # one folder per page/feature (home, projects, not-found)
 │   │   └── shared/           # reusable presentational components
-│   ├── src/data/             # projects.json, profile.json and stack.json (site content, validated by their specs)
+│   ├── src/data/             # projects.json, profile.json, stack.json and background.json (site content, validated by their specs)
 │   ├── src/i18n/             # en.json, es.json (UI translations)
 │   ├── src/index.html        # inline theme and locale-redirect scripts
 │   ├── public/               # static files: favicon, og-image.png (link-preview image, D-042)
@@ -162,7 +162,7 @@ Any work that takes more than one step or one PR follows the skill in [`.agents/
 
 ### Data (D-003, D-011)
 
-- Components never read data sources directly: always through `ProjectsRepository`, the `PROFILE` token for the owner's profile (D-044) or the `STACK` token for their technical skills (D-047).
+- Components never read data sources directly: always through `ProjectsRepository`, the `PROFILE` token for the owner's profile (D-044), the `STACK` token for their technical skills (D-047) or the `BACKGROUND` token for their timeline (D-048).
 - Profile elements (availability, CV, contact links) render only when `profile.json` has them; never add placeholder data (D-044).
 - The static JSON must keep exactly the shape the future API will return. Changes to the `Project` model update the JSON, the types, `projects-data.spec.ts` and (phase 3) the API and Flyway migration together.
 - Every image has alt text in both locales and its intrinsic `width`/`height`. Project covers are 16:10 (D-038).

@@ -1,0 +1,40 @@
+[
+  {
+    "id": "software-projects",
+    "kind": "projects",
+    "title": { "en": "Software development", "es": "Desarrollo de software" },
+    "subtitle": {
+      "en": "Personal and collaborative projects",
+      "es": "Proyectos propios y colaborativos"
+    },
+    "description": {
+      "en": "I build applications aimed at concrete needs, both on my own and in teams. These projects let me apply Full Stack development, system design and service integration.",
+      "es": "Desarrollo aplicaciones orientadas a necesidades concretas, tanto de forma independiente como en equipo. Estos proyectos me permiten aplicar conocimientos de desarrollo Full Stack, diseño de sistemas e integración de servicios."
+    }
+  },
+  {
+    "id": "utn-programming",
+    "kind": "education",
+    "title": {
+      "en": "University Technical Degree in Programming",
+      "es": "Tecnicatura Universitaria en Programación"
+    },
+    "subtitle": {
+      "en": "Universidad Tecnológica Nacional",
+      "es": "Universidad Tecnológica Nacional"
+    },
+    "description": {
+      "en": "Training in programming, databases, architecture and software development. I finished the coursework in November 2026 and I am now completing the final stages of the degree.",
+      "es": "Formación en programación, bases de datos, arquitectura y desarrollo de software. Finalicé el cursado en noviembre de 2026 y actualmente estoy completando las instancias finales de la carrera."
+    }
+  },
+  {
+    "id": "technical-support",
+    "kind": "work",
+    "title": { "en": "Technical support", "es": "Soporte técnico" },
+    "description": {
+      "en": "Experience diagnosing and solving technical incidents, communicating with users and working toward performance indicators. This role helped me develop analysis and problem-solving skills and an understanding of users' needs.",
+      "es": "Experiencia en diagnóstico y resolución de incidencias técnicas, comunicación con usuarios y trabajo orientado a indicadores de desempeño. Este rol me permitió desarrollar habilidades de análisis, resolución de problemas y comprensión de las necesidades de los usuarios."
+    }
+  }
+]
