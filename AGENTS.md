@@ -162,7 +162,7 @@ Any work that takes more than one step or one PR follows the skill in [`.agents/
 
 ### Data (D-003, D-011)
 
-- Components never read data sources directly: always through `ProjectsRepository`, the `PROFILE` token for the owner's profile (D-044) the `STACK` token for their technical skills (D-047) or the `BACKGROUND` token for their timeline (D-048).
+- Components never read data sources directly: always through `ProjectsRepository`, the `PROFILE` token for the owner's profile (D-044), the `STACK` token for their technical skills (D-047) or the `BACKGROUND` token for their timeline (D-048).
 - Profile elements (availability, CV, contact links) render only when `profile.json` has them; never add placeholder data (D-044).
 - The static JSON must keep exactly the shape the future API will return. Changes to the `Project` model update the JSON, the types, `projects-data.spec.ts` and (phase 3) the API and Flyway migration together.
 - Every image has alt text in both locales and its intrinsic `width`/`height`. Project covers are 16:10 (D-038).
