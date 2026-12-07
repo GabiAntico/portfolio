@@ -409,9 +409,9 @@ The owner initially objected to locale-in-URL because of page reloads. The reloa
 
 - **Status:** Accepted · 2026-12-06
 - **Section** (`features/home/contact-section.ts`, `#contact`), following the content spec (section 4.7): a wide closing block with the message on the left and the actions on the right from `lg`, stacked full width below it.
-- **Actions from `profile.json`** (D-044), in this order: "write to me" (`mailto:`), "connect on LinkedIn", GitHub and "download CV" (the CV in the active locale, as in the hero). Each renders only when the profile has it. The first one present is the primary action (accent fill), so with an email it is "write to me", as the spec asks. While the profile has none, the section is the message alone. No form and no "copy email" action, which the spec leaves optional.
-- **Navbar call to action:** "Contact" links to `/:lang/#contact` and is visible at every width, next to the language and theme controls, so it is "always easy to find" on mobile without opening the menu. It is the contact section's navbar entry: `NAV_ITEMS` stays the spec's list of links, and the call to action is not marked as the active section.
-- **Hero fallback:** without a CV, the hero's secondary call to action is "Contact me", to `#contact`, as the spec allows (section 4.1). With a CV it is "download CV" again.
+- **Actions from `profile.json`** (D-044), in this order: "write to me" (`mailto:`), "connect on LinkedIn", GitHub and "download CV" (the CV in the active locale, as in the hero). Each renders only when the profile has it. The first one present is the primary action (accent fill), so with an email it is "write to me", as the spec asks. While the profile has none, the section is the message alone, and no call to action leads to it (below). No form and no "copy email" action, which the spec leaves optional.
+- **Navbar call to action:** "Contact" links to `/:lang/#contact` and is visible at every width, as long as the profile has a way to reach the owner (`hasContact()` in `core/profile/profile.ts`: email, LinkedIn, GitHub or a CV), next to the language and theme controls, so it is "always easy to find" on mobile without opening the menu. It is the contact section's navbar entry: `NAV_ITEMS` stays the spec's list of links, and the call to action is not marked as the active section.
+- **Hero fallback:** without a CV but with a contact link, the hero's secondary call to action is "Contact me", to `#contact`, as the spec allows (section 4.1). With a CV it is "download CV" again.
 
 ### D-016 — Testing and quality
 

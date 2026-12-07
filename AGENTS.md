@@ -176,7 +176,7 @@ Any work that takes more than one step or one PR follows the skill in [`.agents/
 - The theme lives in `core/theme/`. The inline theme script in `src/index.html` duplicates `resolveTheme()` on purpose: change both together. Only the theme toggle saves the preference (`localStorage['preferred-theme']`).
 - Design reference: `docs/design/visual-identity.md` (colors, tokens, themes) and `docs/design/content-and-navigation.md` (site structure, sections, layout and proposed copy, with `wireframe.png`). The latter is adapted to these conventions by D-043 and its opening note: routes stay under `/:lang/`, anchors and URL segments in English, every text in the translation files.
 - Typography: Manrope (self-hosted, `font-sans`). Page width and side padding: the `page-container` utility, never ad-hoc `max-w-*` + `px-*` (D-037).
-- A new page or landing-page section adds its entry to `NAV_ITEMS` (`core/layout/nav-items.ts`) in the same PR, with a translated label (a section uses `fragment`, D-043); never link to something that does not exist yet. The contact section's entry is the navbar's call to action (D-049).
+- A new page or landing-page section adds its entry to `NAV_ITEMS` (`core/layout/nav-items.ts`) in the same PR, with a translated label (a section uses `fragment`, D-043), except the contact section, which the navbar reaches through its call to action (D-049). Never link to something that does not exist yet.
 - Avoid component stylesheets unless Tailwind cannot express it. Use `NgOptimizedImage` for images.
 
 ### Accessibility and quality (D-016)
