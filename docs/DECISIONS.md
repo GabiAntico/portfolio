@@ -63,6 +63,7 @@ It is the source for writing `AGENTS.md` and defining the development workflow.
 | D-045 | Landing projects section replaces the projects page; the navbar marks the section in view                                                           | Accepted           | 2026-12-06 |
 | D-046 | "How I work" section: five-stage flow as tabs from `lg`, a full list below it; principles and AI note                                               | Accepted           | 2026-12-06 |
 | D-047 | Stack section from `stack.json`; technologies used by published projects link to them                                                               | Accepted           | 2026-12-06 |
+| D-048 | Background timeline from `background.json`; typographic "about me" section until real photos exist                                                  | Accepted           | 2026-12-06 |
 
 ---
 
@@ -387,6 +388,21 @@ The owner initially objected to locale-in-URL because of page reloads. The reloa
 - **Main stack:** `highlighted` (Java, Spring Boot, Angular, TypeScript) is shown as a line under the intro, and those tags have an accent border.
 - **Links to projects:** a technology that appears in the `stack` of a published project (case-insensitive) is a toggle button (`aria-pressed`). It lists those projects below the grid, in a polite live region, linked to their case studies. The other technologies are plain text, so nothing links to an empty list. `projectsByTechnology()` derives the associations from the projects, which stay the only source.
 - **Not done:** the spec's discreet icon per group. Icons are left for the visual pass, once the content is final.
+
+### D-048 — Background and "about me" sections
+
+- **Status:** Accepted · 2026-12-06
+- **Background** (`features/home/background-section.ts`, `#background`), following the content spec (section 4.5): a vertical timeline, newest first.
+  - Data in `src/data/background.json`, read through the `BACKGROUND` token, so entries can change without touching components and can come from the API later.
+  - Each entry has a `kind` (`education`, `work` or `projects`), shown as a label, so projects are never presented as jobs. The `projects` entry links to `#projects` ("View projects").
+  - Optional `subtitle` (institution or company) and `startDate`/`endDate` (ISO dates, shown as years like a project's, D-038). The spec asks to confirm them with the owner, so the entries start without dates and without the company. While no entry has dates, the date column is left out.
+  - `background-data.spec.ts` checks unique ids, known kinds, texts in every locale, valid dates and the newest-first order.
+  - The entries use the spec's copy, in the spec's order. The owner orders them by real dates once they add them.
+- **About me** (`features/home/about-section.ts`, `#about`), following section 4.6: the heading beside three paragraphs (5 and 7 of 12 columns from `lg`), and the four values in a row below.
+  - The spec asks for a clean typographic composition while there are no real photos. Real photos (a portrait and one of calisthenics) are added when the owner provides them, with their own model in `profile.json` at that time. Nothing is reserved for them now.
+  - The texts live in the translation files: the spec's Spanish copy and an English translation for the owner to review.
+  - The evidence the spec mentions (podiums, finished coursework) waits for the owner's confirmation; the coursework already appears in the background.
+- **Navbar:** "Background" and "About me" entries, as the spec's navbar shows. At the bottom of the page the "about me" section cannot reach the header, but it crosses the middle of the viewport, so it is still marked.
 
 ### D-016 — Testing and quality
 
