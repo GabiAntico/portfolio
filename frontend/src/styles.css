@@ -52,6 +52,11 @@
 }
 
 @layer base {
+  /* Anchor jumps the browser makes itself (before the app starts) stop below the sticky header (D-045). */
+  section[id] {
+    scroll-margin-top: --spacing(16);
+  }
+
   :root {
     color-scheme: dark;
   }

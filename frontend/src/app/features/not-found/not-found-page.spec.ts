@@ -35,7 +35,7 @@ describe('NotFoundPage', () => {
     expect(page.querySelector('h1')!.textContent!.trim()).toBe('Página no encontrada');
     expect(links).toEqual([
       ['Ir al inicio', '/es'],
-      ['Ver proyectos', '/es/projects'],
+      ['Ver proyectos', '/es#projects'],
     ]);
   });
 });

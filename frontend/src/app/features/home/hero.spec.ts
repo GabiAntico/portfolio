@@ -52,7 +52,7 @@ describe('Hero', () => {
     expect(hero.textContent).toContain('Hola, soy Gabriel Antico');
     expect(hero.textContent).toContain('Desarrollador Full Stack');
     expect(hero.textContent).toContain('Córdoba, Argentina');
-    expect(links(hero)).toEqual([['Explorar proyectos', '/es/projects']]);
+    expect(links(hero)).toEqual([['Explorar proyectos', '/es#projects']]);
   });
 
   it('hides availability, the CV and the contact links while the profile has none', async () => {
@@ -75,7 +75,7 @@ describe('Hero', () => {
 
     expect(hero.textContent).toContain('Disponible');
     expect(links(hero)).toEqual([
-      ['Explorar proyectos', '/es/projects'],
+      ['Explorar proyectos', '/es#projects'],
       ['Descargar CV', '/cv/es.pdf'],
       ['GitHub', 'https://github.com/example'],
       ['LinkedIn', 'https://www.linkedin.com/in/example'],

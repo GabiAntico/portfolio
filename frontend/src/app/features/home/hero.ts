@@ -47,7 +47,8 @@ const FLOW_STEPS = ['problem', 'design', 'build', 'solution'] as const;
 
         <div class="mt-10 flex flex-wrap gap-4">
           <a
-            [routerLink]="['/', locale(), 'projects']"
+            [routerLink]="['/', locale()]"
+            fragment="projects"
             class="inline-flex items-center rounded-lg bg-accent px-5 py-3 font-semibold text-on-accent transition-colors hover:bg-accent-hover"
           >
             {{ 'home.hero.cta' | transloco }}

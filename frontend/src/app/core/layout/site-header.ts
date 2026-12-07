@@ -1,4 +1,6 @@
+import { ViewportScroller } from '@angular/common';
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -8,29 +10,17 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import {
-  IsActiveMatchOptions,
-  NavigationEnd,
-  Router,
-  RouterLink,
-  RouterLinkActive,
-} from '@angular/router';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { filter } from 'rxjs';
+import { filter, map } from 'rxjs';
 import { SITE_CONFIG } from '../config/site-config';
 import { LocaleService } from '../i18n/locale.service';
+import { isLocale } from '../i18n/locales';
+import { ActiveSection } from './active-section';
 import { LanguageSwitcher } from './language-switcher';
-import { NAV_ITEMS, NavItem } from './nav-items';
+import { isNavItemActive, NAV_ITEMS, NavItem } from './nav-items';
 import { ThemeToggle } from './theme-toggle';
-
-const EXACT: IsActiveMatchOptions = {
-  paths: 'exact',
-  queryParams: 'ignored',
-  fragment: 'ignored',
-  matrixParams: 'ignored',
-};
-const SUBSET: IsActiveMatchOptions = { ...EXACT, paths: 'subset' };
 
 /**
  * Sticky site header: mark, primary navigation, language and theme (D-043). From `lg` the
@@ -39,11 +29,13 @@ const SUBSET: IsActiveMatchOptions = { ...EXACT, paths: 'subset' };
  */
 @Component({
   selector: 'app-site-header',
-  imports: [RouterLink, RouterLinkActive, TranslocoPipe, LanguageSwitcher, ThemeToggle],
+  imports: [RouterLink, TranslocoPipe, LanguageSwitcher, ThemeToggle],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '(document:keydown.escape)': 'closeMenu(true)' },
+  // The host sticks, not the <header>: a sticky element only moves inside its parent, and the
+  // host is exactly as tall as the header.
+  host: { class: 'sticky top-0 z-40', '(document:keydown.escape)': 'closeMenu(true)' },
   template: `
-    <header class="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur-sm">
+    <header #header class="border-b border-border bg-background/90 backdrop-blur-sm">
       <div class="page-container relative flex h-16 items-center gap-8">
         <a
           [routerLink]="['/', localeService.locale()]"
@@ -68,10 +60,9 @@ const SUBSET: IsActiveMatchOptions = { ...EXACT, paths: 'subset' };
                   <a
                     [routerLink]="link.commands"
                     [fragment]="link.item.fragment"
-                    routerLinkActive
-                    [routerLinkActiveOptions]="link.item.path === '' ? exact : subset"
-                    ariaCurrentWhenActive="page"
-                    class="block rounded-lg py-3 text-fg-muted decoration-accent decoration-2 underline-offset-8 hover:text-fg aria-[current=page]:text-fg aria-[current=page]:underline lg:py-0"
+                    [attr.aria-current]="link.current"
+                    [attr.data-active]="link.current ? '' : null"
+                    class="block rounded-lg py-3 text-fg-muted decoration-accent decoration-2 underline-offset-8 hover:text-fg data-active:text-fg data-active:underline lg:py-0"
                     (click)="closeMenu()"
                   >
                     {{ link.item.labelKey | transloco }}
@@ -121,21 +112,37 @@ export class SiteHeader {
   protected readonly localeService = inject(LocaleService);
   protected readonly site = inject(SITE_CONFIG);
   protected readonly navItems = inject(NAV_ITEMS);
-  protected readonly exact = EXACT;
-  protected readonly subset = SUBSET;
+  private readonly router = inject(Router);
+  private readonly activeSection = inject(ActiveSection);
+  /** The current page inside the locale, without slashes: `''`, `projects/aula`. */
+  private readonly path = toSignal(
+    this.router.events.pipe(
+      filter((event) => event instanceof NavigationEnd),
+      map((event) => pageOf(event.urlAfterRedirects)),
+    ),
+    { initialValue: pageOf(this.router.url) },
+  );
   protected readonly links = computed(() => {
     const locale = this.localeService.locale();
+    const path = this.path();
+    const section = this.activeSection.id();
     return this.navItems.map((item: NavItem) => ({
       item,
       commands: item.path ? ['/', locale, item.path] : ['/', locale],
+      // A page is the `page`; a landing-page section is a place within it.
+      current: isNavItemActive(item, path, section) ? (item.fragment ? 'true' : 'page') : null,
     }));
   });
   protected readonly menuOpen = signal(false);
   private readonly menuButton = viewChild<ElementRef<HTMLButtonElement>>('menuButton');
+  private readonly header = viewChild.required<ElementRef<HTMLElement>>('header');
 
   constructor() {
-    inject(Router)
-      .events.pipe(
+    // `#section` links scroll the section below the sticky header, not under it.
+    const scroller = inject(ViewportScroller);
+    afterNextRender(() => scroller.setOffset(() => [0, this.header().nativeElement.offsetHeight]));
+    this.router.events
+      .pipe(
         filter((event) => event instanceof NavigationEnd),
         takeUntilDestroyed(inject(DestroyRef)),
       )
@@ -152,4 +159,9 @@ export class SiteHeader {
       this.menuButton()?.nativeElement.focus();
     }
   }
+}
+
+function pageOf(url: string): string {
+  const segments = url.split(/[?#]/)[0].split('/').filter(Boolean);
+  return (isLocale(segments[0]) ? segments.slice(1) : segments).join('/');
 }

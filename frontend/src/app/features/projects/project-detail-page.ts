@@ -18,7 +18,8 @@ import { ProjectYears } from './project-years';
   template: `
     <article class="page-container py-16 sm:py-24">
       <a
-        [routerLink]="['/', locale(), 'projects']"
+        [routerLink]="['/', locale()]"
+        fragment="projects"
         class="inline-flex items-center gap-2 rounded-lg text-sm font-medium text-fg-muted hover:text-fg"
       >
         <svg
