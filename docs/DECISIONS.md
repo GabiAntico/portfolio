@@ -66,6 +66,7 @@ It is the source for writing `AGENTS.md` and defining the development workflow.
 | D-048 | Background timeline from `background.json`; typographic "about me" section until real photos exist                                                  | Accepted           | 2026-12-06 |
 | D-049 | Contact section with the profile's actions; "Contact" call to action in the navbar; hero falls back to it without a CV                              | Accepted           | 2026-12-06 |
 | D-050 | Case-study template: category and stage, key facts, numbered Markdown sections, previous and next project                                           | Accepted           | 2026-12-06 |
+| D-051 | Phase 1 Lighthouse audit; scripts load from root paths (`deployUrl: "/"`) so Cloudflare's preload hints resolve                                     | Accepted           | 2026-12-06 |
 
 ---
 
@@ -432,6 +433,24 @@ The owner initially objected to locale-in-URL because of page reloads. The reloa
 - **Previous and next:** `adjacentProjectsResolver` finds the neighbors in display order (`order`, published only) with `adjacentProjects()`, so the links are in the prerendered HTML. The first project has no "previous" link and the last one no "next" link; with a single project the navigation is left out.
 - **Not done:** the spec's optional table of contents (a sticky one on desktop, a collapsible one on mobile) waits until a real case study is long enough to need it, and so do the per-project variations (diagrams, demos).
 - **Checked** with headless Chrome and three sample projects that were not committed, at 390 px and 1280 px: six numbered sections with an `h3` from Markdown, the facts in four columns from `lg`, and the previous and next links, with no horizontal overflow.
+
+### D-051 — Lighthouse audit (phase 1)
+
+- **Status:** Accepted · 2026-12-06
+- **Audit:** Lighthouse 12 on the Cloudflare preview, in its mobile and desktop presets, for `/es/`, `/en/` and `/es/404`. There are no published projects yet, so no case study could be audited; audit one when the first project is published.
+- **Problem found:** console errors (Best Practices 96). Cloudflare Pages turns the HTML's `<link rel="modulepreload">` tags into a `Link` response header (Early Hints). The browser resolves a header's relative URLs against the page URL and ignores `<base href>`, so `chunk-….js` became `/es/chunk-….js`: two 404s and two wasted requests per page.
+- **Fix:** `deployUrl: "/"` in `angular.json`. Scripts, styles and preload links now use root paths (`/main-….js`, `/chunk-….js`), which resolve the same way from every page. Do not remove it while the site is served from the domain root. Checked in Chrome: every chunk loads with a 200, and lazy routes and the language switch work.
+- **Results after the fix**, on the preview:
+
+  | Page      | Performance | Accessibility | Best Practices | SEO    |
+  | --------- | ----------- | ------------- | -------------- | ------ |
+  | `/es/`    | 99–100      | 100           | 100            | 66 (*) |
+  | `/en/`    | 100         | 100           | 100            | 66 (*) |
+  | `/es/404` | 100         | 100           | 100            | 63 (*) |
+
+  (*) Cloudflare sends `x-robots-tag: noindex` on every preview deployment, and Lighthouse's "page is blocked from indexing" audit fails because of it. Production does not send it. Run against the local build, which does not send the header, SEO is 100 for `/es/` and `/en/`. The 404 page is `noindex` on purpose (D-041).
+
+- **Target met** (Lighthouse ≥ 95 in every category, D-016) for the pages that exist. Lighthouse CI in the PR workflow stays a phase 2 item (D-016).
 
 ### D-016 — Testing and quality
 

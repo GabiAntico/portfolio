@@ -193,4 +193,5 @@ Any work that takes more than one step or one PR follows the skill in [`.agents/
 
 - Cloudflare Pages builds from Git: `main` → production (`gabrielantico.pages.dev`), other branches → preview URLs.
 - Build command `pnpm build`, output directory `frontend/dist/frontend/browser`.
+- Keep `deployUrl: "/"` in `angular.json`: Cloudflare turns preload links into headers that ignore `<base href>`, so assets need root paths (D-051).
 - GitHub Actions only runs PR checks (`ci.yml`), the AI review (`ai-review.yml`) and releases (`release.yml`); it does not deploy.
