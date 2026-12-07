@@ -115,6 +115,44 @@
         }
       }
     },
+    "background": {
+      "eyebrow": "05 / Trayectoria",
+      "title": "Mi recorrido profesional.",
+      "intro": "Mi formación combina el aprendizaje universitario, la construcción de proyectos de software y la experiencia de resolver problemas en contacto directo con usuarios.",
+      "kinds": {
+        "education": "Formación",
+        "work": "Experiencia laboral",
+        "projects": "Proyectos"
+      },
+      "viewProjects": "Ver proyectos"
+    },
+    "about": {
+      "eyebrow": "06 / Sobre mí",
+      "title": "Más allá del código.",
+      "paragraphs": {
+        "origin": "Soy Gabriel Antico, de Córdoba, Argentina. Disfruto entender cómo funcionan las cosas, enfrentar problemas complejos y encontrar formas de mejorar lo que ya existe.",
+        "balance": "Durante los últimos años combiné mi formación universitaria, el trabajo, los proyectos de software y la calistenia competitiva. El deporte me enseñó que progresar requiere constancia, disciplina y la capacidad de seguir mejorando incluso cuando los resultados no son inmediatos.",
+        "mindset": "Aplico esa misma mentalidad al desarrollo: me gusta asumir desafíos, aprender de los errores y comprometerme con lo que construyo. Busco formar parte de un equipo donde pueda aportar, aprender de otros profesionales y crecer como desarrollador."
+      },
+      "values": {
+        "discipline": {
+          "title": "Disciplina",
+          "text": "Sostener el compromiso más allá de la motivación."
+        },
+        "curiosity": {
+          "title": "Curiosidad",
+          "text": "Buscar comprender cómo y por qué funcionan las cosas."
+        },
+        "responsibility": {
+          "title": "Responsabilidad",
+          "text": "Hacerme cargo de mis decisiones y compromisos."
+        },
+        "consistency": {
+          "title": "Constancia",
+          "text": "Priorizar el progreso sostenido sobre los resultados inmediatos."
+        }
+      }
+    },
     "meta": {
       "title": "Gabriel Antico — Desarrollador de software",
       "description": "Portfolio de Gabriel Antico, desarrollador de software: proyectos que resuelven problemas reales, construidos con Angular y Java."
@@ -133,7 +171,9 @@
       "label": "Principal",
       "home": "Inicio",
       "projects": "Proyectos",
-      "stack": "Stack"
+      "stack": "Stack",
+      "background": "Trayectoria",
+      "about": "Sobre mí"
     },
     "footer": {
       "role": "Desarrollador Full Stack",

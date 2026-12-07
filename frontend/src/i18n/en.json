@@ -115,6 +115,44 @@
         }
       }
     },
+    "background": {
+      "eyebrow": "05 / Background",
+      "title": "My professional path.",
+      "intro": "My background combines university studies, building software projects and the experience of solving problems in direct contact with users.",
+      "kinds": {
+        "education": "Education",
+        "work": "Work experience",
+        "projects": "Projects"
+      },
+      "viewProjects": "View projects"
+    },
+    "about": {
+      "eyebrow": "06 / About me",
+      "title": "Beyond the code.",
+      "paragraphs": {
+        "origin": "I'm Gabriel Antico, from Córdoba, Argentina. I enjoy understanding how things work, taking on complex problems and finding ways to improve what already exists.",
+        "balance": "Over the last few years I have combined university studies, work, software projects and competitive calisthenics. The sport taught me that progress takes consistency, discipline and the ability to keep improving even when results are not immediate.",
+        "mindset": "I bring that same mindset to development: I like to take on challenges, learn from mistakes and commit to what I build. I want to join a team where I can contribute, learn from other professionals and grow as a developer."
+      },
+      "values": {
+        "discipline": {
+          "title": "Discipline",
+          "text": "Keeping the commitment beyond motivation."
+        },
+        "curiosity": {
+          "title": "Curiosity",
+          "text": "Seeking to understand how and why things work."
+        },
+        "responsibility": {
+          "title": "Responsibility",
+          "text": "Owning my decisions and commitments."
+        },
+        "consistency": {
+          "title": "Consistency",
+          "text": "Putting steady progress ahead of quick results."
+        }
+      }
+    },
     "meta": {
       "title": "Gabriel Antico — Software Developer",
       "description": "Portfolio of Gabriel Antico, software developer: projects that solve real problems, built with Angular and Java."
@@ -133,7 +171,9 @@
       "label": "Main",
       "home": "Home",
       "projects": "Projects",
-      "stack": "Stack"
+      "stack": "Stack",
+      "background": "Background",
+      "about": "About me"
     },
     "footer": {
       "role": "Full Stack Developer",
