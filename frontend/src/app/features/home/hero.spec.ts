@@ -53,17 +53,28 @@ describe('Hero', () => {
     expect(hero.textContent).toContain('Hola, soy Gabriel Antico');
     expect(hero.textContent).toContain('Desarrollador Full Stack');
     expect(hero.textContent).toContain('Córdoba, Argentina');
-    expect(links(hero)).toEqual([
-      ['Explorar proyectos', '/es#projects'],
-      ['Contactarme', '/es#contact'],
-    ]);
+    expect(links(hero)).toEqual([['Explorar proyectos', '/es#projects']]);
   });
 
-  it('hides availability, the CV and the contact links while the profile has none, offering contact instead of the CV', async () => {
+  it('hides availability, the CV and the contact links while the profile has none', async () => {
     const hero = await render(empty);
 
     expect(hero.textContent).not.toContain('Disponible');
     expect(hero.querySelector('a[download]')).toBeNull();
+  });
+
+  it('offers the contact section instead of the CV while there is a contact link but no CV', async () => {
+    const hero = await render({
+      availableForWork: false,
+      cv: {},
+      links: { linkedin: 'https://www.linkedin.com/in/example' },
+    });
+
+    expect(links(hero)).toEqual([
+      ['Explorar proyectos', '/es#projects'],
+      ['Contactarme', '/es#contact'],
+      ['LinkedIn', 'https://www.linkedin.com/in/example'],
+    ]);
   });
 
   it('shows availability, the CV in the locale and every contact link the profile has', async () => {

@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { provideTransloco, TranslocoService } from '@jsverse/transloco';
+import { Profile, PROFILE } from '../profile/profile';
 import { ActiveSection } from './active-section';
 import { NAV_ITEMS, NavItem } from './nav-items';
 import { SiteHeader } from './site-header';
@@ -22,6 +23,7 @@ describe('SiteHeader', () => {
     lang: 'en' | 'es',
     navItems: readonly NavItem[] = ITEMS,
     section?: string,
+    profile: Profile = { availableForWork: false, cv: {}, links: {} },
   ) {
     TestBed.configureTestingModule({
       providers: [
@@ -33,6 +35,7 @@ describe('SiteHeader', () => {
         provideTransloco({ config: { availableLangs: ['en', 'es'], defaultLang: 'en' } }),
         { provide: NAV_ITEMS, useValue: navItems },
         { provide: ActiveSection, useValue: { id: signal(section) } },
+        { provide: PROFILE, useValue: profile },
       ],
     });
     TestBed.inject(TranslocoService).setActiveLang(lang);
@@ -56,11 +59,21 @@ describe('SiteHeader', () => {
     expect(brand.querySelector('.sr-only')!.textContent).toBe('Gabriel Antico');
   });
 
-  it('always shows the contact call to action, linked to the section in the active locale', async () => {
-    const { header } = await renderAt('/en', 'en', []);
+  it('shows the contact call to action, linked to the section in the active locale', async () => {
+    const { header } = await renderAt('/en', 'en', [], undefined, {
+      availableForWork: false,
+      cv: {},
+      links: { email: 'me@example.com' },
+    });
 
     const contact = header.querySelector<HTMLAnchorElement>('a[href="/en#contact"]');
     expect(contact!.textContent!.trim()).toBe('shell.contact');
+  });
+
+  it('hides the contact call to action while the profile has no way to reach the owner', async () => {
+    const { header } = await renderAt('/en', 'en', []);
+
+    expect(header.querySelector('a[href="/en#contact"]')).toBeNull();
   });
 
   it('hides the navigation and the menu button while there are no entries', async () => {

@@ -27,6 +27,15 @@ export const PROFILE = new InjectionToken<Profile>('PROFILE', {
   factory: () => profileData as Profile,
 });
 
+/**
+ * Whether the profile offers any way to reach the owner: email, LinkedIn, GitHub or a CV. Calls to
+ * action that lead to the contact section show only then (D-049).
+ */
+export function hasContact(profile: Profile): boolean {
+  const { email, linkedin, github } = profile.links;
+  return [email, linkedin, github, ...Object.values(profile.cv)].some(Boolean);
+}
+
 /** The CV in `locale`, or in another locale when that one is missing. */
 export function cvFor(profile: Profile, locale: Locale): string | undefined {
   return profile.cv[locale] ?? Object.values(profile.cv).find(Boolean);
