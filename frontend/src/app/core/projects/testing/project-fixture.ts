@@ -8,8 +8,16 @@ export function projectFixture(overrides: Partial<Project> = {}): Project {
     slug,
     title: { en: `Title of ${slug}`, es: `Título de ${slug}` },
     summary: { en: 'Summary', es: 'Resumen' },
-    description: { en: 'Description', es: 'Descripción' },
+    category: { en: 'Web app', es: 'Aplicación web' },
+    stage: 'in-use',
     role: { en: 'Role', es: 'Rol' },
+    sections: {
+      context: { en: 'Context', es: 'Contexto' },
+      solution: { en: 'Solution', es: 'Solución' },
+      contribution: { en: 'Contribution', es: 'Aporte' },
+      challenges: { en: 'Challenges', es: 'Desafíos' },
+      results: { en: 'Results', es: 'Resultados' },
+    },
     stack: ['Angular'],
     coverImage: {
       src: `/projects/${slug}/cover.webp`,

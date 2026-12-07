@@ -5,6 +5,7 @@ import { SITE_CONFIG } from '../../core/config/site-config';
 import { Project } from '../../core/projects/project';
 import { projectFixture } from '../../core/projects/testing/project-fixture';
 import { SeoService } from '../../core/seo/seo.service';
+import { AdjacentProjects } from './project.resolver';
 import { ProjectDetailPage } from './project-detail-page';
 
 describe('ProjectDetailPage', () => {
@@ -29,12 +30,26 @@ describe('ProjectDetailPage', () => {
         projects: {
           stack: 'Technologies',
           present: 'present',
+          stage: { 'in-use': 'In use' },
           detail: {
             back: 'All projects',
             role: 'My role',
+            team: 'Team',
+            period: 'Period',
             links: 'Links',
             link: { repository: 'Source code', website: 'Website' },
+            sections: {
+              context: 'Context and problem',
+              solution: 'Solution and features',
+              contribution: 'My contribution',
+              architecture: 'Architecture and technical decisions',
+              challenges: 'Challenges',
+              results: 'Results and lessons',
+            },
             gallery: 'Screenshots',
+            adjacent: 'More projects',
+            previous: 'Previous project',
+            next: 'Next project',
           },
         },
       },
@@ -43,9 +58,10 @@ describe('ProjectDetailPage', () => {
     transloco.setActiveLang('en');
   });
 
-  async function render(project: Project) {
+  async function render(project: Project, adjacent: AdjacentProjects = {}) {
     const fixture = TestBed.createComponent(ProjectDetailPage);
     fixture.componentRef.setInput('project', project);
+    fixture.componentRef.setInput('adjacent', adjacent);
     await fixture.whenStable();
     return fixture.nativeElement as HTMLElement;
   }
@@ -57,16 +73,20 @@ describe('ProjectDetailPage', () => {
     height: 1000,
   });
 
-  it('shows the title, years, summary, role and technologies', async () => {
+  it('shows the category and stage, title, years, summary, role and technologies', async () => {
     const page = await render(
       projectFixture({ slug: 'aula', stack: ['Angular', 'Java'], endDate: '2025-06-30' }),
     );
 
     expect(page.querySelector('h1')!.textContent!.trim()).toBe('Title of aula');
+    expect(page.querySelector('header p')!.textContent!.replace(/\s+/g, ' ').trim()).toBe(
+      'Web app · In use',
+    );
     expect(page.textContent).toContain('2024 – 2025');
     expect(page.textContent).toContain('Summary');
     expect(page.textContent).toContain('My role');
-    expect([...page.querySelectorAll('aside li')].map((li) => li.textContent!.trim())).toEqual([
+    expect(page.textContent).not.toContain('Team');
+    expect([...page.querySelectorAll('dl li')].map((li) => li.textContent!.trim())).toEqual([
       'Angular',
       'Java',
     ]);
@@ -78,16 +98,68 @@ describe('ProjectDetailPage', () => {
     expect(page.querySelector('a')!.getAttribute('href')).toBe('/en#projects');
   });
 
-  it('renders the description from Markdown', async () => {
+  it('shows the team when the project has one', async () => {
+    const page = await render(
+      projectFixture({ team: { en: 'Team of four', es: 'Equipo de cuatro' } }),
+    );
+
+    expect(page.querySelector('dl')!.textContent).toContain('Team of four');
+  });
+
+  it('numbers the sections the project has and renders them from Markdown', async () => {
+    const fixture = projectFixture();
     const page = await render(
       projectFixture({
-        description: { en: '## Problem\n\nSlow **reports**.', es: '## Problema\n\nReportes.' },
+        sections: {
+          ...fixture.sections,
+          context: { en: '### Users\n\nSlow **reports**.', es: '### Usuarios\n\nReportes.' },
+        },
       }),
     );
-    const description = page.querySelector('.markdown')!;
+    const titles = [...page.querySelectorAll('section h2')].map((h2) =>
+      h2.textContent!.replace(/\s+/g, ' ').trim(),
+    );
 
-    expect(description.querySelector('h2')!.textContent).toBe('Problem');
-    expect(description.querySelector('strong')!.textContent).toBe('reports');
+    expect(titles).toEqual([
+      '01. Context and problem',
+      '02. Solution and features',
+      '03. My contribution',
+      '04. Challenges',
+      '05. Results and lessons',
+    ]);
+    const context = page.querySelector('section .markdown')!;
+    expect(context.querySelector('h3')!.textContent).toBe('Users');
+    expect(context.querySelector('strong')!.textContent).toBe('reports');
+  });
+
+  it('includes the architecture section when the project explains it', async () => {
+    const fixture = projectFixture();
+    const page = await render(
+      projectFixture({
+        sections: { ...fixture.sections, architecture: { en: 'Layers', es: 'Capas' } },
+      }),
+    );
+
+    expect(page.querySelectorAll('section h2')[3].textContent).toContain(
+      '04. Architecture and technical decisions',
+    );
+  });
+
+  it('links to the previous and next projects, and leaves the navigation out without them', async () => {
+    const page = await render(projectFixture(), {
+      previous: projectFixture({ slug: 'aula' }),
+      next: projectFixture({ slug: 'lab' }),
+    });
+    const links = [...page.querySelectorAll('nav a')].map((a) => [
+      a.textContent!.replace(/\s+/g, ' ').trim(),
+      a.getAttribute('href'),
+    ]);
+
+    expect(links).toEqual([
+      ['← Previous project Title of aula', '/en/projects/aula'],
+      ['Next project → Title of lab', '/en/projects/lab'],
+    ]);
+    expect((await render(projectFixture())).querySelector('nav')).toBeNull();
   });
 
   it('labels links by type unless they have their own label', async () => {
@@ -103,7 +175,7 @@ describe('ProjectDetailPage', () => {
         ],
       }),
     );
-    const links = [...page.querySelectorAll('header li a')].map((a) => [
+    const links = [...page.querySelectorAll('ul[aria-label="Links"] a')].map((a) => [
       a.textContent!.trim(),
       a.getAttribute('href'),
     ]);
@@ -127,7 +199,7 @@ describe('ProjectDetailPage', () => {
   it('omits the links and gallery when the project has none', async () => {
     const page = await render(projectFixture({ links: [], gallery: [] }));
 
-    expect(page.querySelector('header ul')).toBeNull();
+    expect(page.querySelector('ul[aria-label="Links"]')).toBeNull();
     expect(page.textContent).not.toContain('Screenshots');
   });
 

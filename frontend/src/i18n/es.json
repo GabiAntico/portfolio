@@ -200,15 +200,34 @@
   "projects": {
     "stack": "Tecnologías",
     "present": "actualidad",
+    "stage": {
+      "in-use": "En uso",
+      "academic": "Académico",
+      "prototype": "Prototipo",
+      "in-development": "En desarrollo"
+    },
     "detail": {
       "back": "Volver a proyectos",
-      "role": "Mi rol",
+      "role": "Rol",
+      "team": "Equipo",
+      "period": "Período",
       "links": "Enlaces",
       "link": {
         "repository": "Código fuente",
         "website": "Sitio web"
       },
-      "gallery": "Capturas"
+      "sections": {
+        "context": "Contexto y problema",
+        "solution": "Solución y funcionalidades",
+        "contribution": "Mi aporte individual",
+        "architecture": "Arquitectura y decisiones técnicas",
+        "challenges": "Desafíos y cómo los resolví",
+        "results": "Resultados, aprendizajes y mejoras futuras"
+      },
+      "gallery": "Capturas",
+      "adjacent": "Más proyectos",
+      "previous": "Proyecto anterior",
+      "next": "Proyecto siguiente"
     }
   },
   "notFound": {

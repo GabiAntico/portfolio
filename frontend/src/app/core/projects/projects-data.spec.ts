@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { LOCALES } from '../i18n/locales';
 import { LocalizedText } from '../i18n/localized-text';
 import { renderMarkdown } from '../markdown/render-markdown';
-import { Project, ProjectImage } from './project';
+import { CASE_STUDY_SECTIONS, Project, ProjectImage } from './project';
 import { PROJECTS_SOURCE } from './static-projects-repository';
 
 /**
@@ -41,8 +41,11 @@ describe('projects.json', () => {
 
   it('fills every text in every locale', () => {
     for (const project of projects) {
-      for (const field of ['title', 'summary', 'description', 'role'] as const) {
+      for (const field of ['title', 'summary', 'category', 'role'] as const) {
         expect(isLocalized(project[field]), `${project.slug}.${field}`).toBe(true);
+      }
+      if (project.team) {
+        expect(isLocalized(project.team), `${project.slug}.team`).toBe(true);
       }
       for (const link of project.links) {
         if (link.label) {
@@ -52,11 +55,18 @@ describe('projects.json', () => {
     }
   });
 
-  it('starts description headings at level 2, below the page title', () => {
+  it('writes every case-study section but architecture, with headings from level 3', () => {
     for (const project of projects) {
-      for (const locale of LOCALES) {
-        const html = renderMarkdown(project.description[locale]);
-        expect(html, `${project.slug}.description.${locale}`).not.toContain('<h1');
+      for (const id of CASE_STUDY_SECTIONS) {
+        const body = project.sections[id];
+        if (id === 'architecture' && body === undefined) {
+          continue;
+        }
+        expect(isLocalized(body), `${project.slug}.sections.${id}`).toBe(true);
+        for (const locale of LOCALES) {
+          const html = renderMarkdown(body![locale]);
+          expect(html, `${project.slug}.sections.${id}.${locale}`).not.toMatch(/<h[12]/);
+        }
       }
     }
   });
@@ -64,6 +74,9 @@ describe('projects.json', () => {
   it('has a valid status, stack and order', () => {
     for (const project of projects) {
       expect(['draft', 'published'], project.slug).toContain(project.status);
+      expect(['in-use', 'academic', 'prototype', 'in-development'], project.slug).toContain(
+        project.stage,
+      );
       expect(project.stack.length, project.slug).toBeGreaterThan(0);
       expect(Number.isInteger(project.order), project.slug).toBe(true);
       expect(typeof project.featured, project.slug).toBe('boolean');

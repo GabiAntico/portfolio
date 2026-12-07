@@ -2,7 +2,7 @@ import { Route, Routes } from '@angular/router';
 import { LocaleRedirect } from './core/i18n/locale-redirect';
 import { defaultLocaleGuard, localeGuard } from './core/i18n/locale.guard';
 import { RouteSeo } from './core/seo/route-seo';
-import { projectResolver } from './features/projects/project.resolver';
+import { adjacentProjectsResolver, projectResolver } from './features/projects/project.resolver';
 import { projectsResolver } from './features/projects/projects.resolver';
 
 /** The 404 page, kept out of search results (D-041). */
@@ -53,7 +53,7 @@ export const routes: Routes = [
         path: 'projects/:slug',
         loadComponent: () =>
           import('./features/projects/project-detail-page').then((m) => m.ProjectDetailPage),
-        resolve: { project: projectResolver },
+        resolve: { project: projectResolver, adjacent: adjacentProjectsResolver },
       },
       // Prerendered per locale and published as `/<lang>/404.html` by the post-build step.
       { path: '404', ...notFoundPage },

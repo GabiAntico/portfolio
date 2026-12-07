@@ -22,6 +22,25 @@ export const projectResolver: ResolveFn<Project> = async (route) => {
   });
 };
 
+/** The projects before and after one, in display order, for the case study's navigation. */
+export interface AdjacentProjects {
+  readonly previous?: Project;
+  readonly next?: Project;
+}
+
+/** The neighbors of the project with `slug` in `projects`, which are in display order. */
+export function adjacentProjects(projects: readonly Project[], slug: string): AdjacentProjects {
+  const index = projects.findIndex((project) => project.slug === slug);
+  if (index === -1) {
+    return {};
+  }
+  return { previous: projects[index - 1], next: projects[index + 1] };
+}
+
+/** Loads the neighbors of the `:slug` project (D-050). */
+export const adjacentProjectsResolver: ResolveFn<AdjacentProjects> = async (route) =>
+  adjacentProjects(await inject(ProjectsRepository).list(), route.paramMap.get('slug') ?? '');
+
 /** Route parameters to prerender: every published project in every locale. */
 export async function projectPrerenderParams(): Promise<Record<'lang' | 'slug', string>[]> {
   const repository = inject(ProjectsRepository);

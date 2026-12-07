@@ -200,15 +200,34 @@
   "projects": {
     "stack": "Technologies",
     "present": "present",
+    "stage": {
+      "in-use": "In use",
+      "academic": "Academic",
+      "prototype": "Prototype",
+      "in-development": "In development"
+    },
     "detail": {
       "back": "Back to projects",
-      "role": "My role",
+      "role": "Role",
+      "team": "Team",
+      "period": "Period",
       "links": "Links",
       "link": {
         "repository": "Source code",
         "website": "Website"
       },
-      "gallery": "Screenshots"
+      "sections": {
+        "context": "Context and problem",
+        "solution": "Solution and features",
+        "contribution": "My individual contribution",
+        "architecture": "Architecture and technical decisions",
+        "challenges": "Challenges and how I solved them",
+        "results": "Results, lessons and next steps"
+      },
+      "gallery": "Screenshots",
+      "adjacent": "More projects",
+      "previous": "Previous project",
+      "next": "Next project"
     }
   },
   "notFound": {
