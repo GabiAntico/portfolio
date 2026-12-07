@@ -61,6 +61,7 @@ It is the source for writing `AGENTS.md` and defining the development workflow.
 | D-043 | Site structure from the content spec: one landing page with seven sections plus case studies; both locales kept                                     | Accepted           | 2026-12-06 |
 | D-044 | Landing hero from the content spec; the owner's profile data in `profile.json`, shown only when present                                             | Accepted           | 2026-12-06 |
 | D-045 | Landing projects section replaces the projects page; the navbar marks the section in view                                                           | Accepted           | 2026-12-06 |
+| D-046 | "How I work" section: five-stage flow as tabs from `lg`, a full list below it; principles and AI note                                               | Accepted           | 2026-12-06 |
 
 ---
 
@@ -364,6 +365,17 @@ The owner initially objected to locale-in-URL because of page reloads. The reloa
 - **Sticky header offset:** `#section` links scroll the section to just below the header: the header sets the router's `ViewportScroller` offset to its own height, since Angular scrolls with `window.scrollTo` and ignores `scroll-margin`. For anchor jumps the browser makes before the app starts, sections also have `scroll-margin-top` in `styles.css`.
 - **Sticky header fix:** the header did not stay at the top (PR 14): a sticky element only moves inside its parent, and the `<header>` filled its host element exactly. The host element is now the sticky one.
 - **Checked** with headless Chrome and sample data that was not committed: the blocks alternate, a `#projects` link leaves the section right below the header and marks "projects", a case study marks "projects" and links back to `#projects`, and the header stays at the top while scrolling.
+
+### D-046 — "How I work" section
+
+- **Status:** Accepted · 2026-12-06
+- **Section** (`features/home/how-i-work-section.ts`, `#how-i-work`), following the content spec (section 4.3): heading, intro, a five-stage flow (detect, design, build, validate, evolve), three principles in an editorial row and a short note on AI-assisted development. All texts are in the translation files: the spec's Spanish copy and an English translation for the owner to review.
+- **The flow has two layouts, chosen with CSS:**
+  - From `lg`: the stages are tabs in a row with the selected stage's detail below, the first one selected by default, as the spec asks. It follows the ARIA tabs pattern: `tablist`, `tab` with `aria-selected` and `aria-controls`, `tabpanel`; only the selected tab is in the tab order, and the arrow keys (wrapping around), Home and End move and select. No animation.
+  - Below `lg`: an ordered list with every stage and its text, so nothing depends on an interaction on small screens ("accordion or vertical list" in the spec).
+  - Both are in the prerendered HTML; the one hidden with `display: none` is also hidden from screen readers. One markup for both was possible only with fragile CSS, for five short texts.
+- **No navbar entry:** the spec keeps this section out of the navbar at first. It still registers with `appSpySection`, so while it is in view no entry is marked.
+- **Principles** are an editorial row (`h3` + text) with a top border, not cards. The AI note is a single bordered block. It describes the owner's practice (this repository is built that way), as the spec asks to check.
 
 ### D-016 — Testing and quality
 
