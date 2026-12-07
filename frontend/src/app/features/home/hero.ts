@@ -10,7 +10,8 @@ const FLOW_STEPS = ['problem', 'design', 'build', 'solution'] as const;
 /**
  * The landing page's first section (D-044): greeting and role, value proposition, calls to action,
  * location and contact links, and a static "problem → solution" visual on large screens.
- * Availability, the CV and each link render only when `profile.json` has them.
+ * Availability, the CV and each link render only when `profile.json` has them; without a CV, the
+ * secondary call to action goes to the contact section (D-049).
  */
 @Component({
   selector: 'app-hero',
@@ -60,6 +61,14 @@ const FLOW_STEPS = ['problem', 'design', 'build', 'solution'] as const;
               class="inline-flex items-center rounded-lg border border-border-strong px-5 py-3 font-semibold text-fg transition-colors hover:border-accent"
             >
               {{ 'home.hero.cv' | transloco }}
+            </a>
+          } @else {
+            <a
+              [routerLink]="['/', locale()]"
+              fragment="contact"
+              class="inline-flex items-center rounded-lg border border-border-strong px-5 py-3 font-semibold text-fg transition-colors hover:border-accent"
+            >
+              {{ 'home.hero.contact' | transloco }}
             </a>
           }
         </div>

@@ -74,6 +74,14 @@ import { ThemeToggle } from './theme-toggle';
         }
 
         <div class="flex items-center gap-2">
+          <a
+            [routerLink]="['/', localeService.locale()]"
+            fragment="contact"
+            class="rounded-lg bg-accent px-3 py-1.5 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover"
+            (click)="closeMenu()"
+          >
+            {{ 'shell.contact' | transloco }}
+          </a>
           <app-language-switcher />
           <app-theme-toggle />
           @if (navItems.length > 0) {

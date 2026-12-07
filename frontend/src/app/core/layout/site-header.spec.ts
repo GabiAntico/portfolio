@@ -56,6 +56,13 @@ describe('SiteHeader', () => {
     expect(brand.querySelector('.sr-only')!.textContent).toBe('Gabriel Antico');
   });
 
+  it('always shows the contact call to action, linked to the section in the active locale', async () => {
+    const { header } = await renderAt('/en', 'en', []);
+
+    const contact = header.querySelector<HTMLAnchorElement>('a[href="/en#contact"]');
+    expect(contact!.textContent!.trim()).toBe('shell.contact');
+  });
+
   it('hides the navigation and the menu button while there are no entries', async () => {
     const { header } = await renderAt('/en', 'en', []);
 
