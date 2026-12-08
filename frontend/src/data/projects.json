@@ -104,5 +104,105 @@
     "featured": true,
     "order": 2,
     "status": "published"
+  },
+  {
+    "id": "clinical-lab",
+    "slug": "clinical-lab",
+    "title": {
+      "en": "Clinical Lab Management System",
+      "es": "Sistema de gestión de laboratorio clínico"
+    },
+    "summary": {
+      "en": "The internal management system of Laboratorio Castillo Chidiak, built by several university teams on microservices. My team owned branch management: a creation wizard, editing, areas and a dashboard.",
+      "es": "El sistema de gestión interno del Laboratorio Castillo Chidiak, construido por varios equipos de la facultad sobre microservicios. Mi equipo se ocupó de la gestión de sucursales: un asistente de alta, la edición, las áreas y un tablero."
+    },
+    "category": { "en": "Web app on microservices", "es": "Aplicación web sobre microservicios" },
+    "stage": "academic",
+    "role": { "en": "Frontend developer", "es": "Desarrollador frontend" },
+    "team": {
+      "en": "Group 06, one of the course's teams",
+      "es": "Grupo 06, uno de los equipos de la cátedra"
+    },
+    "sections": {
+      "context": {
+        "en": "The final project of Programming IV in 2025 (UTN, Córdoba) was a real need: the internal system of Laboratorio Castillo Chidiak, covering patients, appointments, analyses, billing, stock and branches.\n\nThe whole course built it at once. Each team owned one module of a shared Angular frontend and one Java microservice, under strict rules: work only inside your own module, get every change in through a reviewed pull request, and never add dependencies.",
+        "es": "El trabajo integrador de Programación IV en 2025 (UTN, Córdoba) partió de una necesidad real: el sistema interno del Laboratorio Castillo Chidiak, con pacientes, turnos, análisis, facturación, stock y sucursales.\n\nLo construyó todo el curso a la vez. Cada equipo tenía un módulo de un frontend Angular compartido y un microservicio en Java, con reglas estrictas: trabajar solo dentro del propio módulo, incorporar cada cambio con un pull request revisado y no agregar dependencias."
+      },
+      "solution": {
+        "en": "My team owned branch management inside the internal administration area:\n\n- A five-step wizard to create a branch: data and address, schedules, contacts, areas and sections, and a final confirmation.\n- Editing of every branch, including its attention boxes and the areas it offers.\n- The branch list and a detail view with contacts, schedules and areas.\n- A dashboard with the number of branches, boxes, admission desks and records, compared branch by branch.",
+        "es": "Mi equipo se ocupó de la gestión de sucursales dentro del área de administración interna:\n\n- Un asistente de cinco pasos para crear una sucursal: datos y dirección, horarios, contactos, áreas y secciones, y una confirmación final.\n- La edición de cada sucursal, incluidos sus boxes de atención y las áreas que ofrece.\n- El listado de sucursales y una vista de detalle con contactos, horarios y áreas.\n- Un tablero con la cantidad de sucursales, boxes, puestos de admisión y registros, comparados sucursal por sucursal."
+      },
+      "contribution": {
+        "en": "I worked mostly on the frontend, with 15 merged pull requests:\n\n- The branch creation wizard, later extended with areas and sections, and the branch editing flow.\n- The branch dashboard, with its metric cards, its charts and its entry in the sidebar.\n- The first screens of the patient attention flow: the attention home and the patient search.\n- The employees screen of our module.\n- An optional message for selects with no options in the shared generic forms, which every team's forms use.\n- Fixes to validation and error messages in the multi-step forms.\n\nOn the backend, two small changes to the configuration microservice: returning the id of a newly created branch and referencing its manager.",
+        "es": "Trabajé sobre todo en el frontend, con 15 pull requests mergeados:\n\n- El asistente de alta de sucursales, ampliado después con áreas y secciones, y el flujo de edición de sucursales.\n- El tablero de sucursales, con sus tarjetas de métricas, sus gráficos y su entrada en el menú lateral.\n- Las primeras pantallas del circuito de atención de pacientes: el inicio de atención y la búsqueda del paciente.\n- La pantalla de empleados de nuestro módulo.\n- Un mensaje opcional para los selects sin opciones en los formularios genéricos compartidos, que usan los formularios de todos los equipos.\n- Correcciones de validación y de mensajes de error en los formularios de varios pasos.\n\nEn el backend, dos cambios chicos en el microservicio de configuración: devolver el id de la sucursal recién creada y referenciar a su responsable."
+      },
+      "architecture": {
+        "en": "A single Angular frontend organized by feature groups, one per team. Every request goes through `/api` to a Node proxy (security headers, rate limiting, strict CORS) that forwards it to the Java and Spring Boot microservices, so the browser never reaches them directly.\n\nThe repository followed GitFlow with protected branches: feature branches into `develop`, releases into `main`, reviews by code owners and CI checks on every pull request.",
+        "es": "Un único frontend Angular organizado por grupos de funcionalidades, uno por equipo. Cada pedido pasa por `/api` a un proxy en Node (cabeceras de seguridad, límite de pedidos, CORS estricto) que lo reenvía a los microservicios en Java y Spring Boot, así el navegador nunca llega a ellos de forma directa.\n\nEl repositorio seguía GitFlow con ramas protegidas: ramas de funcionalidad hacia `develop`, versiones hacia `main`, revisiones de los code owners y controles de CI en cada pull request."
+      },
+      "challenges": {
+        "en": "- **A shared codebase.** Changing a generic form affects every team, so the new select message had to be optional and keep the default behavior for everyone else.\n- **Contracts with the backend.** The wizard saves schedules, contacts and areas after the branch itself, so it needed the new branch's id. I changed the service to return it.\n- **Multi-step forms.** When an edit failed validation in the first step, the form sent the user back but lost the changed values. Keeping them made the flow usable.",
+        "es": "- **Una base de código compartida.** Cambiar un formulario genérico afecta a todos los equipos, así que el nuevo mensaje de los selects tenía que ser opcional y mantener el comportamiento por defecto para el resto.\n- **Contratos con el backend.** El asistente guarda horarios, contactos y áreas después de la sucursal, así que necesitaba el id de la sucursal nueva. Modifiqué el servicio para que lo devuelva.\n- **Formularios de varios pasos.** Cuando una edición fallaba la validación del primer paso, el formulario volvía a ese paso pero perdía los valores modificados. Conservarlos hizo usable el flujo."
+      },
+      "results": {
+        "en": "Branch management was integrated into the course's shared system.\n\nIt was my first project inside a large team: pull requests reviewed by classmates and teachers, CI, shared conventions and coordination with other teams over a common codebase.",
+        "es": "La gestión de sucursales quedó integrada al sistema compartido del curso.\n\nFue mi primer proyecto dentro de un equipo grande: pull requests revisados por compañeros y docentes, CI, convenciones compartidas y coordinación con otros equipos sobre una base de código común."
+      }
+    },
+    "stack": [
+      "Angular",
+      "TypeScript",
+      "PrimeNG",
+      "Tailwind CSS",
+      "Chart.js",
+      "RxJS",
+      "Java",
+      "Spring Boot",
+      "Microservices"
+    ],
+    "coverImage": {
+      "src": "/projects/clinical-lab/cover.webp",
+      "alt": {
+        "en": "Branch dashboard with the number of branches, boxes, admission desks and records, and bar charts by branch",
+        "es": "Tablero de sucursales con la cantidad de sucursales, boxes, puestos de admisión y registros, y gráficos de barras por sucursal"
+      },
+      "width": 1600,
+      "height": 1000
+    },
+    "gallery": [
+      {
+        "src": "/projects/clinical-lab/create-branch.webp",
+        "alt": {
+          "en": "First step of the five-step branch creation wizard: branch data and address",
+          "es": "Primer paso del asistente de alta de sucursales de cinco pasos: datos de la sucursal y dirección"
+        },
+        "width": 1600,
+        "height": 1000
+      },
+      {
+        "src": "/projects/clinical-lab/branch-detail.webp",
+        "alt": {
+          "en": "Branch detail with general information, contacts, schedules and its areas and sections",
+          "es": "Detalle de una sucursal con información general, contactos, horarios y sus áreas y secciones"
+        },
+        "width": 1600,
+        "height": 1000
+      },
+      {
+        "src": "/projects/clinical-lab/branches.webp",
+        "alt": {
+          "en": "Branch list with code, description, manager, address and status",
+          "es": "Listado de sucursales con código, descripción, responsable, dirección y estado"
+        },
+        "width": 1600,
+        "height": 1000
+      }
+    ],
+    "links": [],
+    "startDate": "2025-09-28",
+    "endDate": "2025-11-25",
+    "featured": false,
+    "order": 3,
+    "status": "published"
   }
 ]
