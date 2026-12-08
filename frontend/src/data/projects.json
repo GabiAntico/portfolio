@@ -1,1 +1,108 @@
-[]
+[
+  {
+    "id": "call-metrics",
+    "slug": "call-metrics",
+    "title": { "en": "Call Metrics", "es": "Call Metrics" },
+    "summary": {
+      "en": "A Chrome extension that logs each call while it happens, and a web app that turns those records into month-to-date conversion and transfer metrics for call-center advisors.",
+      "es": "Una extensión de Chrome que registra cada llamada mientras ocurre y una aplicación web que convierte esos registros en métricas de conversión y transferencias del mes para asesores de un call center."
+    },
+    "category": {
+      "en": "Web app and Chrome extension",
+      "es": "Aplicación web y extensión de Chrome"
+    },
+    "stage": "in-use",
+    "role": { "en": "Design and development", "es": "Diseño y desarrollo" },
+    "team": { "en": "Solo project", "es": "Proyecto individual" },
+    "sections": {
+      "context": {
+        "en": "I work as a call-center advisor, and my performance is measured month to date: how many calls I take, how many of them end in a technical visit, and how many of those visits are reschedules or installations.\n\nFollowing those numbers meant counting by hand during each call and recalculating percentages in a spreadsheet. Calls with several actions, such as a technical claim plus a reschedule or a transfer, were easy to miscount, and the counting took attention away from the customer.",
+        "es": "Trabajo como asesor en un call center y mi desempeño se mide de forma acumulada en el mes: cuántas llamadas atiendo, cuántas terminan en una visita técnica y cuántas de esas visitas son reagendas o instalaciones.\n\nSeguir esos números implicaba contar a mano durante cada llamada y recalcular porcentajes en una planilla. Las llamadas con varias gestiones, como un reclamo técnico más una reagenda o una transferencia, eran fáciles de contar mal, y el conteo le quitaba atención al cliente."
+      },
+      "solution": {
+        "en": "Two pieces that share the same data:\n\n- **Call Metrics Logger**, a Chrome side-panel extension that stays open next to the work tools. Each call becomes a short workflow: I add every action, review them and close the call once. The extension works out the visits the call generated and saves the result.\n- **Call Metrics**, a web app that shows the month-to-date conversion in a chart and a daily table, with filters that leave reschedules or installations out, a transfers view by destination area, and a form to load or correct a whole day.",
+        "es": "Dos piezas que comparten los mismos datos:\n\n- **Call Metrics Logger**, una extensión de Chrome en el panel lateral que queda abierta junto a las herramientas de trabajo. Cada llamada se vuelve un flujo corto: cargo cada gestión, las reviso y cierro la llamada una sola vez. La extensión calcula las visitas que generó la llamada y guarda el resultado.\n- **Call Metrics**, una aplicación web que muestra la conversión acumulada del mes en un gráfico y una tabla diaria, con filtros que excluyen reagendas o instalaciones, una vista de transferencias por área de destino y un formulario para cargar o corregir un día completo."
+      },
+      "contribution": {
+        "en": "I built both pieces on my own, from the idea to their publication:\n\n- Turned the way calls are counted into explicit rules: one submission is always one call, and each action decides whether it adds a regular visit, an installation, a reschedule or a transfer.\n- Designed the data model and the access rules in Supabase, so every record belongs to its advisor without a custom backend.\n- Built the web app in Angular, with the cumulative calculation, the chart filters and the editing flow.\n- Wrote the extension in plain JavaScript on Manifest V3, with no build step or runtime dependencies, and published it on the Chrome Web Store.",
+        "es": "Construí las dos piezas por mi cuenta, desde la idea hasta su publicación:\n\n- Convertí la forma de contar las llamadas en reglas explícitas: un envío es siempre una llamada, y cada gestión define si suma una visita común, una instalación, una reagenda o una transferencia.\n- Diseñé el modelo de datos y las reglas de acceso en Supabase, para que cada registro pertenezca a su asesor sin un backend propio.\n- Desarrollé la aplicación web en Angular, con el cálculo acumulado, los filtros del gráfico y el flujo de edición.\n- Escribí la extensión en JavaScript sin frameworks, sobre Manifest V3, sin proceso de build ni dependencias en tiempo de ejecución, y la publiqué en la Chrome Web Store."
+      },
+      "architecture": {
+        "en": "There is no custom backend. Both clients talk to Supabase: Auth for the sessions and Postgres, through its REST API, for the records. Row Level Security policies decide what each user can read and write.\n\nThe extension keeps the session, the day's counters and the advisor's notes in Chrome's local storage, and removes records older than ten days. The customer details typed during a call (name, customer number, ID) are only helpers: they never leave the browser. A remote configuration record sets the minimum extension version, so outdated copies ask to be updated.",
+        "es": "No hay un backend propio. Los dos clientes se comunican con Supabase: Auth para las sesiones y Postgres, a través de su API REST, para los registros. Las políticas de Row Level Security definen qué puede leer y escribir cada usuario.\n\nLa extensión guarda la sesión, los contadores del día y las notas del asesor en el almacenamiento local de Chrome, y elimina los registros con más de diez días. Los datos del cliente que se cargan durante una llamada (nombre, número de cliente, DNI) son solo de apoyo: nunca salen del navegador. Un registro de configuración remota fija la versión mínima de la extensión, así las copias desactualizadas piden actualizarse."
+      },
+      "challenges": {
+        "en": "- **Calls with several actions.** A single call can generate two visits and a transfer. Deriving the totals from each action, instead of asking for them, removed the counting errors.\n- **Customer data.** It is useful during the call but it is not a metric, so it stays in the browser and expires.\n- **Working during a live call.** The extension needed few clicks: lockable fields, one-click copy and undo for the last call.",
+        "es": "- **Llamadas con varias gestiones.** Una sola llamada puede generar dos visitas y una transferencia. Derivar los totales de cada gestión, en lugar de pedirlos, eliminó los errores de conteo.\n- **Datos del cliente.** Son útiles durante la llamada pero no son una métrica, así que quedan en el navegador y vencen.\n- **Trabajar durante una llamada en curso.** La extensión tenía que requerir pocos clics: campos bloqueables, copia con un clic y la opción de deshacer la última llamada."
+      },
+      "results": {
+        "en": "I use it every day at work, and so do several colleagues. The month-to-date conversion and transfer rates, which used to take manual work in a spreadsheet, are up to date after every call.\n\nIt keeps evolving: I add features as new needs come up in daily use.",
+        "es": "La uso todos los días en el trabajo, y también varios compañeros. La conversión y la tasa de transferencias del mes, que antes requerían trabajo manual en una planilla, quedan actualizadas después de cada llamada.\n\nSigue evolucionando: agrego funciones a medida que aparecen nuevas necesidades en el uso diario."
+      }
+    },
+    "stack": [
+      "Angular",
+      "TypeScript",
+      "JavaScript",
+      "Chrome Extensions",
+      "Supabase",
+      "PostgreSQL",
+      "Netlify"
+    ],
+    "coverImage": {
+      "src": "/projects/call-metrics/cover.webp",
+      "alt": {
+        "en": "Call Metrics web app showing the month-to-date conversion summary, with the Call Metrics Logger extension open in the browser side panel",
+        "es": "Aplicación web de Call Metrics con el resumen de conversión acumulada del mes y la extensión Call Metrics Logger abierta en el panel lateral del navegador"
+      },
+      "width": 1600,
+      "height": 1000
+    },
+    "gallery": [
+      {
+        "src": "/projects/call-metrics/extension.webp",
+        "alt": {
+          "en": "Call Metrics Logger side panel before and after adding a technical visit to the current call",
+          "es": "Panel lateral de Call Metrics Logger antes y después de agregar una visita técnica a la llamada en curso"
+        },
+        "width": 1600,
+        "height": 1000
+      },
+      {
+        "src": "/projects/call-metrics/transfers.webp",
+        "alt": {
+          "en": "Transfers view with the month-to-date transfer rate chart, filterable by destination area",
+          "es": "Vista de transferencias con el gráfico de la tasa acumulada del mes, filtrable por área de destino"
+        },
+        "width": 1120,
+        "height": 700
+      }
+    ],
+    "links": [
+      {
+        "type": "website",
+        "url": "https://call-metrics.netlify.app",
+        "label": { "en": "Web app", "es": "Aplicación web" }
+      },
+      {
+        "type": "website",
+        "url": "https://chromewebstore.google.com/detail/lckloimobkmdjojciamcoodbmdgenobn",
+        "label": { "en": "Chrome extension", "es": "Extensión de Chrome" }
+      },
+      {
+        "type": "repository",
+        "url": "https://github.com/GabiAntico/call-center-metrics-tracker",
+        "label": { "en": "Web app code", "es": "Código de la aplicación web" }
+      },
+      {
+        "type": "repository",
+        "url": "https://github.com/GabiAntico/call-metrics-logger",
+        "label": { "en": "Extension code", "es": "Código de la extensión" }
+      }
+    ],
+    "startDate": "2026-07-09",
+    "featured": true,
+    "order": 2,
+    "status": "published"
+  }
+]
