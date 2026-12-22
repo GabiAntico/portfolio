@@ -204,5 +204,97 @@
     "featured": false,
     "order": 3,
     "status": "published"
+  },
+  {
+    "id": "aulaquest",
+    "slug": "aulaquest",
+    "title": { "en": "AulaQuest", "es": "AulaQuest" },
+    "summary": {
+      "en": "A gamified platform for learning to program, built by a whole university course on microservices. I worked full stack on the practical challenges and their AI tutor, from the Angular editor to the Spring Boot service that grades them.",
+      "es": "Una plataforma gamificada para aprender a programar, construida por todo un curso de la facultad sobre microservicios. Trabajé full stack en los desafíos prácticos y su tutor de IA, desde el editor en Angular hasta el servicio en Spring Boot que los corrige."
+    },
+    "category": {
+      "en": "Learning platform on microservices",
+      "es": "Plataforma educativa sobre microservicios"
+    },
+    "stage": "academic",
+    "role": { "en": "Full stack developer", "es": "Desarrollador full stack" },
+    "team": {
+      "en": "Topic 05 team: practical challenges and AI tutor",
+      "es": "Equipo del Tema 05: desafíos prácticos y tutor de IA"
+    },
+    "sections": {
+      "context": {
+        "en": "AulaQuest was the final project of Programming IV in 2026 (UTN, Córdoba): a platform where students learn to program by solving challenges and earn experience, coins and items along the way.\n\nThe whole course built it. The platform was divided into 12 domains, and each team owned one: its microservice and its part of a shared Angular frontend. Mine owned the practical challenges, where students write code that the platform runs and grades.",
+        "es": "AulaQuest fue el trabajo integrador de Programación IV en 2026 (UTN, Córdoba): una plataforma donde se aprende a programar resolviendo desafíos, y se ganan experiencia, monedas e ítems en el camino.\n\nLa construyó todo el curso. La plataforma se dividió en 12 dominios y cada equipo tuvo uno: su microservicio y su parte de un frontend Angular compartido. El mío se ocupó de los desafíos prácticos, donde se escribe código que la plataforma ejecuta y corrige."
+      },
+      "solution": {
+        "en": "Practical challenges cover the whole path, from the teacher's draft to the student's grade:\n\n- An editor in the browser where teachers write the code, the visible and hidden tests and the rubric, and try the draft before publishing it.\n- Several kinds of challenge: fixing a bug, refactoring, finding the faulty lines and completing code.\n- A workspace for students, in the browser or in a desktop app, with an AI tutor they can ask for help.\n- Automatic grading in a sandbox, and a review that explains each criterion and the experience earned.",
+        "es": "Los desafíos prácticos cubren todo el recorrido, desde el borrador docente hasta la nota:\n\n- Un editor en el navegador donde cada docente escribe el código, los tests visibles y ocultos y la rúbrica, y prueba el borrador antes de publicarlo.\n- Varios tipos de desafío: corregir un error, refactorizar, encontrar las líneas con el error y completar código.\n- Un espacio de trabajo para resolverlos, en el navegador o en una aplicación de escritorio, con un tutor de IA para pedir ayuda.\n- Corrección automática en un sandbox y una revisión que explica cada criterio y la experiencia ganada."
+      },
+      "contribution": {
+        "en": "I had 77 pull requests merged across the shared frontend, my team's microservice, the desktop app and the UI kit.\n\n### AI tutor\n\n- The chat panel in the browser and in the desktop app's editor, and the endpoints behind them.\n- The integration with the course's AI service: HTTP for the tutor's answers and Kafka for the evaluation of finished attempts.\n- A stored record of every question and its outcome, so a retry returns the saved answer instead of asking again.\n\n### Challenges\n\n- The authoring flow for bug-fixing challenges, with draft previews, and the same previews for refactoring.\n- Support for TypeScript, JavaScript and C# in those challenges, and grading a web frontend next to a Spring Boot backend.\n- Ready-made sample challenges that a teacher can load into the editor.\n- The redesigned setup and student screens for finding bugs and completing code.",
+        "es": "Tuve 77 pull requests mergeados entre el frontend compartido, el microservicio de mi equipo, la aplicación de escritorio y el UI kit.\n\n### Tutor de IA\n\n- El panel de chat en el navegador y en el editor de la aplicación de escritorio, y los endpoints que usan.\n- La integración con el servicio de IA del curso: HTTP para las respuestas del tutor y Kafka para la evaluación de los intentos terminados.\n- Un registro guardado de cada pregunta y su resultado, para que un reintento devuelva la respuesta guardada en lugar de volver a preguntar.\n\n### Desafíos\n\n- El flujo de creación de los desafíos de corrección de errores, con prueba del borrador, y la misma prueba para los de refactorización.\n- Soporte para TypeScript, JavaScript y C# en esos desafíos, y la corrección de un frontend web junto a un backend en Spring Boot.\n- Desafíos de ejemplo listos para cargar en el editor.\n- El rediseño de las pantallas de configuración y de resolución para encontrar errores y completar código."
+      },
+      "architecture": {
+        "en": "A shared Angular frontend, organized in one vertical slice per domain, talks to the Java and Spring Boot microservices through an API gateway. The services also exchange events through Kafka.\n\nThe practical challenges service stores its data in PostgreSQL and sends each submission to a separate sandbox service, which runs the tests. The desktop app, built with Electron, uses the same gateway with a token limited to one attempt.",
+        "es": "Un frontend Angular compartido, organizado en un módulo vertical por dominio, se comunica con los microservicios en Java y Spring Boot a través de un API gateway. Los servicios también intercambian eventos por Kafka.\n\nEl servicio de desafíos prácticos guarda sus datos en PostgreSQL y envía cada entrega a un servicio de sandbox aparte, que ejecuta los tests. La aplicación de escritorio, hecha con Electron, usa el mismo gateway con un token limitado a un intento."
+      },
+      "challenges": {
+        "en": "- **A slow AI provider.** While the tutor was answering, the attempt stayed locked and the student could not save or submit. I moved the lock from the attempt to the question, so both work while the answer arrives.\n- **Results that must not get lost.** If the message broker failed, a grade could be saved without the other services finding out. The notification is now stored in the same transaction as the grade and sent until it is confirmed.\n- **Proving that a bug exists.** A bug-fixing challenge only makes sense if its hidden tests fail with the original code. The service checks it before allowing attempts, and grades every attempt against that exact version, even if the teacher edits the challenge later.\n- **Fair grades.** A high weighted score could hide an unfixed bug. I added mandatory conditions: if the bug is still there, or something that worked is now broken, the challenge is not passed.",
+        "es": "- **Un proveedor de IA lento.** Mientras el tutor respondía, el intento quedaba bloqueado y no se podía guardar ni entregar. Pasé el bloqueo del intento a la pregunta, así ambas acciones funcionan mientras llega la respuesta.\n- **Resultados que no se pueden perder.** Si fallaba el broker de mensajes, una nota podía guardarse sin que los demás servicios se enteraran. Ahora la notificación se guarda en la misma transacción que la nota y se envía hasta que se confirma.\n- **Demostrar que el error existe.** Un desafío de corrección de errores solo tiene sentido si sus tests ocultos fallan con el código original. El servicio lo comprueba antes de habilitar los intentos y corrige cada uno contra esa versión exacta, aunque el desafío se edite después.\n- **Notas justas.** Un puntaje ponderado alto podía ocultar un error sin corregir. Agregué condiciones obligatorias: si el error sigue ahí, o algo que funcionaba se rompió, el desafío no se aprueba."
+      },
+      "results": {
+        "en": "The practical challenges and the tutor were integrated into the course's platform, which was deployed during the course and is no longer online. The screenshots come from the frontend running locally with demo data.\n\nIt is the project where I worked most across the whole stack: the same feature often meant changing the Angular editor, the Spring Boot service and the desktop app, and agreeing on contracts with other teams.",
+        "es": "Los desafíos prácticos y el tutor quedaron integrados a la plataforma del curso, que estuvo publicada durante la cursada y ya no está en línea. Las capturas son del frontend corriendo de forma local con datos de demostración.\n\nEs el proyecto en el que más trabajé en todo el stack: una misma funcionalidad solía implicar cambios en el editor en Angular, en el servicio en Spring Boot y en la aplicación de escritorio, y acordar contratos con otros equipos."
+      }
+    },
+    "stack": [
+      "Angular",
+      "TypeScript",
+      "Signals",
+      "Java",
+      "Spring Boot",
+      "JPA/Hibernate",
+      "PostgreSQL",
+      "Kafka",
+      "Electron",
+      "Microservices"
+    ],
+    "coverImage": {
+      "src": "/projects/aulaquest/cover.webp",
+      "alt": {
+        "en": "Review of a passed attempt: grade of 83 out of 100, experience and coins earned, and the score of each criterion",
+        "es": "Revisión de un intento aprobado: nota de 83 sobre 100, experiencia y monedas ganadas, y el puntaje de cada criterio"
+      },
+      "width": 1600,
+      "height": 1000
+    },
+    "gallery": [
+      {
+        "src": "/projects/aulaquest/challenge-editor.webp",
+        "alt": {
+          "en": "Challenge editor with the file explorer, the hidden tests folder and the Java code of a sample bug-fixing challenge",
+          "es": "Editor de desafíos con el explorador de archivos, la carpeta de tests ocultos y el código Java de un desafío de ejemplo de corrección de errores"
+        },
+        "width": 1600,
+        "height": 1000
+      },
+      {
+        "src": "/projects/aulaquest/bug-hunting.webp",
+        "alt": {
+          "en": "Setup of a challenge to find the bug: the teacher marks the faulty line of the code next to the instructions",
+          "es": "Configuración de un desafío para encontrar el error: la línea con el error marcada en el código, junto a la consigna"
+        },
+        "width": 1600,
+        "height": 1000
+      }
+    ],
+    "links": [],
+    "startDate": "2026-09-24",
+    "endDate": "2026-11-23",
+    "featured": true,
+    "order": 1,
+    "status": "published"
   }
 ]
