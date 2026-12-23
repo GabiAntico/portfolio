@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { SpySection } from '../../core/layout/active-section';
+import { Reveal } from '../../core/motion/reveal';
 import { Locale } from '../../core/i18n/locales';
 import { Project } from '../../core/projects/project';
 import { ProjectCard } from '../projects/project-card';
@@ -14,7 +15,7 @@ import { landingProjects } from './landing-projects';
  */
 @Component({
   selector: 'app-projects-section',
-  imports: [NgOptimizedImage, RouterLink, TranslocoPipe, ProjectCard, SpySection],
+  imports: [NgOptimizedImage, RouterLink, TranslocoPipe, ProjectCard, Reveal, SpySection],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section
@@ -23,13 +24,15 @@ import { landingProjects } from './landing-projects';
       aria-labelledby="projects-title"
       class="page-container border-t border-border py-16 sm:py-24"
     >
-      <p class="text-sm font-semibold tracking-wider text-accent uppercase">
+      <p appReveal class="text-sm font-semibold tracking-wider text-accent uppercase">
         {{ 'home.projects.eyebrow' | transloco }}
       </p>
-      <h2 id="projects-title" class="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
+      <h2 appReveal id="projects-title" class="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
         {{ 'home.projects.title' | transloco }}
       </h2>
-      <p class="mt-4 max-w-2xl text-lg text-fg-muted">{{ 'home.projects.intro' | transloco }}</p>
+      <p appReveal class="mt-4 max-w-2xl text-lg text-fg-muted">
+        {{ 'home.projects.intro' | transloco }}
+      </p>
 
       @if (groups().main.length === 0 && groups().others.length === 0) {
         <p class="mt-12 rounded-xl border border-border bg-surface-subtle p-8 text-fg-muted">
@@ -43,7 +46,7 @@ import { landingProjects } from './landing-projects';
           [attr.aria-labelledby]="'project-' + project.slug"
         >
           <!-- The text comes first in the DOM; from lg every second block shows the image first. -->
-          <div [class]="odd ? 'lg:col-span-5' : 'lg:col-span-5 lg:order-last'">
+          <div appReveal [class]="odd ? 'lg:col-span-5' : 'lg:col-span-5 lg:order-last'">
             <p class="text-sm font-semibold tracking-wider text-accent uppercase">
               {{ 'home.projects.featured' | transloco }}
             </p>
@@ -73,6 +76,7 @@ import { landingProjects } from './landing-projects';
             </a>
           </div>
           <img
+            appReveal
             [ngSrc]="project.coverImage.src"
             [width]="project.coverImage.width"
             [height]="project.coverImage.height"
@@ -85,7 +89,7 @@ import { landingProjects } from './landing-projects';
       @if (groups().others.length > 0) {
         <ul class="mt-16 grid gap-6 sm:grid-cols-2">
           @for (project of groups().others; track project.id) {
-            <li>
+            <li appReveal>
               <app-project-card [project]="project" [locale]="locale()" [headingLevel]="3" />
             </li>
           }

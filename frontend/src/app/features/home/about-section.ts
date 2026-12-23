@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { SpySection } from '../../core/layout/active-section';
+import { Reveal } from '../../core/motion/reveal';
 
 /** The paragraphs of the section's text; texts in `home.about.paragraphs.*`. */
 export const ABOUT_PARAGRAPHS = ['origin', 'balance', 'mindset'] as const;
@@ -13,7 +14,7 @@ export const VALUES = ['discipline', 'curiosity', 'responsibility', 'consistency
  */
 @Component({
   selector: 'app-about-section',
-  imports: [TranslocoPipe, SpySection],
+  imports: [TranslocoPipe, Reveal, SpySection],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section
@@ -24,16 +25,16 @@ export const VALUES = ['discipline', 'curiosity', 'responsibility', 'consistency
     >
       <div class="grid gap-8 lg:grid-cols-12 lg:gap-12">
         <div class="lg:col-span-5">
-          <p class="text-sm font-semibold tracking-wider text-accent uppercase">
+          <p appReveal class="text-sm font-semibold tracking-wider text-accent uppercase">
             {{ 'home.about.eyebrow' | transloco }}
           </p>
-          <h2 id="about-title" class="mt-3 text-3xl font-bold tracking-tight sm:text-5xl">
+          <h2 appReveal id="about-title" class="mt-3 text-3xl font-bold tracking-tight sm:text-5xl">
             {{ 'home.about.title' | transloco }}
           </h2>
         </div>
         <div class="space-y-5 text-lg lg:col-span-7">
           @for (paragraph of paragraphs; track paragraph; let first = $first) {
-            <p [class]="first ? 'text-fg' : 'text-fg-muted'">
+            <p appReveal [class]="first ? 'text-fg' : 'text-fg-muted'">
               {{ 'home.about.paragraphs.' + paragraph | transloco }}
             </p>
           }
@@ -42,7 +43,7 @@ export const VALUES = ['discipline', 'curiosity', 'responsibility', 'consistency
 
       <ul class="mt-14 grid gap-6 border-t border-border pt-10 sm:grid-cols-2 lg:grid-cols-4">
         @for (value of values; track value) {
-          <li>
+          <li appReveal>
             <h3 class="font-bold">{{ 'home.about.values.' + value + '.title' | transloco }}</h3>
             <p class="mt-2 text-fg-muted">
               {{ 'home.about.values.' + value + '.text' | transloco }}

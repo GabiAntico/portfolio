@@ -6,12 +6,18 @@ import { cvFor, hasContact, PROFILE } from '../../core/profile/profile';
 
 /** The four steps of the hero's visual, from problem to solution (D-044). */
 const FLOW_STEPS = ['problem', 'design', 'build', 'solution'] as const;
+/** When the first step of the visual appears, and the time from one step to the next (D-054). */
+const FLOW_START_MS = 300;
+const FLOW_STEP_MS = 250;
 
 /**
  * The landing page's first section (D-044): greeting and role, value proposition, calls to action,
- * location and contact links, and a static "problem → solution" visual on large screens.
+ * location and contact links, and a "problem → solution" visual on large screens.
  * Availability, the CV and each link render only when `profile.json` has them; without a CV but
  * with a contact link, the secondary call to action goes to the contact section (D-049).
+ *
+ * Its entrance is CSS only, so it does not wait for the app: the texts move but are readable from
+ * the first paint, the actions fade in and the visual builds step by step (D-054).
  */
 @Component({
   selector: 'app-hero',
@@ -23,30 +29,32 @@ const FLOW_STEPS = ['problem', 'design', 'build', 'solution'] as const;
       class="page-container grid gap-12 py-16 sm:py-24 lg:grid-cols-12 lg:items-center lg:py-32"
     >
       <div class="lg:col-span-7">
-        @if (profile.availableForWork) {
-          <p
-            class="mb-6 inline-flex items-center gap-2 rounded-full border border-border px-3 py-1 text-sm text-fg-muted"
-          >
-            <span aria-hidden="true" class="size-2 rounded-full bg-accent"></span>
-            {{ 'home.hero.available' | transloco }}
+        <div class="animate-rise">
+          @if (profile.availableForWork) {
+            <p
+              class="mb-6 inline-flex items-center gap-2 rounded-full border border-border px-3 py-1 text-sm text-fg-muted"
+            >
+              <span aria-hidden="true" class="size-2 rounded-full bg-accent"></span>
+              {{ 'home.hero.available' | transloco }}
+            </p>
+          }
+          <p class="text-lg text-fg-muted">{{ 'home.hero.greeting' | transloco }}</p>
+          <p class="mt-1 text-sm font-semibold tracking-wider text-accent uppercase">
+            {{ 'home.hero.role' | transloco }}
           </p>
-        }
-        <p class="text-lg text-fg-muted">{{ 'home.hero.greeting' | transloco }}</p>
-        <p class="mt-1 text-sm font-semibold tracking-wider text-accent uppercase">
-          {{ 'home.hero.role' | transloco }}
-        </p>
-        <h1
-          id="hero-title"
-          class="mt-6 text-4xl leading-tight font-extrabold tracking-tight sm:text-5xl lg:text-6xl"
-        >
-          {{ 'home.hero.title' | transloco }}
-          <span class="text-accent">{{ 'home.hero.highlight' | transloco }}</span>
-        </h1>
-        <p class="mt-6 max-w-2xl text-lg text-fg-muted">
-          {{ 'home.hero.description' | transloco }}
-        </p>
+          <h1
+            id="hero-title"
+            class="mt-6 text-4xl leading-tight font-extrabold tracking-tight sm:text-5xl lg:text-6xl"
+          >
+            {{ 'home.hero.title' | transloco }}
+            <span class="text-accent">{{ 'home.hero.highlight' | transloco }}</span>
+          </h1>
+          <p class="mt-6 max-w-2xl text-lg text-fg-muted">
+            {{ 'home.hero.description' | transloco }}
+          </p>
+        </div>
 
-        <div class="mt-10 flex flex-wrap gap-4">
+        <div class="mt-10 flex animate-reveal flex-wrap gap-4 [animation-delay:150ms]">
           <a
             [routerLink]="['/', locale()]"
             fragment="projects"
@@ -73,7 +81,9 @@ const FLOW_STEPS = ['problem', 'design', 'build', 'solution'] as const;
           }
         </div>
 
-        <ul class="mt-10 flex flex-wrap gap-x-3 gap-y-2 text-sm text-fg-muted">
+        <ul
+          class="mt-10 flex animate-reveal flex-wrap gap-x-3 gap-y-2 text-sm text-fg-muted [animation-delay:250ms]"
+        >
           <li>{{ 'home.hero.location' | transloco }}</li>
           @for (link of links(); track link.labelKey) {
             <li class="before:mr-3 before:content-['·']">
@@ -96,18 +106,23 @@ const FLOW_STEPS = ['problem', 'design', 'build', 'solution'] as const;
           @for (step of flowSteps; track step; let index = $index, last = $last) {
             <li class="flex flex-col items-center">
               <span
-                class="w-full rounded-lg border px-4 py-3 font-semibold"
+                class="w-full animate-reveal rounded-lg border px-4 py-3 font-semibold"
                 [class]="
                   last
                     ? 'border-accent bg-accent text-on-accent'
                     : 'border-border-strong bg-surface text-fg'
                 "
+                [style.animation-delay.ms]="flowStart + index * flowStep"
               >
                 <span aria-hidden="true" class="mr-2 tabular-nums">0{{ index + 1 }}</span>
                 {{ 'home.hero.flow.' + step | transloco }}
               </span>
               @if (!last) {
-                <span aria-hidden="true" class="h-6 w-px bg-border-strong"></span>
+                <span
+                  aria-hidden="true"
+                  class="h-6 w-px origin-top animate-draw-down bg-border-strong"
+                  [style.animation-delay.ms]="flowStart + (index + 0.6) * flowStep"
+                ></span>
               }
             </li>
           }
@@ -121,6 +136,8 @@ export class Hero {
 
   protected readonly profile = inject(PROFILE);
   protected readonly flowSteps = FLOW_STEPS;
+  protected readonly flowStart = FLOW_START_MS;
+  protected readonly flowStep = FLOW_STEP_MS;
   protected readonly cv = computed(() => cvFor(this.profile, this.locale()));
   protected readonly hasContact = hasContact(this.profile);
   protected readonly links = computed(() => {

@@ -1,10 +1,9 @@
 import { DOCUMENT } from '@angular/common';
 import { ApplicationRef, inject, Injectable } from '@angular/core';
+import { prefersReducedMotion } from './reduced-motion';
 
 /** The page changes that animate; `styles.css` styles each one through `data-transition`. */
 export type TransitionName = 'theme' | 'language';
-
-export const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 
 /**
  * Animates a change of the whole page with the View Transitions API (D-053). Where the API is
@@ -44,7 +43,7 @@ export class ViewTransitions {
   private canAnimate(): boolean {
     return (
       typeof this.document.startViewTransition === 'function' &&
-      !this.document.defaultView?.matchMedia(REDUCED_MOTION_QUERY).matches
+      !prefersReducedMotion(this.document)
     );
   }
 }

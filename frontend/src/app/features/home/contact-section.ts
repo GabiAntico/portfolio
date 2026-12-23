@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 import { TranslocoPipe } from '@jsverse/transloco';
 import { Locale } from '../../core/i18n/locales';
 import { SpySection } from '../../core/layout/active-section';
+import { Reveal } from '../../core/motion/reveal';
 import { cvFor, PROFILE } from '../../core/profile/profile';
 
 /** A contact action: the first one is the primary call to action. */
@@ -18,7 +19,7 @@ interface ContactAction {
  */
 @Component({
   selector: 'app-contact-section',
-  imports: [TranslocoPipe, SpySection],
+  imports: [TranslocoPipe, Reveal, SpySection],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section
@@ -28,6 +29,7 @@ interface ContactAction {
       class="page-container border-t border-border py-16 sm:py-24"
     >
       <div
+        appReveal
         class="grid gap-10 rounded-2xl border border-border bg-surface-subtle p-8 sm:p-12 lg:grid-cols-12 lg:items-center"
       >
         <div class="lg:col-span-7">
