@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { Locale } from '../../core/i18n/locales';
 import { SpySection } from '../../core/layout/active-section';
+import { Reveal } from '../../core/motion/reveal';
 import { STACK, technologyName } from '../../core/profile/stack';
 import { Project } from '../../core/projects/project';
 
@@ -26,7 +27,7 @@ export function projectsByTechnology(
  */
 @Component({
   selector: 'app-stack-section',
-  imports: [RouterLink, TranslocoPipe, SpySection],
+  imports: [RouterLink, TranslocoPipe, Reveal, SpySection],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section
@@ -35,15 +36,17 @@ export function projectsByTechnology(
       aria-labelledby="stack-title"
       class="page-container border-t border-border py-16 sm:py-24"
     >
-      <p class="text-sm font-semibold tracking-wider text-accent uppercase">
+      <p appReveal class="text-sm font-semibold tracking-wider text-accent uppercase">
         {{ 'home.stack.eyebrow' | transloco }}
       </p>
-      <h2 id="stack-title" class="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
+      <h2 appReveal id="stack-title" class="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
         {{ 'home.stack.title' | transloco }}
       </h2>
-      <p class="mt-4 max-w-2xl text-lg text-fg-muted">{{ 'home.stack.intro' | transloco }}</p>
+      <p appReveal class="mt-4 max-w-2xl text-lg text-fg-muted">
+        {{ 'home.stack.intro' | transloco }}
+      </p>
       @if (stack.highlighted.length > 0) {
-        <p class="mt-6 text-fg-muted">
+        <p appReveal class="mt-6 text-fg-muted">
           <span class="font-semibold text-fg">{{ 'home.stack.main' | transloco }}:</span>
           {{ stack.highlighted.join(' · ') }}
         </p>
@@ -51,7 +54,7 @@ export function projectsByTechnology(
 
       <ul class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         @for (group of groups(); track group.id) {
-          <li class="rounded-xl border border-border bg-surface-subtle p-6">
+          <li appReveal class="rounded-xl border border-border bg-surface-subtle p-6">
             <h3 class="font-bold">{{ 'home.stack.groups.' + group.id + '.title' | transloco }}</h3>
             <p class="mt-1 text-sm text-fg-muted">
               {{ 'home.stack.groups.' + group.id + '.description' | transloco }}

@@ -7,6 +7,7 @@ import {
 } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { SpySection } from '../../core/layout/active-section';
+import { Reveal } from '../../core/motion/reveal';
 
 /** The five stages of the flow, in order; their texts live in `home.howIWork.stages.*`. */
 export const STAGES = ['detect', 'design', 'build', 'validate', 'evolve'] as const;
@@ -21,7 +22,7 @@ export const PRINCIPLES = ['value', 'judgment', 'improvement'] as const;
  */
 @Component({
   selector: 'app-how-i-work-section',
-  imports: [TranslocoPipe, SpySection],
+  imports: [TranslocoPipe, Reveal, SpySection],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section
@@ -30,16 +31,22 @@ export const PRINCIPLES = ['value', 'judgment', 'improvement'] as const;
       aria-labelledby="how-i-work-title"
       class="page-container border-t border-border py-16 sm:py-24"
     >
-      <p class="text-sm font-semibold tracking-wider text-accent uppercase">
+      <p appReveal class="text-sm font-semibold tracking-wider text-accent uppercase">
         {{ 'home.howIWork.eyebrow' | transloco }}
       </p>
-      <h2 id="how-i-work-title" class="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
+      <h2
+        appReveal
+        id="how-i-work-title"
+        class="mt-3 text-3xl font-bold tracking-tight sm:text-4xl"
+      >
         {{ 'home.howIWork.title' | transloco }}
       </h2>
-      <p class="mt-4 max-w-2xl text-lg text-fg-muted">{{ 'home.howIWork.intro' | transloco }}</p>
+      <p appReveal class="mt-4 max-w-2xl text-lg text-fg-muted">
+        {{ 'home.howIWork.intro' | transloco }}
+      </p>
 
       <!-- Large screens: tabs. -->
-      <div class="mt-12 hidden lg:block">
+      <div appReveal class="mt-12 hidden lg:block">
         <div
           role="tablist"
           [attr.aria-label]="'home.howIWork.stagesLabel' | transloco"
@@ -92,7 +99,7 @@ export const PRINCIPLES = ['value', 'judgment', 'improvement'] as const;
       <!-- Small screens: every stage, in order. -->
       <ol class="mt-10 space-y-4 lg:hidden">
         @for (stage of stages; track stage; let index = $index) {
-          <li class="rounded-xl border border-border bg-surface-subtle p-5">
+          <li appReveal class="rounded-xl border border-border bg-surface-subtle p-5">
             <p class="font-semibold text-accent">
               0{{ index + 1 }}. {{ 'home.howIWork.stages.' + stage + '.name' | transloco }}
             </p>
@@ -106,7 +113,7 @@ export const PRINCIPLES = ['value', 'judgment', 'improvement'] as const;
 
       <ul class="mt-12 grid gap-8 border-t border-border pt-10 md:grid-cols-3">
         @for (principle of principles; track principle) {
-          <li>
+          <li appReveal>
             <h3 class="font-bold">
               {{ 'home.howIWork.principles.' + principle + '.title' | transloco }}
             </h3>
@@ -117,7 +124,7 @@ export const PRINCIPLES = ['value', 'judgment', 'improvement'] as const;
         }
       </ul>
 
-      <div class="mt-12 max-w-3xl rounded-xl border border-border p-6">
+      <div appReveal class="mt-12 max-w-3xl rounded-xl border border-border p-6">
         <h3 class="font-bold">{{ 'home.howIWork.ai.title' | transloco }}</h3>
         <p class="mt-2 text-fg-muted">{{ 'home.howIWork.ai.text' | transloco }}</p>
       </div>

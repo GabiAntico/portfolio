@@ -69,6 +69,7 @@ It is the source for writing `AGENTS.md` and defining the development workflow.
 | D-051 | Phase 1 Lighthouse audit; scripts load from root paths (`deployUrl: "/"`) so Cloudflare's preload hints resolve                                     | Accepted           | 2026-12-06 |
 | D-052 | Site icon: a dark "G." on caramel, as SVG with ICO and home-screen fallbacks                                                                        | Accepted           | 2026-12-22 |
 | D-053 | Motion without libraries; animated theme and language switches with View Transitions                                                                | Accepted           | 2026-12-22 |
+| D-054 | Content that appears on scroll and the hero's entrance                                                                                              | Accepted           | 2026-12-22 |
 
 ---
 
@@ -475,6 +476,14 @@ The owner initially objected to locale-in-URL because of page reloads. The reloa
   - **Language:** the texts cross-fade, and the highlight slides to the chosen language. The translations load before the transition starts, because the page stands still while it waits.
 - **Fallbacks:** without the API, or with `prefers-reduced-motion`, the change is immediate. The global reduced-motion rule also covers the `::view-transition-*` pseudo-elements, which `*` does not match.
 - **Scroll position:** switching the language used to send the visitor to the top, because it navigates to another URL. It is the same page, so that navigation now uses `scroll: 'manual'`.
+
+### D-054 — Content that appears on scroll
+
+- **Status:** Accepted · 2026-12-22
+- **`appReveal`** (`core/motion/reveal.ts`) makes a title, text or card fade in and rise when the visitor scrolls to it, once. Elements that arrive together appear one after another, 80 ms apart, in reading order.
+- **Visible by default:** the prerendered page hides nothing. The browser only hides, after rendering, what is still below the window, so nothing on screen flickers. Without JavaScript, without `IntersectionObserver`, with `prefers-reduced-motion` or on paper, everything is visible.
+- **Why not CSS scroll-driven animations:** they follow the scroll position, so content would stay half visible when the visitor stops, and not every browser supports them.
+- **The hero** uses CSS animations only, so it does not wait for the app. Its texts move but keep full opacity, because they must be readable from the first paint; the actions fade in and the "problem → solution" visual builds step by step.
 
 ### D-016 — Testing and quality
 
