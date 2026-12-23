@@ -626,7 +626,7 @@ interface Project {
   - `feature/**`, `fix/**`, `refactor/**`, `docs/**`.
 - **Release:**
   1. PR `develop` → `main` (**merge commit**), when `develop` is ready to ship.
-  2. release-please (Action on `main`) opens or updates a `chore(main): release X.Y.Z` PR that bumps the version and updates `CHANGELOG.md`, computed from the Conventional Commits.
+  2. release-please (Action on `main`) opens or updates a `chore(main): release X.Y.Z` PR that bumps the version and updates `CHANGELOG.md`, computed from the Conventional Commits. The action sets `target-branch: main`: by default it targets the repository's default branch, `develop` (2026-12-22).
   3. Merging that PR creates the `vX.Y.Z` tag and the GitHub Release.
   4. Back-merge `main` → `develop` (merge commit) so `develop` gets the version bump. Automated with an Action that opens the PR.
 - **Hotfix:** `hotfix/**` from `main`, PR to `main` (merge commit). release-please then opens a patch release PR. Back-merge to `develop` as above.
