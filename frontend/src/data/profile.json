@@ -1,6 +1,9 @@
 {
   "availableForWork": true,
-  "cv": {},
+  "cv": {
+    "en": "/cv/gabriel-antico-cv-en.pdf",
+    "es": "/cv/gabriel-antico-cv-es.pdf"
+  },
   "links": {
     "email": "gabriel.antico.dev@gmail.com",
     "github": "https://github.com/GabiAntico",
