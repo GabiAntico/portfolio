@@ -3,7 +3,7 @@ import { computed, inject, Injectable, PLATFORM_ID } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, PRIMARY_OUTLET, Router } from '@angular/router';
 import { TranslocoService } from '@jsverse/transloco';
-import { filter, map } from 'rxjs';
+import { filter, firstValueFrom, map } from 'rxjs';
 import { isLocale, Locale, LOCALE_STORAGE_KEY, LOCALES } from './locales';
 
 @Injectable({ providedIn: 'root' })
@@ -33,10 +33,20 @@ export class LocaleService {
     ) as Record<Locale, string>;
   });
 
-  /** Saves the choice and navigates to the current page in `locale`, without a reload. */
+  /** Loads the translations of `locale` ahead of `switchTo()`, so the switch itself is immediate. */
+  async preload(locale: Locale): Promise<void> {
+    await firstValueFrom(this.transloco.load(locale));
+  }
+
+  /**
+   * Saves the choice and navigates to the current page in `locale`, without a reload. It is the same
+   * page, so the visitor stays where they were reading instead of going back to the top.
+   */
   switchTo(locale: Locale): Promise<boolean> {
     this.savePreference(locale);
-    return this.router.navigateByUrl(this.localizedUrl(locale, this.router.url));
+    return this.router.navigateByUrl(this.localizedUrl(locale, this.router.url), {
+      scroll: 'manual',
+    });
   }
 
   /** `url` with its locale segment replaced by `locale`. */

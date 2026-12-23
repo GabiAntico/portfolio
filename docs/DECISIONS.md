@@ -68,6 +68,7 @@ It is the source for writing `AGENTS.md` and defining the development workflow.
 | D-050 | Case-study template: category and stage, key facts, numbered Markdown sections, previous and next project                                           | Accepted           | 2026-12-06 |
 | D-051 | Phase 1 Lighthouse audit; scripts load from root paths (`deployUrl: "/"`) so Cloudflare's preload hints resolve                                     | Accepted           | 2026-12-06 |
 | D-052 | Site icon: a dark "G." on caramel, as SVG with ICO and home-screen fallbacks                                                                        | Accepted           | 2026-12-22 |
+| D-053 | Motion without libraries; animated theme and language switches with View Transitions                                                                | Accepted           | 2026-12-22 |
 
 ---
 
@@ -463,6 +464,17 @@ The owner initially objected to locale-in-URL because of page reloads. The reloa
   - `apple-touch-icon.png` (180 px), `icon-192.png` and `icon-512.png`: home-screen icons, square and with the mark inside the maskable safe zone, because each system applies its own shape.
 - **`site.webmanifest`** only gives Android the name and icons for a home-screen shortcut. It sets no `display`, so the site opens as a normal browser page.
 - The paths are root-relative, like every other asset (D-051). After changing `favicon.svg`, export the other files again.
+
+### D-053 — Motion
+
+- **Status:** Accepted · 2026-12-22
+- **No animation library:** CSS transitions and animations plus browser APIs cover what the site needs, and the bundle stays small. The visual identity (section 6) sets the limits: short, functional and never constant.
+- **Shared values** in `styles.css`: the `ease-out-soft` easing for what moves into place, `--motion-base` (250 ms) for small elements and `--motion-slow` (500 ms) for large ones. Hover colors keep Tailwind's default duration.
+- **Whole-page changes** go through `ViewTransitions.run()` (`core/motion/`), a wrapper of the View Transitions API. It names the transition in `data-transition` on the root element, so `styles.css` can style each one, and waits for Angular to render before the browser captures the new page.
+  - **Theme:** the new theme grows in a circle from the toggle, whose sun and moon turn into each other. Other color transitions are off meanwhile: they would lag behind the circle.
+  - **Language:** the texts cross-fade, and the highlight slides to the chosen language. The translations load before the transition starts, because the page stands still while it waits.
+- **Fallbacks:** without the API, or with `prefers-reduced-motion`, the change is immediate. The global reduced-motion rule also covers the `::view-transition-*` pseudo-elements, which `*` does not match.
+- **Scroll position:** switching the language used to send the visitor to the top, because it navigates to another URL. It is the same page, so that navigation now uses `scroll: 'manual'`.
 
 ### D-016 — Testing and quality
 
