@@ -1,6 +1,7 @@
 import { ViewportScroller } from '@angular/common';
 import {
   afterNextRender,
+  afterRenderEffect,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -9,6 +10,7 @@ import {
   inject,
   signal,
   viewChild,
+  viewChildren,
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
@@ -50,7 +52,7 @@ import { ThemeToggle } from './theme-toggle';
           <nav
             id="site-nav"
             [attr.aria-label]="'shell.nav.label' | transloco"
-            class="absolute inset-x-0 top-full border-b border-border bg-background lg:static lg:mr-auto lg:block lg:border-0 lg:bg-transparent"
+            class="absolute inset-x-0 top-full border-b border-border bg-background lg:relative lg:top-auto lg:mr-auto lg:block lg:border-0 lg:bg-transparent"
             [class.hidden]="!menuOpen()"
           >
             <ul
@@ -59,11 +61,13 @@ import { ThemeToggle } from './theme-toggle';
               @for (link of links(); track link.item.labelKey) {
                 <li>
                   <a
+                    #navLink
                     [routerLink]="link.commands"
                     [fragment]="link.item.fragment"
                     [attr.aria-current]="link.current"
                     [attr.data-active]="link.current ? '' : null"
                     class="block rounded-lg py-3 text-fg-muted decoration-accent decoration-2 underline-offset-8 hover:text-fg data-active:text-fg data-active:underline lg:py-0"
+                    [class]="underline() ? 'lg:decoration-transparent' : ''"
                     (click)="closeMenu()"
                   >
                     {{ link.item.labelKey | transloco }}
@@ -71,6 +75,17 @@ import { ThemeToggle } from './theme-toggle';
                 </li>
               }
             </ul>
+            <!-- One line for every entry, so it slides between them. Until it is measured, and in
+                 the drop-down menu, the current entry has its own underline. -->
+            @if (underline(); as line) {
+              <span
+                aria-hidden="true"
+                data-underline
+                class="absolute top-full left-0 mt-[3px] hidden h-0.5 w-px origin-left bg-accent transition-[transform,opacity] duration-(--motion-base) ease-out-soft lg:block"
+                [style.transform]="'translateX(' + line.left + 'px) scaleX(' + line.width + ')'"
+                [style.opacity]="line.visible ? 1 : 0"
+              ></span>
+            }
           </nav>
         }
 
@@ -147,6 +162,9 @@ export class SiteHeader {
     }));
   });
   protected readonly menuOpen = signal(false);
+  /** Where the navigation's underline is; it stays there, hidden, while no entry is current. */
+  protected readonly underline = signal<Underline | undefined>(undefined);
+  private readonly navLinks = viewChildren<ElementRef<HTMLElement>>('navLink');
   private readonly menuButton = viewChild<ElementRef<HTMLButtonElement>>('menuButton');
   private readonly header = viewChild.required<ElementRef<HTMLElement>>('header');
 
@@ -154,12 +172,32 @@ export class SiteHeader {
     // `#section` links scroll the section below the sticky header, not under it.
     const scroller = inject(ViewportScroller);
     afterNextRender(() => scroller.setOffset(() => [0, this.header().nativeElement.offsetHeight]));
+    afterRenderEffect(() => this.placeUnderline());
+    const destroyRef = inject(DestroyRef);
+    afterNextRender(() => {
+      // The entries change size with the window and when the font loads.
+      if (typeof ResizeObserver !== 'undefined') {
+        const observer = new ResizeObserver(() => this.placeUnderline());
+        this.navLinks().forEach((link) => observer.observe(link.nativeElement));
+        destroyRef.onDestroy(() => observer.disconnect());
+      }
+    });
     this.router.events
       .pipe(
         filter((event) => event instanceof NavigationEnd),
-        takeUntilDestroyed(inject(DestroyRef)),
+        takeUntilDestroyed(destroyRef),
       )
       .subscribe(() => this.closeMenu());
+  }
+
+  private placeUnderline(): void {
+    const index = this.links().findIndex((link) => link.current);
+    const link = this.navLinks()[index]?.nativeElement;
+    this.underline.update((line) =>
+      link
+        ? { left: link.offsetLeft, width: link.offsetWidth, visible: true }
+        : line && { ...line, visible: false },
+    );
   }
 
   /** Closes the drop-down menu; with `returnFocus`, moves focus back to its button (Escape). */
@@ -172,6 +210,12 @@ export class SiteHeader {
       this.menuButton()?.nativeElement.focus();
     }
   }
+}
+
+interface Underline {
+  readonly left: number;
+  readonly width: number;
+  readonly visible: boolean;
 }
 
 function pageOf(url: string): string {

@@ -58,6 +58,23 @@ describe('HowIWorkSection', () => {
     expect(visiblePanels()).toEqual(['stage-panel-build']);
   });
 
+  it('moves the highlight to the selected stage, whose text comes from that side', async () => {
+    const { section, press } = await render();
+    const highlight = section.querySelector<HTMLElement>('[data-highlight]')!;
+    const text = () => section.querySelector('[role="tabpanel"]:not([hidden]) > div')!;
+    const first = highlight.style.transform;
+    expect(text().classList).not.toContain('animate-slide-in');
+
+    await press('ArrowRight');
+    expect(highlight.style.transform).not.toBe(first);
+    expect(text().classList).toContain('animate-slide-in');
+    expect(text().getAttribute('style')).toContain('--slide-from: 1.5rem');
+
+    await press('ArrowLeft');
+    expect(highlight.style.transform).toBe(first);
+    expect(text().getAttribute('style')).toContain('--slide-from: -1.5rem');
+  });
+
   it('moves between stages with the arrow keys, Home and End, wrapping around', async () => {
     const { tabs, visiblePanels, press } = await render();
 

@@ -6,6 +6,7 @@ import { SITE_CONFIG } from '../../core/config/site-config';
 import { LocaleService } from '../../core/i18n/locale.service';
 import { DEFAULT_LOCALE, isLocale } from '../../core/i18n/locales';
 import { renderMarkdown } from '../../core/markdown/render-markdown';
+import { ProjectCover } from '../../core/motion/project-cover';
 import { Reveal } from '../../core/motion/reveal';
 import { CASE_STUDY_SECTIONS, Project } from '../../core/projects/project';
 import { SeoService } from '../../core/seo/seo.service';
@@ -19,7 +20,7 @@ import { ProjectYears } from './project-years';
  */
 @Component({
   selector: 'app-project-detail-page',
-  imports: [NgOptimizedImage, RouterLink, TranslocoPipe, ProjectYears, Reveal],
+  imports: [NgOptimizedImage, RouterLink, TranslocoPipe, ProjectCover, ProjectYears, Reveal],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <article class="page-container py-16 sm:py-24">
@@ -60,6 +61,7 @@ import { ProjectYears } from './project-years';
         [height]="project().coverImage.height"
         [alt]="project().coverImage.alt[locale()]"
         priority
+        [appProjectCover]="project().slug"
         class="mt-10 h-auto w-full rounded-xl border border-border"
       />
 

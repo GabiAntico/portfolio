@@ -1,9 +1,14 @@
 import { Route, Routes } from '@angular/router';
 import { LocaleRedirect } from './core/i18n/locale-redirect';
 import { defaultLocaleGuard, localeGuard } from './core/i18n/locale.guard';
+import { animatePageChange } from './core/motion/page-transition';
 import { RouteSeo } from './core/seo/route-seo';
 import { adjacentProjectsResolver, projectResolver } from './features/projects/project.resolver';
 import { projectsResolver } from './features/projects/projects.resolver';
+
+const loadHome = () => import('./features/home/home').then((m) => m.Home);
+const loadProjectDetail = () =>
+  import('./features/projects/project-detail-page').then((m) => m.ProjectDetailPage);
 
 /** The 404 page, kept out of search results (D-041). */
 const notFoundPage = {
@@ -39,7 +44,8 @@ export const routes: Routes = [
       {
         path: '',
         pathMatch: 'full',
-        loadComponent: () => import('./features/home/home').then((m) => m.Home),
+        loadComponent: loadHome,
+        canActivate: [animatePageChange(loadHome)],
         resolve: { projects: projectsResolver },
         data: {
           seo: {
@@ -51,8 +57,8 @@ export const routes: Routes = [
       {
         // Sets its SEO tags from the project, so it has no `data.seo` (D-035).
         path: 'projects/:slug',
-        loadComponent: () =>
-          import('./features/projects/project-detail-page').then((m) => m.ProjectDetailPage),
+        loadComponent: loadProjectDetail,
+        canActivate: [animatePageChange(loadProjectDetail)],
         resolve: { project: projectResolver, adjacent: adjacentProjectsResolver },
       },
       // Prerendered per locale and published as `/<lang>/404.html` by the post-build step.

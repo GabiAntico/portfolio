@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { ScrollReveal } from './reveal';
+import { ViewTransitions } from './view-transitions';
 
 class FakeIntersectionObserver {
   static instance?: FakeIntersectionObserver;
@@ -68,6 +69,20 @@ describe('ScrollReveal', () => {
     vi.stubGlobal('IntersectionObserver', undefined);
 
     expect(observe(1200).dataset['reveal']).toBeUndefined();
+  });
+
+  it('waits until a page transition ends', async () => {
+    let finish!: () => void;
+    let running: Promise<void> | undefined = new Promise((resolve) => (finish = resolve));
+    vi.spyOn(TestBed.inject(ViewTransitions), 'running', 'get').mockImplementation(() => running);
+    const element = observe(1200);
+    document.body.append(element);
+    expect(element.dataset['reveal']).toBeUndefined();
+
+    running = undefined;
+    finish();
+    await vi.waitFor(() => expect(element.dataset['reveal']).toBe('hidden'));
+    element.remove();
   });
 
   it('shows the elements the visitor reaches, from top to bottom and only once', () => {

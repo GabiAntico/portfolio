@@ -25,6 +25,7 @@ describe('SiteHeader', () => {
     section?: string,
     profile: Profile = { availableForWork: false, cv: {}, links: {} },
   ) {
+    const activeSection = signal<string | undefined>(section);
     TestBed.configureTestingModule({
       providers: [
         provideRouter([
@@ -34,14 +35,14 @@ describe('SiteHeader', () => {
         ]),
         provideTransloco({ config: { availableLangs: ['en', 'es'], defaultLang: 'en' } }),
         { provide: NAV_ITEMS, useValue: navItems },
-        { provide: ActiveSection, useValue: { id: signal(section) } },
+        { provide: ActiveSection, useValue: { id: activeSection } },
         { provide: PROFILE, useValue: profile },
       ],
     });
     TestBed.inject(TranslocoService).setActiveLang(lang);
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl(url);
-    return { harness, header: harness.routeNativeElement! };
+    return { harness, header: harness.routeNativeElement!, activeSection };
   }
 
   const navLinks = (header: HTMLElement) => [
@@ -112,6 +113,29 @@ describe('SiteHeader', () => {
 
     expect(await current()).toEqual(['page', null, null]);
     expect(await current('about')).toEqual([null, null, 'true']);
+  });
+
+  it('slides one underline to the current entry and hides it while there is none', async () => {
+    vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(50);
+    vi.spyOn(HTMLElement.prototype, 'offsetLeft', 'get').mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      return this.textContent!.trim() === 'about' ? 200 : 0;
+    });
+    const { harness, header, activeSection } = await renderAt('/en', 'en');
+    const underline = header.querySelector<HTMLElement>('[data-underline]')!;
+    expect(underline.style.transform).toBe('translateX(0px) scaleX(50)');
+
+    activeSection.set('about');
+    await harness.fixture.whenStable();
+    expect(underline.style.transform).toBe('translateX(200px) scaleX(50)');
+    expect(underline.style.opacity).toBe('1');
+
+    activeSection.set('contact');
+    await harness.fixture.whenStable();
+    expect(underline.style.transform).toBe('translateX(200px) scaleX(50)');
+    expect(underline.style.opacity).toBe('0');
+    vi.restoreAllMocks();
   });
 
   it('opens and closes the drop-down menu with its button', async () => {
