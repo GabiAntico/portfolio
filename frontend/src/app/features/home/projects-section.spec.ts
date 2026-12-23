@@ -66,7 +66,7 @@ describe('ProjectsSection', () => {
       projectFixture({ slug: 'lab', featured: true }),
       projectFixture({ slug: 'aula', featured: true }),
     ]);
-    const texts = [...section.querySelectorAll(':scope > article > div')];
+    const texts = [...section.querySelectorAll(':scope > article > div:not(:has(img))')];
 
     expect(texts.map((text) => text.classList.contains('lg:order-last'))).toEqual([true, false]);
   });

@@ -8,6 +8,7 @@ import {
   Injectable,
 } from '@angular/core';
 import { prefersReducedMotion } from './reduced-motion';
+import { ViewTransitions } from './view-transitions';
 
 /** Delay between elements that appear together, and how many of them wait. */
 const STAGGER_MS = 80;
@@ -22,10 +23,22 @@ const MAX_STAGGERED = 5;
 @Injectable({ providedIn: 'root' })
 export class ScrollReveal {
   private readonly document = inject(DOCUMENT);
+  private readonly transitions = inject(ViewTransitions);
   private observer?: IntersectionObserver;
 
   /** Browser only: call it after rendering. */
   observe(element: HTMLElement): void {
+    const { running } = this.transitions;
+    if (running) {
+      // The new page is still finding its scroll position, and a transition must show it complete.
+      const retry = () => {
+        if (element.isConnected) {
+          this.observe(element);
+        }
+      };
+      running.then(retry, retry);
+      return;
+    }
     if (typeof IntersectionObserver === 'undefined' || prefersReducedMotion(this.document)) {
       return;
     }

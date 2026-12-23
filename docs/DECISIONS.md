@@ -70,6 +70,7 @@ It is the source for writing `AGENTS.md` and defining the development workflow.
 | D-052 | Site icon: a dark "G." on caramel, as SVG with ICO and home-screen fallbacks                                                                        | Accepted           | 2026-12-22 |
 | D-053 | Motion without libraries; animated theme and language switches with View Transitions                                                                | Accepted           | 2026-12-22 |
 | D-054 | Content that appears on scroll and the hero's entrance                                                                                              | Accepted           | 2026-12-22 |
+| D-055 | Animated page changes, navigation underline, covers and stages                                                                                      | Accepted           | 2026-12-22 |
 
 ---
 
@@ -484,6 +485,16 @@ The owner initially objected to locale-in-URL because of page reloads. The reloa
 - **Visible by default:** the prerendered page hides nothing. The browser only hides, after rendering, what is still below the window, so nothing on screen flickers. Without JavaScript, without `IntersectionObserver`, with `prefers-reduced-motion` or on paper, everything is visible.
 - **Why not CSS scroll-driven animations:** they follow the scroll position, so content would stay half visible when the visitor stops, and not every browser supports them.
 - **The hero** uses CSS animations only, so it does not wait for the app. Its texts move but keep full opacity, because they must be readable from the first paint; the actions fade in and the "problem → solution" visual builds step by step.
+
+### D-055 — Page changes, navigation and projects
+
+- **Status:** Accepted · 2026-12-22
+- **From a project to its case study, and back:** the pages cross-fade and the project's cover moves to its place in the other page. `appProjectCover` names a cover only while it moves: the browser draws named elements above the page, so the covers of other projects would pass over it.
+- **`animatePageChange()` (a guard) instead of the router's `withViewTransitions()`:** that feature animates every navigation, so it would replace the language transition (D-053), run for `#section` links and ignore `prefers-reduced-motion`. The guard loads the page's code first, because the page stands still while a transition waits. It leaves out the first page and the back gestures that the browser animates itself.
+- **`appReveal` waits for the transition to end** (D-054): otherwise a cover below the first screen would be hidden when the browser captures the new page.
+- **Navigation:** one underline slides between the entries. It is measured in the browser, so the prerendered page, and the drop-down menu, keep the underline of the link itself.
+- **Projects:** the cover zooms slightly on hover, and the whole block of a main project is now its link, like the cards: the zoom suggests that the cover can be clicked.
+- **"How I work" stages:** the highlight slides to the selected tab and its text comes in from that side.
 
 ### D-016 — Testing and quality
 
