@@ -19,6 +19,8 @@ describe('ThemeToggle', () => {
 
   afterEach(() => {
     delete root.dataset['theme'];
+    root.removeAttribute('style');
+    vi.restoreAllMocks();
   });
 
   function render() {
@@ -44,6 +46,20 @@ describe('ThemeToggle', () => {
     root.dataset['theme'] = 'light';
 
     expect(render().button.getAttribute('aria-label')).toBe('Switch to dark theme');
+  });
+
+  it('grows the new theme from its center to the farthest corner of the window', () => {
+    const { button } = render();
+    vi.spyOn(button, 'getBoundingClientRect').mockReturnValue(new DOMRect(280, 10, 40, 40));
+    vi.spyOn(root, 'clientWidth', 'get').mockReturnValue(400);
+    vi.spyOn(root, 'clientHeight', 'get').mockReturnValue(430);
+
+    button.click();
+
+    // Center at (300, 30); the farthest corner is the bottom left one, 300 × 400 away.
+    expect(root.style.getPropertyValue('--reveal-x')).toBe('300px');
+    expect(root.style.getPropertyValue('--reveal-y')).toBe('30px');
+    expect(root.style.getPropertyValue('--reveal-radius')).toBe('500px');
   });
 
   it('switches the theme and updates its label on click', async () => {

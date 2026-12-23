@@ -18,6 +18,11 @@
 @theme {
   --font-sans: 'Manrope Variable', ui-sans-serif, system-ui, sans-serif;
 
+  /* Motion (D-053): the easing of what moves into place, and durations by its size. */
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-base: 250ms;
+  --motion-slow: 500ms;
+
   --color-*: initial;
 
   --color-background: #191613;
@@ -91,6 +96,65 @@
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
+    }
+
+    /* `*` does not match these: they hang from the root element, outside the page. */
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+      animation: none !important;
+    }
+  }
+}
+
+/*
+ * Page transitions (D-053). ViewTransitions sets data-transition on the root element while one runs.
+ */
+@layer base {
+  /* The page stays usable meanwhile: a second click on the button goes through. */
+  ::view-transition {
+    pointer-events: none;
+  }
+
+  /* Theme: the new page grows in a circle from the toggle, over the old one. */
+  [data-transition='theme']::view-transition-old(root) {
+    animation: none;
+  }
+
+  [data-transition='theme']::view-transition-new(root) {
+    animation: theme-reveal var(--motion-slow) var(--ease-in-out);
+    mix-blend-mode: normal;
+  }
+
+  /* Colors switch at once inside the circle; only the toggle's icons keep their own transition. */
+  [data-transition='theme'] :not(app-theme-toggle svg) {
+    transition: none !important;
+  }
+
+  /* Language: the texts cross-fade; the switcher stays out of it, so its highlight slides in view. */
+  [data-transition='language']::view-transition-old(root),
+  [data-transition='language']::view-transition-new(root) {
+    animation-duration: var(--motion-base);
+  }
+
+  [data-transition='language'] app-language-switcher {
+    view-transition-name: language-switcher;
+  }
+
+  [data-transition='language']::view-transition-old(language-switcher) {
+    display: none;
+  }
+
+  [data-transition='language']::view-transition-new(language-switcher) {
+    animation: none;
+  }
+
+  @keyframes theme-reveal {
+    from {
+      clip-path: circle(0 at var(--reveal-x) var(--reveal-y));
+    }
+    to {
+      clip-path: circle(var(--reveal-radius) at var(--reveal-x) var(--reveal-y));
     }
   }
 }
