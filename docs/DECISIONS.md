@@ -67,6 +67,7 @@ It is the source for writing `AGENTS.md` and defining the development workflow.
 | D-049 | Contact section with the profile's actions; "Contact" call to action in the navbar; hero falls back to it without a CV                              | Accepted           | 2026-12-06 |
 | D-050 | Case-study template: category and stage, key facts, numbered Markdown sections, previous and next project                                           | Accepted           | 2026-12-06 |
 | D-051 | Phase 1 Lighthouse audit; scripts load from root paths (`deployUrl: "/"`) so Cloudflare's preload hints resolve                                     | Accepted           | 2026-12-06 |
+| D-052 | Site icon: a dark "G." on caramel, as SVG with ICO and home-screen fallbacks                                                                        | Accepted           | 2026-12-22 |
 
 ---
 
@@ -451,6 +452,17 @@ The owner initially objected to locale-in-URL because of page reloads. The reloa
   (*) Cloudflare sends `x-robots-tag: noindex` on every preview deployment, and Lighthouse's "page is blocked from indexing" audit fails because of it. Production does not send it. Run against the local build, which does not send the header, SEO is 100 for `/es/` and `/en/`. The 404 page is `noindex` on purpose (D-041).
 
 - **Target met** (Lighthouse ≥ 95 in every category, D-016) for the pages that exist. Lighthouse CI in the PR workflow stays a phase 2 item (D-016).
+
+### D-052 — Site icon
+
+- **Status:** Accepted · 2026-12-22
+- **Mark:** the "G." of the header's "GA." wordmark, in Manrope ExtraBold: dark (`#191613`) on caramel (`#d69f55`). Compared at 16 px on light and dark browser tabs with "GA." (unreadable that small), a light "G." on the dark background (its shape disappears on dark tabs) and a symbol of the problem → solution flow (reads as a Git icon).
+- **Files** in `frontend/public/`:
+  - `favicon.svg`: the source, and the one most current browsers use. The letter is an outline, so it needs no font. The colors are the only HEX values outside the tokens, because an icon file cannot read the page's CSS.
+  - `favicon.ico` (16, 32 and 48 px): for browsers without SVG icons and for clients that ask for `/favicon.ico` directly.
+  - `apple-touch-icon.png` (180 px), `icon-192.png` and `icon-512.png`: home-screen icons, square and with the mark inside the maskable safe zone, because each system applies its own shape.
+- **`site.webmanifest`** only gives Android the name and icons for a home-screen shortcut. It sets no `display`, so the site opens as a normal browser page.
+- The paths are root-relative, like every other asset (D-051). After changing `favicon.svg`, export the other files again.
 
 ### D-016 — Testing and quality
 

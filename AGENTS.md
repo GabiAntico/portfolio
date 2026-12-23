@@ -41,7 +41,7 @@ Personal portfolio of Gabriel Antico, shown to companies and recruiters. The cod
 │   ├── src/data/             # projects.json, profile.json, stack.json and background.json (site content, validated by their specs)
 │   ├── src/i18n/             # en.json, es.json (UI translations)
 │   ├── src/index.html        # inline theme and locale-redirect scripts
-│   ├── public/               # static files: favicon, og-image.png (link-preview image, D-042)
+│   ├── public/               # static files: site icons and manifest (D-052), og-image.png (link-preview image, D-042)
 │   └── scripts/              # post-build steps: 404 pages (D-041), sitemap.xml and robots.txt (D-042)
 ├── backend/                  # Spring Boot API (phase 3, not created yet)
 ├── .agents/skills/           # agent skills shared by every tool (incremental-handoff)
