@@ -1,5 +1,9 @@
 {
-  "availableForWork": false,
+  "availableForWork": true,
   "cv": {},
-  "links": {}
+  "links": {
+    "email": "gabriel.antico.dev@gmail.com",
+    "github": "https://github.com/GabiAntico",
+    "linkedin": "https://www.linkedin.com/in/gabiantico/"
+  }
 }
