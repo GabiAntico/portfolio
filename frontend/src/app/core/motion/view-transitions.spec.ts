@@ -65,6 +65,37 @@ describe('ViewTransitions', () => {
     expect(root.dataset['transition']).toBeUndefined();
   });
 
+  it('tells whether a transition is running', async () => {
+    const { finish } = stubApi();
+    const transitions = TestBed.inject(ViewTransitions);
+    expect(transitions.running).toBeUndefined();
+
+    const done = run(vi.fn());
+    expect(transitions.running).toBeInstanceOf(Promise);
+
+    finish(0);
+    await done;
+    expect(transitions.running).toBeUndefined();
+  });
+
+  it('tells whether the browser animated the last back or forward navigation', () => {
+    const transitions = TestBed.inject(ViewTransitions);
+    // Not every test environment knows this option of the event, so it is defined on it.
+    const goBack = (hasUAVisualTransition: boolean) =>
+      window.dispatchEvent(
+        Object.defineProperty(new PopStateEvent('popstate'), 'hasUAVisualTransition', {
+          value: hasUAVisualTransition,
+        }),
+      );
+    expect(transitions.animatedByBrowser).toBe(false);
+
+    goBack(true);
+    expect(transitions.animatedByBrowser).toBe(true);
+
+    goBack(false);
+    expect(transitions.animatedByBrowser).toBe(false);
+  });
+
   it('keeps the name when a newer transition replaces an older one', async () => {
     const { finish } = stubApi();
     const first = run(vi.fn());
