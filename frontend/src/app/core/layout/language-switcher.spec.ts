@@ -5,6 +5,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { provideTransloco } from '@jsverse/transloco';
 import { localeGuard } from '../i18n/locale.guard';
 import { BundledTranslocoLoader } from '../i18n/transloco-loader';
+import { LocaleService } from '../i18n/locale.service';
 import { ViewTransitions } from '../motion/view-transitions';
 import { LanguageSwitcher } from './language-switcher';
 
@@ -56,6 +57,18 @@ describe('LanguageSwitcher', () => {
     expect(link('en').getAttribute('aria-current')).toBe('true');
     expect(highlight.style.transform).toBe('translateX(0%)');
     expect(navigate).toHaveBeenCalledWith('/en', { scroll: 'manual' });
+  });
+
+  it('opens the other page with a full load when its translations cannot be loaded', async () => {
+    const { link } = await render();
+    const localeService = TestBed.inject(LocaleService);
+    vi.spyOn(localeService, 'preload').mockRejectedValue(new Error('offline'));
+    const openIn = vi.spyOn(localeService, 'openIn').mockReturnValue();
+
+    link('en').click();
+
+    await vi.waitFor(() => expect(openIn).toHaveBeenCalledWith('en'));
+    expect(TestBed.inject(Router).url).toBe('/es');
   });
 
   it('does nothing when the active locale is chosen again', async () => {

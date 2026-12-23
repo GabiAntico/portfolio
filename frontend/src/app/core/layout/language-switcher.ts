@@ -53,7 +53,13 @@ export class LanguageSwitcher {
       return;
     }
     // The page is still while a transition waits for its update: load the texts before it starts.
-    await this.localeService.preload(locale);
+    try {
+      await this.localeService.preload(locale);
+    } catch {
+      // Offline, or a new version of the site replaced the file: the other page brings its own.
+      this.localeService.openIn(locale);
+      return;
+    }
     await this.transitions.run('language', () => this.localeService.switchTo(locale));
   }
 }

@@ -1,4 +1,4 @@
-import { isPlatformBrowser } from '@angular/common';
+import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { computed, inject, Injectable, PLATFORM_ID } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, PRIMARY_OUTLET, Router } from '@angular/router';
@@ -8,6 +8,7 @@ import { isLocale, Locale, LOCALE_STORAGE_KEY, LOCALES } from './locales';
 
 @Injectable({ providedIn: 'root' })
 export class LocaleService {
+  private readonly document = inject(DOCUMENT);
   private readonly router = inject(Router);
   private readonly transloco = inject(TranslocoService);
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
@@ -47,6 +48,12 @@ export class LocaleService {
     return this.router.navigateByUrl(this.localizedUrl(locale, this.router.url), {
       scroll: 'manual',
     });
+  }
+
+  /** Like `switchTo()`, but with a full page load, which does not depend on the running app. */
+  openIn(locale: Locale): void {
+    this.savePreference(locale);
+    this.document.location.assign(this.localizedUrl(locale, this.router.url));
   }
 
   /** `url` with its locale segment replaced by `locale`. */
