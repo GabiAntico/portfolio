@@ -1,0 +1,40 @@
+{
+  "highlighted": ["Java", "Spring Boot", "Angular", "TypeScript"],
+  "groups": [
+    {
+      "id": "backend",
+      "technologies": ["Java", "Spring Boot", "REST", "JPA/Hibernate"]
+    },
+    {
+      "id": "frontend",
+      "technologies": ["Angular", "TypeScript", "RxJS", "Signals", "Tailwind CSS", "PrimeNG"]
+    },
+    {
+      "id": "data",
+      "technologies": ["PostgreSQL", "SQL", "Supabase", "Neon"]
+    },
+    {
+      "id": "engineering",
+      "technologies": [
+        "SOLID",
+        { "en": "Design patterns", "es": "Patrones de diseño" },
+        { "en": "Microservices", "es": "Microservicios" },
+        "Testing",
+        { "en": "Domain modeling", "es": "Modelado de dominio" }
+      ]
+    },
+    {
+      "id": "tools",
+      "technologies": ["Git", "GitHub", "Docker", "Linux", "Render", "Vercel", "Netlify"]
+    },
+    {
+      "id": "ai",
+      "technologies": [
+        "Codex",
+        "Claude Code",
+        "MCP",
+        { "en": "Spec-driven work", "es": "Trabajo por especificaciones" }
+      ]
+    }
+  ]
+}

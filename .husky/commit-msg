@@ -1,0 +1,2 @@
+# Enforces Conventional Commits (D-030).
+pnpm exec commitlint --edit "$1"

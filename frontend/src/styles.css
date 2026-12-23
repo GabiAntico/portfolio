@@ -1,0 +1,184 @@
+@import 'tailwindcss';
+/* Self-hosted typeface (D-037): no request to third-party font servers. */
+@import '@fontsource-variable/manrope';
+
+/*
+ * Shows content for one theme only, e.g. the toggle's sun and moon icons (light:hidden).
+ * It works from the first paint, before hydration. Never use it for colors: tokens switch on their own.
+ */
+@custom-variant light (&:where([data-theme='light'], [data-theme='light'] *));
+
+/*
+ * Design tokens: "Caramel and Rust" (docs/design/visual-identity.md, D-036).
+ * Components use only these semantic utilities (bg-surface, text-fg-muted, border-border…);
+ * Tailwind's default palette is disabled so no raw color can slip in.
+ * Dark is the default: it is the preferred theme and the fallback without JavaScript.
+ * The inline script in index.html sets data-theme before the first paint.
+ */
+@theme {
+  --font-sans: 'Manrope Variable', ui-sans-serif, system-ui, sans-serif;
+
+  --color-*: initial;
+
+  --color-background: #191613;
+  --color-surface: #27211c;
+  --color-surface-subtle: #211c17;
+  --color-fg: #f1e2c1; /* text-primary */
+  --color-fg-muted: #b5a89b; /* text-secondary */
+  --color-accent: #d69f55;
+  --color-accent-hover: #e4b474;
+  --color-on-accent: #191613;
+  --color-accent-decorative: #89391b;
+  --color-accent-secondary: #af641b;
+  --color-border: #49372a;
+  --color-border-strong: #8c755c;
+  --color-focus: #d69f55;
+}
+
+:root[data-theme='light'] {
+  --color-background: #faf6ee;
+  --color-surface: #f1e2c1;
+  --color-surface-subtle: #fffcf7;
+  --color-fg: #39271f;
+  --color-fg-muted: #725b49;
+  --color-accent: #89391b;
+  --color-accent-hover: #702d15;
+  --color-on-accent: #ffffff;
+  --color-accent-decorative: #d69f55;
+  --color-accent-secondary: #af641b;
+  --color-border: #dfcfb8;
+  --color-border-strong: #94765d;
+  --color-focus: #89391b;
+}
+
+@layer base {
+  /* Anchor jumps the browser makes itself (before the app starts) stop below the sticky header (D-045). */
+  section[id] {
+    scroll-margin-top: --spacing(16);
+  }
+
+  :root {
+    color-scheme: dark;
+  }
+
+  :root[data-theme='light'] {
+    color-scheme: light;
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-fg);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Tailwind v4 Preflight gives buttons the default arrow cursor; restore the pointer (D-037). */
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* Shared page width and side padding: header, footer and every page use it (D-037). */
+@utility page-container {
+  width: 100%;
+  max-width: var(--container-6xl);
+  margin-inline: auto;
+  padding-inline: --spacing(4);
+
+  @variant sm {
+    padding-inline: --spacing(6);
+  }
+}
+
+/* Content rendered from Markdown (project descriptions), styled with the design tokens (D-039). */
+@utility markdown {
+  line-height: 1.75;
+
+  & > * + * {
+    margin-top: --spacing(4);
+  }
+
+  & h2 {
+    margin-top: --spacing(10);
+    font-size: var(--text-2xl);
+    line-height: var(--text-2xl--line-height);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: var(--tracking-tight);
+  }
+
+  & h3 {
+    margin-top: --spacing(8);
+    font-size: var(--text-xl);
+    line-height: var(--text-xl--line-height);
+    font-weight: var(--font-weight-bold);
+  }
+
+  & :is(h2, h3) + * {
+    margin-top: --spacing(3);
+  }
+
+  & :is(ul, ol) {
+    padding-left: --spacing(6);
+  }
+
+  & ul {
+    list-style-type: disc;
+  }
+
+  & ol {
+    list-style-type: decimal;
+  }
+
+  & li + li {
+    margin-top: --spacing(2);
+  }
+
+  & li::marker {
+    color: var(--color-fg-muted);
+  }
+
+  & a {
+    color: var(--color-accent);
+    text-decoration-line: underline;
+    text-underline-offset: 4px;
+    border-radius: var(--radius-sm);
+  }
+
+  & a:hover {
+    color: var(--color-accent-hover);
+  }
+
+  & strong {
+    font-weight: var(--font-weight-semibold);
+  }
+
+  & code {
+    padding: 0.125em 0.375em;
+    border-radius: var(--radius-sm);
+    background-color: var(--color-surface);
+    font-size: 0.875em;
+  }
+
+  & blockquote {
+    padding-left: --spacing(4);
+    border-left: 2px solid var(--color-border-strong);
+    color: var(--color-fg-muted);
+  }
+}

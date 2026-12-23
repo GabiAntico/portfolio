@@ -1,0 +1,2 @@
+# Formats and lints only the staged files (D-028).
+pnpm exec lint-staged

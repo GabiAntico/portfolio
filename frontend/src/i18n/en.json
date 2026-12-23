@@ -1,0 +1,243 @@
+{
+  "home": {
+    "hero": {
+      "greeting": "Hi, I'm Gabriel Antico",
+      "role": "Full Stack Developer",
+      "title": "I turn real problems into",
+      "highlight": "software solutions.",
+      "description": "I build applications with Java, Spring Boot and Angular. I like to understand the needs behind each project and turn them into solutions that are useful, maintainable and easy to use.",
+      "cta": "Explore projects",
+      "cv": "Download CV",
+      "contact": "Contact me",
+      "available": "Open to job opportunities",
+      "location": "Córdoba, Argentina",
+      "links": {
+        "github": "GitHub",
+        "linkedin": "LinkedIn",
+        "email": "Email"
+      },
+      "flow": {
+        "label": "From problem to solution",
+        "problem": "Problem",
+        "design": "Design",
+        "build": "Build",
+        "solution": "Solution"
+      }
+    },
+    "projects": {
+      "eyebrow": "02 / Projects",
+      "title": "From real problems to working products.",
+      "intro": "A selection of projects where I applied what I know to solve needs, design solutions and take on technical challenges.",
+      "featured": "Featured project",
+      "explore": "Explore case study",
+      "empty": "Projects are being added. Check back soon."
+    },
+    "howIWork": {
+      "eyebrow": "03 / How I work",
+      "title": "Building software starts before writing code.",
+      "intro": "I like to understand what needs solving, weigh the alternatives and build incrementally. I want every technical decision to make sense for the problem at hand.",
+      "stagesLabel": "Stages of my work",
+      "stages": {
+        "detect": {
+          "name": "Detect",
+          "text": "I understand the context, identify the need and look for the value a solution can bring.",
+          "meta": "Problem · Users · Requirements"
+        },
+        "design": {
+          "name": "Design",
+          "text": "I weigh alternatives, model the domain and choose a structure that fits the project's needs.",
+          "meta": "Architecture · Modeling · Planning"
+        },
+        "build": {
+          "name": "Build",
+          "text": "I develop incrementally, aiming for clear, simple and maintainable code.",
+          "meta": "Implementation · Integration · Review"
+        },
+        "validate": {
+          "name": "Validate",
+          "text": "I check that the solution behaves as expected and investigate the problems that come up during development.",
+          "meta": "Testing · Debugging · Validation"
+        },
+        "evolve": {
+          "name": "Evolve",
+          "text": "I bring in lessons and feedback to fix problems, refactor and improve the product.",
+          "meta": "Feedback · Refactoring · Iteration"
+        }
+      },
+      "principles": {
+        "value": {
+          "title": "Value first",
+          "text": "I'd rather solve a concrete need than add features without a clear purpose."
+        },
+        "judgment": {
+          "title": "Technical judgment",
+          "text": "I try to understand why a solution fits and what trade-offs it involves."
+        },
+        "improvement": {
+          "title": "Continuous improvement",
+          "text": "I see every project as a chance to learn, revisit decisions and improve the way I work."
+        }
+      },
+      "ai": {
+        "title": "AI-assisted development",
+        "text": "I use AI agents as development tools: to plan tasks, explore alternatives and speed up implementation. I stay responsible for the technical decisions and review the result before integrating it."
+      }
+    },
+    "stack": {
+      "eyebrow": "04 / Tech stack",
+      "title": "My toolbox.",
+      "intro": "Technologies and fundamentals I use to build applications, from the interface and business logic to persistence and deployment.",
+      "main": "Main stack",
+      "usedIn": "Projects built with {{technology}}",
+      "groups": {
+        "backend": {
+          "title": "Backend",
+          "description": "APIs, services and business logic."
+        },
+        "frontend": {
+          "title": "Frontend",
+          "description": "Functional, reactive web interfaces."
+        },
+        "data": {
+          "title": "Data",
+          "description": "Data modeling, persistence and access."
+        },
+        "engineering": {
+          "title": "Software engineering",
+          "description": "Maintainable solution design and component integration."
+        },
+        "tools": {
+          "title": "Tools and deployment",
+          "description": "Version control, environments and application deployment."
+        },
+        "ai": {
+          "title": "AI-assisted development",
+          "description": "Planning and development with agents, under technical supervision."
+        }
+      }
+    },
+    "background": {
+      "eyebrow": "05 / Background",
+      "title": "My professional path.",
+      "intro": "My background combines university studies, building software projects and the experience of solving problems in direct contact with users.",
+      "kinds": {
+        "education": "Education",
+        "work": "Work experience",
+        "projects": "Projects"
+      },
+      "viewProjects": "View projects"
+    },
+    "about": {
+      "eyebrow": "06 / About me",
+      "title": "Beyond the code.",
+      "paragraphs": {
+        "origin": "I'm Gabriel Antico, from Córdoba, Argentina. I enjoy understanding how things work, taking on complex problems and finding ways to improve what already exists.",
+        "balance": "Over the last few years I have combined university studies, work, software projects and competitive calisthenics. The sport taught me that progress takes consistency, discipline and the ability to keep improving even when results are not immediate.",
+        "mindset": "I bring that same mindset to development: I like to take on challenges, learn from mistakes and commit to what I build. I want to join a team where I can contribute, learn from other professionals and grow as a developer."
+      },
+      "values": {
+        "discipline": {
+          "title": "Discipline",
+          "text": "Keeping the commitment beyond motivation."
+        },
+        "curiosity": {
+          "title": "Curiosity",
+          "text": "Seeking to understand how and why things work."
+        },
+        "responsibility": {
+          "title": "Responsibility",
+          "text": "Owning my decisions and commitments."
+        },
+        "consistency": {
+          "title": "Consistency",
+          "text": "Putting steady progress ahead of quick results."
+        }
+      }
+    },
+    "contact": {
+      "eyebrow": "07 / Contact",
+      "title": "Let's build something together.",
+      "text": "I'm open to opportunities as a Full Stack developer, to collaborating on software projects and to talking about new challenges. If you think I can contribute to your team or project, I'd love to hear about it.",
+      "email": "Write to me",
+      "linkedin": "Connect on LinkedIn",
+      "github": "GitHub",
+      "cv": "Download CV"
+    },
+    "meta": {
+      "title": "Gabriel Antico — Software Developer",
+      "description": "Portfolio of Gabriel Antico, software developer: projects that solve real problems, built with Angular and Java."
+    }
+  },
+  "languageSwitcher": {
+    "label": "Language"
+  },
+  "themeToggle": {
+    "toLight": "Switch to light theme",
+    "toDark": "Switch to dark theme"
+  },
+  "shell": {
+    "skipToContent": "Skip to content",
+    "nav": {
+      "label": "Main",
+      "home": "Home",
+      "projects": "Projects",
+      "stack": "Stack",
+      "background": "Background",
+      "about": "About me"
+    },
+    "contact": "Contact",
+    "footer": {
+      "role": "Full Stack Developer",
+      "location": "Córdoba, Argentina",
+      "source": "Source code",
+      "backToTop": "Back to top"
+    },
+    "menu": {
+      "open": "Open menu",
+      "close": "Close menu"
+    }
+  },
+  "projects": {
+    "stack": "Technologies",
+    "present": "present",
+    "stage": {
+      "in-use": "In use",
+      "academic": "Academic",
+      "prototype": "Prototype",
+      "in-development": "In development"
+    },
+    "detail": {
+      "back": "Back to projects",
+      "role": "Role",
+      "team": "Team",
+      "period": "Period",
+      "links": "Links",
+      "link": {
+        "repository": "Source code",
+        "website": "Website"
+      },
+      "sections": {
+        "context": "Context and problem",
+        "solution": "Solution and features",
+        "contribution": "My individual contribution",
+        "architecture": "Architecture and technical decisions",
+        "challenges": "Challenges and how I solved them",
+        "results": "Results, lessons and next steps"
+      },
+      "gallery": "Screenshots",
+      "adjacent": "More projects",
+      "previous": "Previous project",
+      "next": "Next project"
+    }
+  },
+  "notFound": {
+    "title": "Page not found",
+    "message": "The page you are looking for does not exist or has moved.",
+    "home": "Go to the home page",
+    "projects": "See projects",
+    "meta": {
+      "title": "Page not found — Gabriel Antico",
+      "description": "This page does not exist."
+    }
+  }
+}
