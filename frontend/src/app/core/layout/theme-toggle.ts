@@ -1,5 +1,7 @@
+import { DOCUMENT } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
+import { ViewTransitions } from '../motion/view-transitions';
 import { ThemeService } from '../theme/theme.service';
 
 /**
@@ -7,6 +9,8 @@ import { ThemeService } from '../theme/theme.service';
  * Both icons are always rendered and CSS shows the one for the active theme (`light:` variant),
  * so the prerendered HTML, which is built with the default theme, shows the right icon from the
  * first paint and hydrates without changing its structure. The label follows the theme signal.
+ *
+ * The new theme grows in a circle from the button while the icons turn into each other (D-053).
  */
 @Component({
   selector: 'app-theme-toggle',
@@ -15,15 +19,16 @@ import { ThemeService } from '../theme/theme.service';
   template: `
     <button
       type="button"
-      class="rounded p-2 text-fg-muted hover:text-fg"
+      class="grid rounded p-2 text-fg-muted transition-colors hover:text-fg"
       [attr.aria-label]="label() | transloco"
       [title]="label() | transloco"
-      (click)="themeService.toggle()"
+      #button
+      (click)="toggle(button)"
     >
       <!-- Sun, shown in the dark theme: switches to the light theme -->
       <svg
         aria-hidden="true"
-        class="size-5 light:hidden"
+        class="col-start-1 row-start-1 size-5 transition-[opacity,rotate,scale] duration-(--motion-slow) ease-out-soft light:scale-50 light:rotate-90 light:opacity-0"
         data-icon="sun"
         viewBox="0 0 24 24"
         fill="none"
@@ -39,7 +44,7 @@ import { ThemeService } from '../theme/theme.service';
       <!-- Moon, shown in the light theme: switches to the dark theme -->
       <svg
         aria-hidden="true"
-        class="hidden size-5 light:block"
+        class="col-start-1 row-start-1 size-5 scale-50 -rotate-90 opacity-0 transition-[opacity,rotate,scale] duration-(--motion-slow) ease-out-soft light:scale-100 light:rotate-0 light:opacity-100"
         data-icon="moon"
         viewBox="0 0 24 24"
         fill="none"
@@ -54,8 +59,27 @@ import { ThemeService } from '../theme/theme.service';
   `,
 })
 export class ThemeToggle {
-  protected readonly themeService = inject(ThemeService);
+  private readonly root = inject(DOCUMENT).documentElement;
+  private readonly transitions = inject(ViewTransitions);
+  private readonly themeService = inject(ThemeService);
   protected readonly label = computed(() =>
     this.themeService.theme() === 'dark' ? 'themeToggle.toLight' : 'themeToggle.toDark',
   );
+
+  protected toggle(button: HTMLElement): void {
+    this.setRevealOrigin(button);
+    void this.transitions.run('theme', () => this.themeService.toggle());
+  }
+
+  /** The circle starts at the button's center and has to reach the farthest corner of the window. */
+  private setRevealOrigin(button: HTMLElement): void {
+    const { left, top, width, height } = button.getBoundingClientRect();
+    const x = left + width / 2;
+    const y = top + height / 2;
+    const { clientWidth, clientHeight, style } = this.root;
+    const radius = Math.hypot(Math.max(x, clientWidth - x), Math.max(y, clientHeight - y));
+    style.setProperty('--reveal-x', `${x}px`);
+    style.setProperty('--reveal-y', `${y}px`);
+    style.setProperty('--reveal-radius', `${radius}px`);
+  }
 }

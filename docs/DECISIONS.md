@@ -67,6 +67,10 @@ It is the source for writing `AGENTS.md` and defining the development workflow.
 | D-049 | Contact section with the profile's actions; "Contact" call to action in the navbar; hero falls back to it without a CV                              | Accepted           | 2026-12-06 |
 | D-050 | Case-study template: category and stage, key facts, numbered Markdown sections, previous and next project                                           | Accepted           | 2026-12-06 |
 | D-051 | Phase 1 Lighthouse audit; scripts load from root paths (`deployUrl: "/"`) so Cloudflare's preload hints resolve                                     | Accepted           | 2026-12-06 |
+| D-052 | Site icon: a dark "G." on caramel, as SVG with ICO and home-screen fallbacks                                                                        | Accepted           | 2026-12-22 |
+| D-053 | Motion without libraries; animated theme and language switches with View Transitions                                                                | Accepted           | 2026-12-22 |
+| D-054 | Content that appears on scroll and the hero's entrance                                                                                              | Accepted           | 2026-12-22 |
+| D-055 | Animated page changes, navigation underline, covers and stages                                                                                      | Accepted           | 2026-12-22 |
 
 ---
 
@@ -451,6 +455,46 @@ The owner initially objected to locale-in-URL because of page reloads. The reloa
   (*) Cloudflare sends `x-robots-tag: noindex` on every preview deployment, and Lighthouse's "page is blocked from indexing" audit fails because of it. Production does not send it. Run against the local build, which does not send the header, SEO is 100 for `/es/` and `/en/`. The 404 page is `noindex` on purpose (D-041).
 
 - **Target met** (Lighthouse ≥ 95 in every category, D-016) for the pages that exist. Lighthouse CI in the PR workflow stays a phase 2 item (D-016).
+
+### D-052 — Site icon
+
+- **Status:** Accepted · 2026-12-22
+- **Mark:** the "G." of the header's "GA." wordmark, in Manrope ExtraBold: dark (`#191613`) on caramel (`#d69f55`). Compared at 16 px on light and dark browser tabs with "GA." (unreadable that small), a light "G." on the dark background (its shape disappears on dark tabs) and a symbol of the problem → solution flow (reads as a Git icon).
+- **Files** in `frontend/public/`:
+  - `favicon.svg`: the source, and the one most current browsers use. The letter is an outline, so it needs no font. The colors are the only HEX values outside the tokens, because an icon file cannot read the page's CSS.
+  - `favicon.ico` (16, 32 and 48 px): for browsers without SVG icons and for clients that ask for `/favicon.ico` directly.
+  - `apple-touch-icon.png` (180 px), `icon-192.png` and `icon-512.png`: home-screen icons, square and with the mark inside the maskable safe zone, because each system applies its own shape.
+- **`site.webmanifest`** only gives Android the name and icons for a home-screen shortcut. It sets no `display`, so the site opens as a normal browser page.
+- The paths are root-relative, like every other asset (D-051). After changing `favicon.svg`, export the other files again.
+
+### D-053 — Motion
+
+- **Status:** Accepted · 2026-12-22
+- **No animation library:** CSS transitions and animations plus browser APIs cover what the site needs, and the bundle stays small. The visual identity (section 6) sets the limits: short, functional and never constant.
+- **Shared values** in `styles.css`: the `ease-out-soft` easing for what moves into place, `--motion-base` (250 ms) for small elements and `--motion-slow` (500 ms) for large ones. Hover colors keep Tailwind's default duration.
+- **Whole-page changes** go through `ViewTransitions.run()` (`core/motion/`), a wrapper of the View Transitions API. It names the transition in `data-transition` on the root element, so `styles.css` can style each one, and waits for Angular to render before the browser captures the new page.
+  - **Theme:** the new theme grows in a circle from the toggle, whose sun and moon turn into each other. Other color transitions are off meanwhile: they would lag behind the circle.
+  - **Language:** the texts cross-fade, and the highlight slides to the chosen language. The translations load before the transition starts, because the page stands still while it waits.
+- **Fallbacks:** without the API, or with `prefers-reduced-motion`, the change is immediate. The global reduced-motion rule also covers the `::view-transition-*` pseudo-elements, which `*` does not match.
+- **Scroll position:** switching the language used to send the visitor to the top, because it navigates to another URL. It is the same page, so that navigation now uses `scroll: 'manual'`.
+
+### D-054 — Content that appears on scroll
+
+- **Status:** Accepted · 2026-12-22
+- **`appReveal`** (`core/motion/reveal.ts`) makes a title, text or card fade in and rise when the visitor scrolls to it, once. Elements that arrive together appear one after another, 80 ms apart, in reading order.
+- **Visible by default:** the prerendered page hides nothing. The browser only hides, after rendering, what is still below the window, so nothing on screen flickers. Without JavaScript, without `IntersectionObserver`, with `prefers-reduced-motion` or on paper, everything is visible.
+- **Why not CSS scroll-driven animations:** they follow the scroll position, so content would stay half visible when the visitor stops, and not every browser supports them.
+- **The hero** uses CSS animations only, so it does not wait for the app. Its texts move but keep full opacity, because they must be readable from the first paint; the actions fade in and the "problem → solution" visual builds step by step.
+
+### D-055 — Page changes, navigation and projects
+
+- **Status:** Accepted · 2026-12-22
+- **From a project to its case study, and back:** the pages cross-fade and the project's cover moves to its place in the other page. `appProjectCover` names a cover only while it moves: the browser draws named elements above the page, so the covers of other projects would pass over it.
+- **`animatePageChange()` (a guard) instead of the router's `withViewTransitions()`:** that feature animates every navigation, so it would replace the language transition (D-053), run for `#section` links and ignore `prefers-reduced-motion`. The guard loads the page's code first, because the page stands still while a transition waits. It leaves out the first page and the back gestures that the browser animates itself.
+- **`appReveal` waits for the transition to end** (D-054): otherwise a cover below the first screen would be hidden when the browser captures the new page.
+- **Navigation:** one underline slides between the entries. It is measured in the browser, so the prerendered page, and the drop-down menu, keep the underline of the link itself.
+- **Projects:** the cover zooms slightly on hover, and the whole block of a main project is now its link, like the cards: the zoom suggests that the cover can be clicked.
+- **"How I work" stages:** the highlight slides to the selected tab and its text comes in from that side.
 
 ### D-016 — Testing and quality
 

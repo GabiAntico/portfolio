@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { Locale } from '../../core/i18n/locales';
 import { SpySection } from '../../core/layout/active-section';
+import { Reveal } from '../../core/motion/reveal';
 import { BACKGROUND } from '../../core/profile/background';
 import { ProjectYears } from '../projects/project-years';
 
@@ -13,7 +14,7 @@ import { ProjectYears } from '../projects/project-years';
  */
 @Component({
   selector: 'app-background-section',
-  imports: [RouterLink, TranslocoPipe, SpySection, ProjectYears],
+  imports: [RouterLink, TranslocoPipe, Reveal, SpySection, ProjectYears],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section
@@ -22,17 +23,23 @@ import { ProjectYears } from '../projects/project-years';
       aria-labelledby="background-title"
       class="page-container border-t border-border py-16 sm:py-24"
     >
-      <p class="text-sm font-semibold tracking-wider text-accent uppercase">
+      <p appReveal class="text-sm font-semibold tracking-wider text-accent uppercase">
         {{ 'home.background.eyebrow' | transloco }}
       </p>
-      <h2 id="background-title" class="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
+      <h2
+        appReveal
+        id="background-title"
+        class="mt-3 text-3xl font-bold tracking-tight sm:text-4xl"
+      >
         {{ 'home.background.title' | transloco }}
       </h2>
-      <p class="mt-4 max-w-2xl text-lg text-fg-muted">{{ 'home.background.intro' | transloco }}</p>
+      <p appReveal class="mt-4 max-w-2xl text-lg text-fg-muted">
+        {{ 'home.background.intro' | transloco }}
+      </p>
 
       <ol class="mt-12 space-y-10">
         @for (entry of entries; track entry.id) {
-          <li [class]="hasDates ? 'grid gap-2 md:grid-cols-[10rem_1fr] md:gap-8' : ''">
+          <li appReveal [class]="hasDates ? 'grid gap-2 md:grid-cols-[10rem_1fr] md:gap-8' : ''">
             @if (hasDates) {
               <p class="text-sm font-medium text-fg-muted md:pt-1 md:text-right">
                 @if (entry.startDate; as startDate) {

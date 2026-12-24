@@ -32,6 +32,7 @@ Personal portfolio of Gabriel Antico, shown to companies and recruiters. The cod
 │   │   │   ├── i18n/         # locales, Transloco loader, locale guard/service/redirect
 │   │   │   ├── layout/       # app shell: header, footer, nav items, language switcher, theme toggle
 │   │   │   ├── markdown/     # renderMarkdown(): Markdown content (case-study sections) to HTML
+│   │   │   ├── motion/       # ViewTransitions: animated whole-page changes (D-053); appReveal: content that appears on scroll (D-054); animatePageChange and appProjectCover (D-055)
 │   │   │   ├── profile/      # the owner's profile, stack and background: PROFILE, STACK, BACKGROUND tokens
 │   │   │   ├── projects/     # Project model, ProjectsRepository and its static implementation
 │   │   │   ├── seo/          # meta tags, SeoService and route-driven SEO
@@ -41,7 +42,7 @@ Personal portfolio of Gabriel Antico, shown to companies and recruiters. The cod
 │   ├── src/data/             # projects.json, profile.json, stack.json and background.json (site content, validated by their specs)
 │   ├── src/i18n/             # en.json, es.json (UI translations)
 │   ├── src/index.html        # inline theme and locale-redirect scripts
-│   ├── public/               # static files: favicon, og-image.png (link-preview image, D-042)
+│   ├── public/               # static files: site icons and manifest (D-052), og-image.png (link-preview image, D-042)
 │   └── scripts/              # post-build steps: 404 pages (D-041), sitemap.xml and robots.txt (D-042)
 ├── backend/                  # Spring Boot API (phase 3, not created yet)
 ├── .agents/skills/           # agent skills shared by every tool (incremental-handoff)
@@ -175,6 +176,7 @@ Any work that takes more than one step or one PR follows the skill in [`.agents/
 - New or changed color tokens must keep `design-tokens.spec.ts` passing (WCAG AA in both themes). Decorative tokens (`border`, `accent-decorative`, `accent-secondary`) are never used for text or control outlines.
 - The theme lives in `core/theme/`. The inline theme script in `src/index.html` duplicates `resolveTheme()` on purpose: change both together. Only the theme toggle saves the preference (`localStorage['preferred-theme']`).
 - Design reference: `docs/design/visual-identity.md` (colors, tokens, themes) and `docs/design/content-and-navigation.md` (site structure, sections, layout and proposed copy, with `wireframe.png`). The latter is adapted to these conventions by D-043 and its opening note: routes stay under `/:lang/`, anchors and URL segments in English, every text in the translation files.
+- Motion (D-053): no animation library. Use the `ease-out-soft` easing and the `--motion-base` / `--motion-slow` durations; whole-page changes go through `ViewTransitions.run()`. Titles, texts and cards of a new section get `appReveal` (D-054), never in the first screen. A new page gets `canActivate: [animatePageChange(loadPage)]` (D-055), never `withViewTransitions()`. Everything must work, and all content must be visible, without animation: no JavaScript, no browser support or `prefers-reduced-motion`.
 - Typography: Manrope (self-hosted, `font-sans`). Page width and side padding: the `page-container` utility, never ad-hoc `max-w-*` + `px-*` (D-037).
 - A new page or landing-page section adds its entry to `NAV_ITEMS` (`core/layout/nav-items.ts`) in the same PR, with a translated label (a section uses `fragment`, D-043), except the contact section, which the navbar reaches through its call to action (D-049). Never link to something that does not exist yet.
 - Avoid component stylesheets unless Tailwind cannot express it. Use `NgOptimizedImage` for images.

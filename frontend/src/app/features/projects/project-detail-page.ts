@@ -6,6 +6,8 @@ import { SITE_CONFIG } from '../../core/config/site-config';
 import { LocaleService } from '../../core/i18n/locale.service';
 import { DEFAULT_LOCALE, isLocale } from '../../core/i18n/locales';
 import { renderMarkdown } from '../../core/markdown/render-markdown';
+import { ProjectCover } from '../../core/motion/project-cover';
+import { Reveal } from '../../core/motion/reveal';
 import { CASE_STUDY_SECTIONS, Project } from '../../core/projects/project';
 import { SeoService } from '../../core/seo/seo.service';
 import { AdjacentProjects } from './project.resolver';
@@ -18,7 +20,7 @@ import { ProjectYears } from './project-years';
  */
 @Component({
   selector: 'app-project-detail-page',
-  imports: [NgOptimizedImage, RouterLink, TranslocoPipe, ProjectYears],
+  imports: [NgOptimizedImage, RouterLink, TranslocoPipe, ProjectCover, ProjectYears, Reveal],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <article class="page-container py-16 sm:py-24">
@@ -59,10 +61,14 @@ import { ProjectYears } from './project-years';
         [height]="project().coverImage.height"
         [alt]="project().coverImage.alt[locale()]"
         priority
+        [appProjectCover]="project().slug"
         class="mt-10 h-auto w-full rounded-xl border border-border"
       />
 
-      <dl class="mt-10 grid gap-6 border-y border-border py-6 sm:grid-cols-2 lg:grid-cols-4">
+      <dl
+        appReveal
+        class="mt-10 grid gap-6 border-y border-border py-6 sm:grid-cols-2 lg:grid-cols-4"
+      >
         <div>
           <dt class="text-sm font-semibold text-fg-muted">
             {{ 'projects.detail.role' | transloco }}
@@ -117,7 +123,7 @@ import { ProjectYears } from './project-years';
 
       <div class="mt-16 max-w-3xl space-y-14">
         @for (section of sections(); track section.id; let index = $index) {
-          <section [attr.aria-labelledby]="'section-' + section.id">
+          <section appReveal [attr.aria-labelledby]="'section-' + section.id">
             <h2 [id]="'section-' + section.id" class="text-2xl font-bold tracking-tight">
               <span class="text-accent tabular-nums">0{{ index + 1 }}.</span>
               {{ 'projects.detail.sections.' + section.id | transloco }}
@@ -129,12 +135,12 @@ import { ProjectYears } from './project-years';
 
       @if (project().gallery.length > 0) {
         <section aria-labelledby="project-gallery" class="mt-16">
-          <h2 id="project-gallery" class="text-2xl font-bold tracking-tight">
+          <h2 appReveal id="project-gallery" class="text-2xl font-bold tracking-tight">
             {{ 'projects.detail.gallery' | transloco }}
           </h2>
           <ul class="mt-6 grid gap-6 sm:grid-cols-2">
             @for (image of project().gallery; track image.src) {
-              <li>
+              <li appReveal>
                 <img
                   [ngSrc]="image.src"
                   [width]="image.width"
