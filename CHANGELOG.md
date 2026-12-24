@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.1.0](https://github.com/GabiAntico/portfolio/compare/v1.0.0...v1.1.0) (2026-12-24)
+
+
+### Features
+
+* **ui:** add the site icon ([#37](https://github.com/GabiAntico/portfolio/issues/37)) ([0a19466](https://github.com/GabiAntico/portfolio/commit/0a19466c0d401ddc7aae17da024de913f9d89b83))
+* **ui:** animate the navbar, projects and stages ([#40](https://github.com/GabiAntico/portfolio/issues/40)) ([403e6eb](https://github.com/GabiAntico/portfolio/commit/403e6eb9760854280a28f35ce91d32b0e3474b0c))
+* **ui:** animate the theme and language switches ([#38](https://github.com/GabiAntico/portfolio/issues/38)) ([4ce8688](https://github.com/GabiAntico/portfolio/commit/4ce86880544a34da09df79464de43d29eef98124))
+* **ui:** reveal content on scroll ([#39](https://github.com/GabiAntico/portfolio/issues/39)) ([4365d6a](https://github.com/GabiAntico/portfolio/commit/4365d6a663155d6fedd5a368fcfcef20ab34cb2f))
+
 ## 1.0.0 (2026-12-23)
 
 
